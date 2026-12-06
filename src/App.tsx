@@ -195,18 +195,29 @@ function Withdraw({ value, back }: { value: string; back: () => void }) {
 export default function App() {
   const [view, setView] = useState<'jobs' | 'employer' | 'privacy' | 'withdraw'>(() => location.hash === '#confidentialite' ? 'privacy' : new URLSearchParams(location.search).has('retrait') ? 'withdraw' : 'jobs');
   const [menu, setMenu] = useState(false);
-  const [query, setQuery] = useState('');
-  const [locationInput, setLocationInput] = useState('');
-  const [searched, setSearched] = useState({ q: '', location: '' });
-  const [category, setCategory] = useState('');
-  const [type, setType] = useState('');
-  const [mode, setMode] = useState('');
+  const [initialSearch] = useState(() => parseSearchCriteria(window.location.search));
+  const [query, setQuery] = useState(initialSearch.q);
+  const [locationInput, setLocationInput] = useState(initialSearch.location);
+  const [searched, setSearched] = useState({ q: initialSearch.q, location: initialSearch.location });
+  const [category, setCategory] = useState(initialSearch.category);
+  const [type, setType] = useState(initialSearch.type);
+  const [mode, setMode] = useState(initialSearch.mode);
+  const [salaryUnit, setSalaryUnit] = useState<SalaryUnit>(initialSearch.salaryUnit);
+  const [minSalary, setMinSalary] = useState(initialSearch.minSalary);
+  const [postedWithin, setPostedWithin] = useState<SearchCriteria['postedWithin']>(initialSearch.postedWithin);
+  const [sort, setSort] = useState<SearchSort>(initialSearch.sort);
+  const [savedSearches, setSavedSearches] = useState<SavedSearch[]>(readSavedSearches);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [saved, setSaved] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('ed-saved') || '[]'); } catch { return []; } });
+  const [saved, setSaved] = useState<string[]>(() => {
+    try {
+      const values = JSON.parse(localStorage.getItem('ed-saved') || '[]') as unknown;
+      return Array.isArray(values) ? values.filter((id): id is string => typeof id === 'string' && /^[a-zA-Z0-9-]{1,64}$/.test(id)).slice(0, 100) : [];
+    } catch { return []; }
+  });
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [detail, setDetail] = useState<Job | null>(null);
   const [apply, setApply] = useState<Job | null>(null);
@@ -231,23 +242,62 @@ export default function App() {
     if (category) params.set('category', category);
     if (type) params.set('type', type);
     if (mode) params.set('mode', mode);
+    if (salaryUnit) params.set('salaryUnit', salaryUnit);
+    if (salaryUnit && minSalary) params.set('minSalary', minSalary);
+    if (postedWithin) params.set('postedWithin', postedWithin);
+    if (sort !== 'recent' && salaryUnit) params.set('sort', sort);
+    if (favoritesOnly) params.set('savedIds', saved.join(','));
     let active = true;
     setLoading(true); setLoadError('');
     api.jobs(params).then(response => { if (active) { setJobs(response.jobs); setTotal(response.total); setConnected(true); } }).catch(e => { if (active) { setLoadError(e instanceof Error ? e.message : 'Erreur de chargement.'); setConnected(false); } }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [searched, category, type, mode, page]);
-  useEffect(() => { localStorage.setItem('ed-saved', JSON.stringify(saved)); }, [saved]);
+  }, [searched, category, type, mode, salaryUnit, minSalary, postedWithin, sort, favoritesOnly, saved, page]);
+  useEffect(() => { try { localStorage.setItem('ed-saved', JSON.stringify(saved)); } catch { /* storage unavailable */ } }, [saved]);
+  useEffect(() => { writeSavedSearches(savedSearches); }, [savedSearches]);
   useEffect(() => {
     if (!toast) return;
     const timeout = setTimeout(() => setToast(''), 5500);
     return () => clearTimeout(timeout);
   }, [toast]);
-  const matchingJobs = favoritesOnly ? jobs.filter(job => saved.includes(job.id)) : jobs;
-  const filtersSet = Boolean(category || type || mode || searched.q || searched.location || favoritesOnly);
+  const matchingJobs = jobs; // The API applies savedIds BEFORE pagination.
+  const filtersSet = Boolean(category || type || mode || salaryUnit || minSalary || postedWithin || sort !== 'recent' || searched.q || searched.location || favoritesOnly);
   function navigate(to: typeof view) { setView(to); setMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   function search(e: FormEvent) { e.preventDefault(); setPage(1); setSearched({ q: query.trim(), location: locationInput.trim() }); document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' }); }
-  function reset() { setQuery(''); setLocationInput(''); setSearched({ q: '', location: '' }); setCategory(''); setMode(''); setType(''); setFavoritesOnly(false); setPage(1); }
-  function toggleSave(id: string) { setSaved(old => old.includes(id) ? old.filter(item => item !== id) : [...old, id]); }
+  function reset() {
+    setQuery(''); setLocationInput(''); setSearched({ q: '', location: '' });
+    setCategory(''); setMode(''); setType(''); setSalaryUnit(''); setMinSalary('');
+    setPostedWithin(''); setSort('recent'); setFavoritesOnly(false); setPage(1);
+  }
+  function toggleSave(id: string) {
+    if (!saved.includes(id) && saved.length >= 100) return setToast('Maximum de 100 offres sauvegardées sur cet appareil.');
+    setSaved(old => old.includes(id) ? old.filter(item => item !== id) : [...old, id]);
+    setPage(1);
+  }
+  function activeSearch(): SearchCriteria {
+    return { q: searched.q, location: searched.location, category, type, mode, salaryUnit, minSalary, postedWithin, sort };
+  }
+  function saveSearch() {
+    if (!filtersSet || favoritesOnly) return setToast('Sélectionnez des critères de recherche pour les enregistrer.');
+    const criteria = activeSearch();
+    const label = [criteria.q, criteria.location, criteria.category, criteria.salaryUnit === 'year' ? 'Salaire annuel' : criteria.salaryUnit === 'hour' ? 'Salaire horaire' : ''].filter(Boolean).join(' · ').slice(0, 70) || 'Recherche personnalisée';
+    const key = serializeSearchCriteria(criteria).toString();
+    setSavedSearches(old => [{ id: crypto.randomUUID(), label, criteria }, ...old.filter(item => serializeSearchCriteria(item.criteria).toString() !== key)].slice(0, 5));
+    setToast('Recherche sauvegardée sur cet appareil, sans courriel.');
+  }
+  function restoreSearch(item: SavedSearch) {
+    const c = item.criteria;
+    setQuery(c.q); setLocationInput(c.location); setSearched({ q: c.q, location: c.location });
+    setCategory(c.category); setType(c.type); setMode(c.mode);
+    setSalaryUnit(c.salaryUnit); setMinSalary(c.minSalary); setPostedWithin(c.postedWithin); setSort(c.sort);
+    setFavoritesOnly(false); setPage(1);
+    document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' });
+  }
+  async function copySearchLink() {
+    const url = new URL('/', window.location.origin);
+    url.search = serializeSearchCriteria(activeSearch()).toString();
+    try { await navigator.clipboard.writeText(url.toString()); setToast('Lien de recherche copié dans le presse-papiers.'); }
+    catch { setToast('Copie indisponible. Utilisez le partage du navigateur.'); }
+  }
   async function logout() { try { await api.logout(); setAccount(null); setToast('Vous êtes déconnecté.'); } catch { setToast('Déconnexion impossible.'); } }
   return <div className="app-shell">{previewOnly && <div className="preview-banner"><ShieldCheck size={16}/> Prévisualisation technique — aucune candidature ni inscription acceptée. <a href="https://github.com/takatakca/EMPLOIDIRECT.CA" target="_blank" rel="noopener noreferrer">Code source <ArrowUpRight size={14}/></a></div>}<header className="site-header"><div className="page-width header-inner"><button className="logo-button" onClick={() => navigate('jobs')} type="button" aria-label="EMPLOIDIRECT.CA — accueil"><IconBrand /></button><nav aria-label="Navigation principale" className={menu ? 'open' : ''}><button type="button" className={view === 'jobs' ? 'nav-active' : ''} onClick={() => navigate('jobs')}>Trouver un emploi</button><button type="button" onClick={() => { navigate('jobs'); document.querySelector('#secteurs')?.scrollIntoView({ behavior: 'smooth' }); }}>Explorer les secteurs</button><button type="button" className={view === 'employer' ? 'nav-active' : ''} onClick={() => navigate('employer')}>Pour les employeurs</button></nav><div className="header-actions"><button className="favorites-trigger" aria-label="Voir les favoris" type="button" onClick={() => { navigate('jobs'); setFavoritesOnly(true); document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' }); }}><Bookmark size={19} /> <span>{saved.length}</span></button><button className="header-employer" type="button" onClick={() => navigate('employer')}>{account ? 'Mon espace' : 'Espace employeur'} <ArrowUpRight size={16} /></button></div><button type="button" className="mobile-menu" aria-label="Ouvrir le menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={23} /> : <Menu size={23} />}</button></div></header>
     {view === 'employer' ? previewOnly ? <main className="preview-portal page-width"><ShieldCheck size={44}/><div className="eyebrow">MODE APERÇU</div><h1>Votre espace employeur arrive.</h1><p>Cette prévisualisation permet de découvrir la plateforme. Les comptes, publications et candidatures seront activés uniquement sur un hébergement de production avec stockage persistant et configuration de sécurité validée.</p><ActionButton variant="secondary" onClick={() => navigate('jobs')}>Explorer la plateforme <ArrowRight size={18}/></ActionButton></main> : account ? <EmployerDashboard account={account} onLogout={logout} toast={setToast} /> : <main className="page-width employer-view"><AuthPanel onLogin={setAccount} toast={setToast} /></main> : view === 'privacy' ? <Privacy back={() => navigate('jobs')} /> : view === 'withdraw' ? <Withdraw value={new URLSearchParams(location.search).get('retrait') || ''} back={() => { history.replaceState({}, '', '/'); navigate('jobs'); }} /> : <main>
