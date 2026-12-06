@@ -35,3 +35,7 @@
 **Statut : BLOQUÉ POUR LA PRODUCTION COMMERCIALE.** Il est incorrect de déclarer le site opérationnel à 100 % sur la seule base de GitHub CI et Render preview. Les travaux applicatifs sans effet sur les données réelles peuvent être poursuivis dans des PR testées.
 
 Références : `docs/COOLIFY.md`, `docs/POSTGRESQL.md`, `docs/LAUNCH-GATE-CHECKLIST.md`, `docs/AGENT_HANDOFF.md`, issue [#9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9).
+
+## 4. Garde-fou supplémentaire ajouté au code (à valider en CI)
+
+La future production `NODE_ENV=production` sera désormais fermée aux écritures par défaut tant que `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` n'est pas explicitement `true`. Le mode `PREVIEW_READ_ONLY=true` l'emporte toujours. **Aucune activation réelle n'a été effectuée** : la présence de cette condition dans le code ne vaut ni GO humain ni preuve de disponibilité commerciale.

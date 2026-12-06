@@ -34,3 +34,11 @@ L'API commerciale et le script opérateur doivent accéder à **la même base Po
 4. Contrôler depuis un compte interne autorisé que la publication de ses offres est autorisée, puis vérifier que les autres organisations sont inchangées.
 
 Le script refuse une approbation sur l'aperçu et refuse le stockage JSON en production. Il n'envoie pas de courriel et ne crée pas de service. Le champ `approvedAt` atteste l'heure de mutation, **pas** l'identité de l'agent ni la qualité des justificatifs : le système complet de modération et d'audit reste un prérequis de lancement.
+
+## Verrou de lancement serveur (ajout du 6 décembre 2026)
+
+Même si `NODE_ENV=production`, `DATABASE_URL` et `APP_ORIGIN` sont configurés, les écritures publiques restent **bloquées par défaut**. L'API doit être explicitement autorisée avec `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true`, et le mode `PREVIEW_READ_ONLY=true` garde toujours priorité pour bloquer la collecte. Le signal `/api/meta.previewReadOnly` reflète le verrou serveur ; l'interface n'ouvre pas les formulaires quand il est actif.
+
+**Ne pas** définir la variable d'activation avant les preuves exigées : identité TAKATAK maîtresse et droits par tenant, PostgreSQL durable/sauvegardes/restauration prouvée, conformité Loi 25, modération/abus, domaine HTTPS fonctionnel, validation E2E et **GO explicite de Matt**. Ce signal technique ne remplace ni l'accord humain par item pour les courriels et envois externes, ni la revue juridique.
+
+Pour une installation Coolify initiale encore non autorisée en écriture, laisser `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=false`. La route `/api/health` peut rester disponible si le stockage est sain et `/api/meta.previewReadOnly` indique `true`, sans accepter d'inscription/candidature. La preview Render conserve `PREVIEW_READ_ONLY=true` indépendamment de ce flag.

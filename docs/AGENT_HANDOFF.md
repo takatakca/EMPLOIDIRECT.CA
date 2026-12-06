@@ -94,3 +94,10 @@ Ne jamais annoncer 100 %, lancement commercial, authentification TAKATAK opérat
 - **Voir `docs/PRODUCTION_BLOCKERS_2026-12-06.md` pour le relevé exact**, ses incertitudes et le protocole de déblocage sans achat ni envoi tiers.
 - Branche d'incrément : `fix/postgres-retention-restore-20261206`. Correction de purge post-mutation + exclusion à l'import + test de sauvegarde/restauration sur données synthétiques CI uniquement. Aucun client réel touché.
 - Règles conservées : aucun achat, aucun transfert externe sans oui de Matt par item, pas d'activation des candidatures, ne pas déclarer Coolify LIVE sans preuves.
+
+## Session complémentaire du 6 décembre 2026 — garde-fou production, GPT-6
+
+- Depuis le commit de fusion PR #11 `ceb4c4c60a079ae846b71a6f1eda9aaa2f177673`, branche `security/commercial-launch-lock-20261206` : correction de sécurité pour garantir que la production ne puisse pas accepter des candidatures simplement parce que `PREVIEW_READ_ONLY` est omis.
+- Le serveur exige un drapeau `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true` explicite pour autoriser les mutations quand `NODE_ENV=production`. La valeur est **non définie** sur Render preview selon la liste de clés disponible ; `PREVIEW_READ_ONLY=true` demeure nécessaire et prioritaire.
+- Test synthétique ajouté pour les trois cas : production verrouillée par défaut, production autorisée explicitement (uniquement test local), preview verrouillée même si l'autre drapeau est approuvé.
+- Aucune configuration live modifiée. Rester bloqué jusqu'aux conditions du fichier `docs/PRODUCTION_BLOCKERS_2026-12-06.md` et au GO humain par item pour les transmissions externes.

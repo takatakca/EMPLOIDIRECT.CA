@@ -18,7 +18,15 @@ const safeText = (value, max, min = 1) => {
 };
 
 /** Configure APP_ORIGIN in production (e.g. https://emploidirect.ca). */
-export function createApp({ store = createStore(), production = process.env.NODE_ENV === 'production', origin = process.env.APP_ORIGIN, previewReadOnly = process.env.PREVIEW_READ_ONLY === 'true', serveFrontend = true } = {}) {
+export function createApp({
+  store = createStore(),
+  production = process.env.NODE_ENV === 'production',
+  origin = process.env.APP_ORIGIN,
+  commercialWritesApproved = process.env.EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED === 'true',
+  // Even if PREVIEW_READ_ONLY was unset, commercial writes need an explicit GO.
+  previewReadOnly = process.env.PREVIEW_READ_ONLY === 'true' || (production && !commercialWritesApproved),
+  serveFrontend = true,
+} = {}) {
   const app = express();
   app.disable('x-powered-by');
   if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);

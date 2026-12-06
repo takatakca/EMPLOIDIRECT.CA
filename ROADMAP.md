@@ -90,3 +90,9 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Confirmer en CI que `pg_dump` et `pg_restore` restituent réellement une base synthétique éphémère, sans confondre ceci avec une restauration commerciale.
 - [ ] Vérifier le SHA final, les jobs CI et le mode lecture seule Render, puis journaliser dans GitHub et Drive.
 - [ ] Bloqueur extérieur : l'instance Coolify/PostgreSQL commerciale et sa configuration DNS/TLS ne sont pas vérifiables par les connecteurs présents ; aucune production commerciale n'est déclarée.
+
+## 6 décembre 2026 — verrou de mise en marché
+
+- [ ] Vérifier en CI que les écritures sont interdites en `NODE_ENV=production` sans `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true`.
+- [ ] Vérifier que `PREVIEW_READ_ONLY=true` bloque toutes les écritures même avec le drapeau commercial actif.
+- [ ] Valider GitHub CI + Render après fusion, puis conserver ce verrou par défaut jusqu'à décision humaine et preuves de lancement.
