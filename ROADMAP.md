@@ -140,3 +140,10 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Générer des liens `#suivi=ID.TOKEN` au lieu d'envoyer le jeton de retrait dans la query de la page.
 - [ ] Garder la prise en charge des liens `?retrait=` existants et renforcer le `Referrer-Policy` côté API.
 - [ ] Valider build, tests et CI avant de déclarer la modification livrée.
+
+## 6 décembre 2026 — pages d'annonces publiques et référencement
+
+- [ ] Vérifier les pages `/offres/:id` issues seulement des annonces publiées, avec HTML sécurisé et données publiques limitées.
+- [ ] Vérifier balisage JobPosting, lien canonique en production HTTPS, lien ouvrant le détail React.
+- [ ] Répondre 404 aux brouillons et `X-Robots-Tag: noindex, nofollow` sur toute prévisualisation verrouillée.
+- [ ] Valider CI et Render preview du SHA final ; l'indexation sur `emploidirect.ca` reste un prérequis commercial extérieur au code.

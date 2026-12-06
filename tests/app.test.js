@@ -345,3 +345,35 @@ test('employer cannot self-approve an advert and every edit requires a new revie
   assert.equal((await call('/api/employer/jobs/' + id + '/publish', { method: 'POST', cookie: user.cookie })).status, 403);
   assert.equal((await call('/api/jobs')).data.total, 0);
 });
+
+
+test('server-rendered offer pages disclose only published content with safe markup', async t => {
+  const { store } = await setup(t);
+  await store.update(db => db.jobs.push(
+    { ...offer, id: 'published-seo-1', status: 'published', publishedAt: new Date().toISOString(),
+      company: '<script>alert(1)</script>', title: '<svg onload=alert(1)> Profession',
+      employerId: 'private-owner', reviewedBy: 'private-moderator',
+      moderationHistory: [{ operator: 'private-moderator' }] },
+    { ...offer, id: 'draft-seo-2', status: 'draft', publishedAt: null, employerId: 'private-owner' }
+  ));
+  const server = await new Promise(resolve => {
+    const http = createApp({ store, production: true, origin: 'https://emploidirect.ca', previewReadOnly: true, serveFrontend: false })
+      .listen(0, '127.0.0.1', () => resolve(http));
+  });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const response = await fetch(base + '/offres/published-seo-1');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /text\/html/);
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+  const html = await response.text();
+  assert.match(html, /schema.org\/JobPosting/);
+  assert.match(html, /<title>&lt;svg onload=alert\(1\)&gt; Profession/);
+  assert.ok(!html.includes('<script>alert(1)</script>'));
+  assert.ok(!html.includes('private-moderator'));
+  assert.ok(!html.includes('private-owner'));
+  assert.match(html, /rel="canonical"/);
+  assert.match(html, /\/\?offre=published-seo-1/);
+  assert.equal((await fetch(base + '/offres/draft-seo-2')).status, 404);
+  assert.equal((await fetch(base + '/offres/absent')).status, 404);
+});

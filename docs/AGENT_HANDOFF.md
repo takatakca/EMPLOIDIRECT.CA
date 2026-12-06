@@ -164,3 +164,10 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Sources CAI consultées directement. Le guide `docs/LOI25_LAUNCH_READINESS_2026-12-06.md` détaille les contrôles du code et les preuves juridiques et opérationnelles **non obtenues**.
 - Aucun responsable ni coordonnées fictifs publiés; aucun registre d'incident rempli artificiellement.
 - Les droits, la conformité officielle et la décision GO demeurent des tâches du propriétaire et du responsable désigné.
+
+## 6 décembre 2026 — pages publiques d'offres, nouvelle branche
+
+- Départ `main 8119a7bb0edc21e28e5a172beda1cdd00f1edfd8`, PR #17 fusionnée. Le script initial `server/app.js` ne servait que l'API et l'index React ; aucun chemin permanent par offre avec HTML côté serveur n'existait.
+- Branche `feat/public-job-detail-seo-20261206`, SHA `23c8f8ec20f2571c0a2346cb96c93c8929be928f`. Ajout `/offres/:id` SSR HTML accessible, échappement et microdonnées JobPosting; uniquement `status=published`; lien de retour React, CSS local. `X-Robots-Tag noindex` tant que `previewReadOnly`.
+- Aucun contenu ni profil d'entreprise inventé. Les pages d'annonces ne sont pas une preuve que Google les a indexées ou que le domaine commercial est fonctionnel.
+- Intégration, tests CI, Render et statut de la PR à noter après vérification. Aucun achat, message externe, changement DNS ou activation des candidatures.
