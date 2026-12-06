@@ -44,3 +44,10 @@ Le statut `ok:true` du healthcheck signifie que le magasin est accessible ; il n
 Le job `postgres-integration` exécute `tests/postgres-integration.test.js` contre un conteneur PostgreSQL 16 éphémère. Il vérifie les transactions concurrentes de **deux pools**, le verrouillage de ligne, le rollback et la purge de rétention. Le test refuse de s'exécuter sur tout nom de base autre que `emploidirect_ci` ou un hôte non local. Le mot de passe du job est exclusivement fictif, sans accès à la production.
 
 Ces tests ne prouvent pas les sauvegardes, restaurations ou la performance à grande échelle : les opérations de production restent interdites tant que ces points ne sont pas validés.
+
+## Rétention et test de restauration — 6 décembre 2026
+
+- Les magasins JSON et PostgreSQL purgent à présent les dossiers de candidature expirés non seulement avant la mutation, mais **aussi après**. Les données anciennes introduites par un import ou une fonction applicative ne sont plus sauvegardées par accident.
+- Le script d'import exclut les candidatures dépassant 180 jours ou dont la date de création est invalide, en rapportant uniquement leur **nombre**.
+- La CI PostgreSQL exécute un exercice réel `pg_dump` / `pg_restore` sur **la base synthétique éphémère `emploidirect_ci`** ; l'état restauré doit être identique à l'original. Aucun dump n'est conservé comme artefact de CI.
+- Les tests n'effectuent **aucune sauvegarde de données de clients**. Ils **ne prouvent pas** un plan de sauvegarde de production, son chiffrement, une restauration sur Coolify, ni la reprise après sinistre.
