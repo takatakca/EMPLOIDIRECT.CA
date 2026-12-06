@@ -41,7 +41,17 @@ export function createApp({
     res.set('Cross-Origin-Resource-Policy', 'same-origin');
     res.set('X-Permitted-Cross-Domain-Policies', 'none');
     res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    if (production) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    if (production) {
+      res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+      // All bundles, images, fonts and API calls are same-origin; block exfiltration.
+      res.set('Content-Security-Policy', [
+        "default-src 'self'", "base-uri 'self'", "object-src 'none'",
+        "frame-ancestors 'none'", "form-action 'self'",
+        "img-src 'self' data:", "script-src 'self'",
+        "style-src 'self'", "font-src 'self'", "connect-src 'self'",
+        "upgrade-insecure-requests",
+      ].join('; '));
+    }
     if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
     next();
   });

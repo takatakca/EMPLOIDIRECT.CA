@@ -128,3 +128,10 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Commits de la branche : `d57dde0f8d9f5604d2e8c0b079761d17fe8f6526` (API), `dd4710f7cee2dc58971465c03890fcd8a9d34a8c` (préférences + CSS), `a97f438030a6177681c34847c543f6d251e19266` (UI salaire), `452580e53813c7423b8618e7f1fa8b8ce6d41775` (état et sauvegarde), `42b4b261569d782a47fa5fc38d22522a3ca5f965` (commandes de recherche), `8c933bedab0b7646935aa1ba8b223a33af0cf644` (précision cents horaires). Ces SHA ne constituent pas encore un résultat CI/production vérifié.
 - Les blocages propriétaires / infrastructure restent ceux de l'issue #9 et `docs/PRODUCTION_BLOCKERS_2026-12-06.md` : ne pas annoncer « 100 % » sans preuves du domaine, de l'Auth et des sauvegardes.
 - Aucune dépense, envoi externe, nouvelle ressource, création de compte réel ni activation du mode candidatures.
+
+## 6 décembre 2026 — correction de confidentialité et accessibilité, branche dédiée
+
+- Préparation sur branche `security/privacy-csp-modal-accessibility-20261206` depuis la PR #13 fusionnée sur `main 6ba3172c8c7c0f9a667d35e2e324efba33f0150d`.
+- Observations du code vérifiées : `index.html` chargeait des fontes via `fonts.googleapis.com` et `fonts.gstatic.com` à chaque navigateur ; `server/app.js` n'avait pas de `Content-Security-Policy` ; les dialogues React géraient Escape mais ne contenaient pas le focus ni ne le rétablissaient.
+- Correctifs en branche : retrait des dépendances réseau de police Google (polices système), politique CSP stricte en production, gestion du focus clavier dans les dialogues avec retour au déclencheur, tests d'en-têtes serveur. Aucune requête à un tiers ni changement d'hébergement.
+- Cette protection de base **ne remplace pas** un audit WCAG complet, la Loi 25 ou le responsable officiel des renseignements personnels.

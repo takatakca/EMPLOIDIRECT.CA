@@ -251,3 +251,23 @@ test('hourly wages preserve cents and reject fractional annual salaries', async 
   assert.equal((await call('/api/jobs?salaryUnit=hour&minSalary=29.60')).status, 200);
   assert.equal((await call('/api/jobs?salaryUnit=year&minSalary=29.60')).status, 400);
 });
+
+
+test('production security policy blocks third-party resources and script injection', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'emploidirect-csp-'));
+  const server = await new Promise(resolve => {
+    const http = createApp({ store: createStore(dir), production: true, origin: 'https://emploidirect.ca', previewReadOnly: true, serveFrontend: false })
+      .listen(0, '127.0.0.1', () => resolve(http));
+  });
+  t.after(async () => { await new Promise(resolve => server.close(resolve)); await rm(dir, { recursive: true, force: true }); });
+  const res = await fetch('http://127.0.0.1:' + server.address().port + '/api/meta');
+  const policy = res.headers.get('content-security-policy');
+  assert.match(policy, /default-src 'self'/);
+  assert.match(policy, /script-src 'self'/);
+  assert.match(policy, /connect-src 'self'/);
+  assert.match(policy, /object-src 'none'/);
+  assert.match(policy, /frame-ancestors 'none'/);
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains');
+  assert.equal((await res.json()).previewReadOnly, true);
+});

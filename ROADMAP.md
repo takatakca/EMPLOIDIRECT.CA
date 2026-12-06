@@ -111,3 +111,11 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Vérifier la CI après la PR et le statut exact du service Render ; journaliser le SHA de chaque commit poussé.
 - [ ] Fonctionnalités concurrentes restantes : profils employeurs publics vérifiés, alertes opt-in avec SMTP approuvé item par item, jumelage seulement si validé avec politique de confidentialité/équité.
 - [ ] Dépendances propriétaire non résolues : Coolify/PostgreSQL persistant/restauration, identité maître TAKATAK, Loi 25 et coordonnées officielles, SMS/SMTP/accords par item, domaine commercial et GO.
+
+## 6 décembre 2026 — confidentialité et accessibilité sans fournisseur tiers
+
+- [ ] Ne plus télécharger les Google Fonts externes lors de l'affichage du site ; rendu utilisant les polices système sans perte de contenu.
+- [ ] Déployer une politique CSP en production interdisant les connexions et scripts externes.
+- [ ] Contenir et restituer le focus clavier lors de l'ouverture/fermeture des dialogues.
+- [ ] Vérifier TypeScript, tests et build puis livrer après CI réussie.
+- [ ] Audit WCAG complet et validation juridique Loi 25 restent à faire avec les acteurs autorisés.
