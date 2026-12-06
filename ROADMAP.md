@@ -147,3 +147,12 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Vérifier balisage JobPosting, lien canonique en production HTTPS, lien ouvrant le détail React.
 - [ ] Répondre 404 aux brouillons et `X-Robots-Tag: noindex, nofollow` sur toute prévisualisation verrouillée.
 - [ ] Valider CI et Render preview du SHA final ; l'indexation sur `emploidirect.ca` reste un prérequis commercial extérieur au code.
+
+## Checkpoint consolidé 6 décembre 2026 — code livré vs production
+
+- [x] Les PR #13–#18 sont fusionnées et les trois jobs CI sur **chacun des commits applicatifs fusionnés** ont réussi; les contrôles HTTP de lecture seule Render sont également réussis. Voir `docs/FINALIZATION_STATUS_2026-12-06.md`.
+- [x] Recherche avancée, liens d'offres, statut privé des candidatures, modération obligatoire, polices locales, CSP, liens de retrait moins exposés, inventaire des obligations Loi 25 préparé.
+- [x] Audit documenté d'un concurrent unique, Jobillico : points de parité ajoutés et lacunes restantes conservées explicitement.
+- [ ] Déploiement de production **Coolify** et tests HTTP/TLS sur `emploidirect.ca` non vérifiés.
+- [ ] PostgreSQL durable, sauvegarde/restauration réelle, Auth TAKATAK maître, Loi 25, consentements et GO Matt bloquants.
+- [ ] Aucune déclaration « 100 % » avant preuve que les tâches de cette liste et du dossier de lancement #9 sont remplies.

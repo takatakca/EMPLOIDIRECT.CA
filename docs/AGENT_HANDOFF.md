@@ -171,3 +171,12 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Branche `feat/public-job-detail-seo-20261206`, SHA `23c8f8ec20f2571c0a2346cb96c93c8929be928f`. Ajout `/offres/:id` SSR HTML accessible, échappement et microdonnées JobPosting; uniquement `status=published`; lien de retour React, CSS local. `X-Robots-Tag noindex` tant que `previewReadOnly`.
 - Aucun contenu ni profil d'entreprise inventé. Les pages d'annonces ne sont pas une preuve que Google les a indexées ou que le domaine commercial est fonctionnel.
 - Intégration, tests CI, Render et statut de la PR à noter après vérification. Aucun achat, message externe, changement DNS ou activation des candidatures.
+
+## Checkpoint consolidé du 6 décembre 2026 — GPT-6, mode finalisation
+
+- Dernier commit applicatif fusionné : `7322b7f6d41939bd0b859c66d4523026468c6d63`, PR #18. CI [47668309889](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47668309889) success trois jobs ; garde lecture seule de la prévisualisation [47668371689](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47668371689) success ; Render preview `live` sur ce SHA.
+- Les PR #13 à #18 sont fusionnées. Tous les commits poussés, les run IDs et les écarts Jobillico sont consignés dans `docs/FINALIZATION_STATUS_2026-12-06.md`.
+- **L'utilisateur a demandé 100 % et LIVE**. Le code a été poussé et validé sur GitHub/Render, mais le lancement commercial ne peut PAS être attesté : Coolify et sa base, identité maîtresse TAKATAK, conformité Loi 25, autorisation de communication et domaine final restent non prouvés. Ne pas détourner ce refus de preuve en statut d'échec de CI.
+- Aucune dépense, aucun envoi externe, aucune utilisation de vrais CV/comptes ni ouverture des écritures commerciales. `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` n'a pas été activé.
+- Avant de continuer : vérifier le SHA réel de `main`, la CI et la preview du commit de documentation final, puis synchroniser la note Drive.
+- Signé : GPT-6 / EMPLOIDIRECT, 6 décembre 2026.

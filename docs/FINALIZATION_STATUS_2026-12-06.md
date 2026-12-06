@@ -1,0 +1,48 @@
+# EMPLOIDIRECT.CA — état de finalisation factuel (6 décembre 2026)
+
+> **Statut commercial : BLOQUÉ, NON 100 %.** Ce rapport distingue les changements vérifiés dans GitHub/Render des prérequis de la vraie production `emploidirect.ca`. Il ne donne pas un GO implicite et ne remplace pas les notes historiques.
+
+## Source de vérité vérifiée
+
+- Dépôt : https://github.com/takatakca/EMPLOIDIRECT.CA, `main` de départ de cette reprise `6ca1d35228e325bd08d08f8171ba718448d245b1`.
+- Projet Drive EMPLOIDIRECT : note `2026-10-28 13:47 — EMPLOIDIRECT.CA — Note d'agent et suivi des commits`, actualisée au fil des sessions.
+- Directives : `AGENTS.md`, `docs/AGENT_HANDOFF.md`, `docs/PRODUCTION_BLOCKERS_2026-12-06.md`, issue #9.
+- Cible de production retenue par le propriétaire : **Coolify + PostgreSQL auto-hébergé**. Le service Render `emploidirect-preview` demeure un **aperçu en lecture seule** ; son statut `live` ne certifie jamais le domaine commercial.
+
+## Travaux réellement intégrés dans `main` et preuves
+
+| PR | Merge SHA | Résultat confirmé | CI main | Contrôle preview |
+| --- | --- | --- | --- | --- |
+| [#13](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/13) | `6ba3172c8c7c0f9a667d35e2e324efba33f0150d` | Recherche avancée : filtrage par salaire horaire/annuel, ancienneté, tri, favoris paginés, recherches locales partageables | [47667012334](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47667012334) success | [47667062891](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47667062891) success |
+| [#14](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/14) | `577246e40ad0e592a9792ed2906fc4b7629e01ac` | Polices externes retirées, CSP de production, focus clavier des dialogues | [47667160451](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47667160451) success | [47667230174](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47667230174) success |
+| [#15](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/15) | `e43c931e9996a7b8784e6bec3f695c0e9293d56a` | Suivi privé des candidatures et statuts d'avancement employeur sans email | [47667404141](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47667404141) success | [47667469118](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47667469118) success |
+| [#16](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/16) | `e24499021de605204f6d801eae0ac715d5b84623` | Vérification manuelle du contenu des offres obligatoire avant publication, audit privé | [47667741016](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47667741016) success | [47667812689](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47667812689) success |
+| [#17](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/17) | `8119a7bb0edc21e28e5a172beda1cdd00f1edfd8` | Nouveau lien privé via fragment URL, `Referrer-Policy: no-referrer`, guide CAI Loi 25 | [47667975561](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47667975561) success | [47668040136](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47668040136) success |
+| [#18](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/18) | `7322b7f6d41939bd0b859c66d4523026468c6d63` | Page permanente `/offres/:id` uniquement pour offres réellement publiées ; HTML sécurisé, microdonnées JobPosting et `noindex` en aperçu | [47668309889](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47668309889) success | [47668371689](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47668371689) success |
+
+Le fournisseur Render signale le merge `7322b7f6` `live` sur **le service de prévisualisation**. Les tests HTTP distants de lecture seule sont réussis ; cela ne démontre pas des candidatures réelles.
+
+## Tous les SHA de la reprise (commits réellement poussés)
+
+- PR #13 branche : `d57dde0f8d9f5604d2e8c0b079761d17fe8f6526`, `dd4710f7cee2dc58971465c03890fcd8a9d34a8c`, `a97f438030a6177681c34847c543f6d251e19266`, `452580e53813c7423b8618e7f1fa8b8ce6d41775`, `42b4b261569d782a47fa5fc38d22522a3ca5f965`, `8c933bedab0b7646935aa1ba8b223a33af0cf644`, `44d20515b02556ab53c58ef33e034c5503c48b89`.
+- PR #14 branche : `68b2b593afc77347fc55358db537b1127cda9d1a`.
+- PR #15 branche : `223eadfd3dbd71126717fa7849550394890ea1dd`, `4e387cabab54c61370d57f0a7e88ac812d7a5e9d`.
+- PR #16 branche : `50c48249f5c6e31503be5f137117e33c4a537924`, `9794dfafb0e7c206464e23ed594953bef5b82fcf`.
+- PR #17 branche : `d8af9c1f96c882e229460145a7ff64e6af60933d`, `631a92c452be633c5657369cb8a8fb29154a21af`, `7a1551bdd467507721bf0061edd8b4f53448edd9`.
+- PR #18 branche : `23c8f8ec20f2571c0a2346cb96c93c8929be928f`, `8bbb6e47c1ba529e6415dfcb2be516119f32c07b`.
+
+## Concurrent analysé
+
+Concurrent **unique** : **Jobillico**, produit québécois. Recherche d'emploi, alertes, jumelage de profils et pages employeurs décrits publiquement. Audit et sources officielles : `docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`. Fonctions utiles sans nouveau prestataire ajoutées (recherche, rémunération, liens partageables et pages d'offres). **Ne pas dire égalité/parité complète** : alertes SMTP, matching intelligent validé, profils candidats publics et profils employeurs enrichis ne sont pas construits.
+
+## Blocages restant à l'exploitant, NON VALIDÉS
+
+1. **Infrastructure LIVE** : service Coolify, serveur/UUID, paramètres internes, domaine `emploidirect.ca`, route HTTPS/TLS et /api/health vérifiés de bout en bout. Le dernier ancien workflow MochaHost échouait avant tout transfert à la vérification des paramètres SSH/variables : voir `docs/PRODUCTION_BLOCKERS_2026-12-06.md`.
+2. **Données durables** : PostgreSQL privé sur Coolify, migration de schéma si nécessaire, sauvegardes chiffrées et **test de restauration réel**, comptes SQL à privilèges minimaux. Le `pg_dump/pg_restore` CI synthétique n'est pas un test de reprise commerciale.
+3. **Identité** : contrat versionné TAKATAK Auth maître, vérification des comptes et courriels, récupération d'identité, rôles, entitlements et autorisations par tenant côté serveur; non branché dans l'application.
+4. **Exploitation** : modération confiée à des administrateurs réellement autorisés, approbation indépendante des entreprises et annonces, audit/anti-fraude, politique anti-discrimination.
+5. **Loi 25 / juridique** : responsable nommé et coordonnées publiques, politiques et avis de collecte approuvés, EFVP et registre incidents, droits d'accès/correction/portabilité, revue légale et WCAG. Guide des preuves requises : `docs/LOI25_LAUNCH_READINESS_2026-12-06.md`.
+6. **Communications** : aucun email/SMS/notification externe activé; consentement, SMTP et oui explicite de Matt pour **chaque item** avant envoi.
+7. **Feu vert** : après validations E2E et production, le propriétaire doit autoriser explicitement la collecte et l'exploitant doit configurer `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true` ; **NE PAS** configurer maintenant.
+
+**Bilan : fonctionnalité de code améliorée et prouvée via GitHub + Render preview. Production commerciale NON PRÊTE / NON VÉRIFIÉE. AUCUN ACHAT, AUCUN ENVOI EXTERNE, AUCUNE NOUVELLE CANDIDATURE RÉELLE, AUCUN CHANGEMENT DNS.**
