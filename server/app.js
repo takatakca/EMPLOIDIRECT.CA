@@ -107,7 +107,7 @@ export function createApp({
       if ((salaryUnit && !salaryUnits.includes(salaryUnit)) ||
           !listingSorts.includes(sort) ||
           (postedWithin && !['7', '30'].includes(postedWithin)) ||
-          (salarySpecified && (typeof salaryRaw !== 'string' || !/^(0|[1-9][0-9]{0,7})$/.test(salaryRaw) || Number(salaryRaw) > 10000000)) ||
+          (salarySpecified && (typeof salaryRaw !== 'string' || !/^(0|[1-9][0-9]{0,7})(\.[0-9]{1,2})?$/.test(salaryRaw) || Number(salaryRaw) > 10000000 || (salaryUnit !== 'hour' && salaryRaw.includes('.')))) ||
           ((salarySpecified || sort !== 'recent') && !salaryUnit)) {
         return badRequest(res, 'Critères de recherche invalides.', 400);
       }
@@ -219,7 +219,10 @@ export function createApp({
     const salaryUnit = input?.salaryUnit === '' || input?.salaryUnit == null ? null : input.salaryUnit;
     const tags = Array.isArray(input?.tags) ? [...new Set(input.tags.map(t => clean(t, 35)).filter(Boolean))].slice(0, 6) : [];
     if (!title || !location || !description || !allowed(category, categories) || !allowed(type, types) || !allowed(mode, modes)) return null;
-    if ([salaryMin, salaryMax].some(salary => salary != null && (!Number.isInteger(salary) || salary < 0 || salary > 10000000))) return null;
+    if ([salaryMin, salaryMax].some(salary => salary != null && (
+      !Number.isFinite(salary) || salary < 0 || salary > 10000000 ||
+      (salaryUnit === 'hour' ? Number(salary.toFixed(2)) !== salary : !Number.isInteger(salary))
+    ))) return null;
     // Do not silently compare hourly and annual remuneration.
     if (salaryUnit !== null && !salaryUnits.includes(salaryUnit)) return null;
     if ((salaryMin !== null || salaryMax !== null) && salaryUnit === null) return null;

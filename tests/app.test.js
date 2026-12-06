@@ -237,3 +237,17 @@ test('publishing paid offers requires a declared hourly or annual salary unit', 
   assert.equal(accepted.data.job.salaryUnit, 'year');
   assert.equal((await store.read()).jobs.length, 1);
 });
+
+
+test('hourly wages preserve cents and reject fractional annual salaries', async t => {
+  const { call } = await setup(t);
+  const employer = { name: 'Hourly Employer', company: 'Hourly Workshop', email: 'hourly@example.invalid', password: 'hourly-synthetic-password123' };
+  assert.equal((await call('/api/auth/register', { method: 'POST', body: employer })).status, 201);
+  const session = await call('/api/auth/login', { method: 'POST', body: employer });
+  const validHourly = { ...offer, salaryUnit: 'hour', salaryMin: 29.61, salaryMax: 47.48 };
+  assert.equal((await call('/api/employer/jobs', { method: 'POST', cookie: session.cookie, body: validHourly })).status, 201);
+  assert.equal((await call('/api/employer/jobs', { method: 'POST', cookie: session.cookie, body: { ...validHourly, salaryMin: 29.611 } })).status, 400);
+  assert.equal((await call('/api/employer/jobs', { method: 'POST', cookie: session.cookie, body: { ...offer, salaryMin: 75000.5 } })).status, 400);
+  assert.equal((await call('/api/jobs?salaryUnit=hour&minSalary=29.60')).status, 200);
+  assert.equal((await call('/api/jobs?salaryUnit=year&minSalary=29.60')).status, 400);
+});

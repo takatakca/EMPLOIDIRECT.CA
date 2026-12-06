@@ -23,7 +23,7 @@ export function parseSearchCriteria(search: string): SearchCriteria {
   const params = new URLSearchParams(search);
   const salaryUnit = validUnit(params.get('salaryUnit') || '');
   const rawSalary = params.get('minSalary') || '';
-  const minSalary = salaryUnit && /^(0|[1-9][0-9]{0,7})$/.test(rawSalary) && Number(rawSalary) <= 10000000 ? rawSalary : '';
+  const minSalary = salaryUnit && /^(0|[1-9][0-9]{0,7})(\.[0-9]{1,2})?$/.test(rawSalary) && Number(rawSalary) <= 10000000 && (salaryUnit === 'hour' || !rawSalary.includes('.')) ? rawSalary : '';
   const sort = salaryUnit ? validSort(params.get('sort') || '') : 'recent';
   return {
     q: textValue(params.get('q')),
