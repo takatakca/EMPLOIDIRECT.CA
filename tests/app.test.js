@@ -152,3 +152,43 @@ test('newly inserted expired or malformed-date applications are purged within th
   });
   assert.deepEqual((await store.read()).applications.map(x => x.id), ['recent-on-insert']);
 });
+
+
+test('commercial production remains read-only until an explicit write approval', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'emploidirect-commercial-lock-'));
+  const store = createStore(dir);
+  t.after(async () => rm(dir, { recursive: true, force: true }));
+  const origin = 'https://emploidirect.ca';
+  async function start(commercialWritesApproved, previewReadOnly) {
+    const options = { store, production: true, origin, commercialWritesApproved, serveFrontend: false };
+    if (previewReadOnly !== undefined) options.previewReadOnly = previewReadOnly;
+    const server = await new Promise(resolve => {
+      const http = createApp(options).listen(0, '127.0.0.1', () => resolve(http));
+    });
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    return 'http://127.0.0.1:' + server.address().port;
+  }
+  const fakeEmployer = {
+    name: 'Test Employer', company: 'Synthetic Employer',
+    email: 'ci-employer@example.invalid', password: 'long-synthetic-test-password'
+  };
+  const register = base => fetch(base + '/api/auth/register', {
+    method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify(fakeEmployer),
+  });
+  const closed = await start(false);
+  assert.equal((await (await fetch(closed + '/api/meta')).json()).previewReadOnly, true);
+  assert.equal((await register(closed)).status, 503);
+  assert.equal((await store.read()).users.length, 0);
+
+  const approved = await start(true);
+  assert.equal((await (await fetch(approved + '/api/meta')).json()).previewReadOnly, false);
+  assert.equal((await register(approved)).status, 201);
+  assert.equal((await store.read()).users.length, 1);
+
+  // Explicit preview flag overrides an otherwise-approved commercial flag.
+  const preview = await start(true, true);
+  assert.equal((await (await fetch(preview + '/api/meta')).json()).previewReadOnly, true);
+  assert.equal((await register(preview)).status, 503);
+  assert.equal((await store.read()).users.length, 1);
+});
