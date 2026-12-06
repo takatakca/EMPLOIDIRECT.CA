@@ -39,3 +39,10 @@ Références : `docs/COOLIFY.md`, `docs/POSTGRESQL.md`, `docs/LAUNCH-GATE-CHECKL
 ## 4. Garde-fou supplémentaire ajouté au code (à valider en CI)
 
 La future production `NODE_ENV=production` sera désormais fermée aux écritures par défaut tant que `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` n'est pas explicitement `true`. Le mode `PREVIEW_READ_ONLY=true` l'emporte toujours. **Aucune activation réelle n'a été effectuée** : la présence de cette condition dans le code ne vaut ni GO humain ni preuve de disponibilité commerciale.
+
+## 5. Résultats de code vérifiés après l'audit
+
+- [PR #11](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/11) : fusion `ceb4c4c60a079ae846b71a6f1eda9aaa2f177673`, CI [47661836817](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47661836817) et smoke de l'aperçu [47661904760](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47661904760), tous `success`.
+- [PR #12](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/12) : fusion `ee6bc00d1f5271a37f105a5746166ba96c2e1091`, CI [47662039029](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47662039029) et smoke de l'aperçu [47662104168](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47662104168), tous `success`.
+- La production applicative est maintenant **fermée aux écritures sans `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true`**. Le flag `PREVIEW_READ_ONLY=true` conserve toujours priorité ; aucune variable d'activation n'est listée sur le service Render de prévisualisation.
+- Les exigences d'infrastructure et de conformité de la section 2 ne sont **pas levées**. Ces preuves concernent les codes testés et la preview, pas `emploidirect.ca`.

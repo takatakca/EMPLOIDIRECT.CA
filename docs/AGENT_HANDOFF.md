@@ -101,3 +101,21 @@ Ne jamais annoncer 100 %, lancement commercial, authentification TAKATAK opérat
 - Le serveur exige un drapeau `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true` explicite pour autoriser les mutations quand `NODE_ENV=production`. La valeur est **non définie** sur Render preview selon la liste de clés disponible ; `PREVIEW_READ_ONLY=true` demeure nécessaire et prioritaire.
 - Test synthétique ajouté pour les trois cas : production verrouillée par défaut, production autorisée explicitement (uniquement test local), preview verrouillée même si l'autre drapeau est approuvé.
 - Aucune configuration live modifiée. Rester bloqué jusqu'aux conditions du fichier `docs/PRODUCTION_BLOCKERS_2026-12-06.md` et au GO humain par item pour les transmissions externes.
+
+## Checkpoint final — 6 décembre 2026, GPT-6
+
+### SHAs poussés dans cette reprise
+- `cac083a443b7e1af9f61f0964ca9512d558e8091` : suppression immédiate des candidatures expirées au moment des mutations/imports.
+- `00529c0f5fe954c6ae2f9dce1f186165c7440ac5` : test `pg_dump/pg_restore` sur PostgreSQL éphémère, dossier d'incident `docs/PRODUCTION_BLOCKERS_2026-12-06.md` et notes.
+- PR [#11](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/11) : fusion `ceb4c4c60a079ae846b71a6f1eda9aaa2f177673`. [CI 47661836817](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47661836817) et [test HTTP de l'aperçu 47661904760](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47661904760) `success`.
+- `1bb021fba41d948bdf217e14f62cf7c1a7ab58e0` : verrou des écritures commerciales fermé par défaut, tests synthétiques et guide Coolify.
+- PR [#12](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/12) : fusion `ee6bc00d1f5271a37f105a5746166ba96c2e1091`. [CI 47662039029](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47662039029) et [test HTTP de l'aperçu 47662104168](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47662104168) `success`. Render a déclaré ce SHA `live` en prévisualisation.
+- Noms de variables Render relus : `DATA_DIR`, `NODE_ENV`, `PREVIEW_READ_ONLY`, `VITE_PREVIEW_ONLY`. Aucune clé `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` visible dans le service preview ; aucune valeur n'a été inspectée.
+
+### Inachevé / blocages authentiques
+- Le message **MochaHost** de la dernière ancienne livraison est enregistré verbatim dans le dossier d'incident ; **cela n'établit pas** l'état de Coolify.
+- Le déploiement **Coolify** et le domaine `emploidirect.ca` n'ont pas été vérifiés avec des accès de production et un réseau DNS fonctionnel. Aucune base PostgreSQL commerciale, sauvegarde et restauration de production prouvée dans les connecteurs présents.
+- Identité TAKATAK maître et entitlements, processus Loi 25, modération/audit, courriels autorisés par item et E2E commercial restent à réaliser/valider avant lancement.
+- Aucune création de service, dépense, transfert de CV, communication aux tiers, approbation d'entreprise réelle, changement DNS ni activation de candidatures. L'application reste **fermée commercialement par défaut**.
+
+Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9). **Ne pas déclarer le lancement 100 % terminé.** Signé GPT-6, 6 décembre 2026.
