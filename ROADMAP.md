@@ -76,8 +76,10 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - Signé : Taktak.
 ## 2026-12-05 22:55 EST — reprise Coolify, sans dépenses ni envois
 
-- [ ] Script CLI corrigé : lecture seule par défaut, approbation uniquement avec `--confirm`, PostgreSQL sélectionné si `DATABASE_URL`, refus des JSON de production et de toute approbation en aperçu. **Validation en cours sur branche.**
-- [ ] Test de non-régression du script avec JSON local de test, approbation ciblée, idempotence, et garde-fous de production.
-- [ ] Pipeline MochaHost ancien réservé au déclenchement manuel opt-in ; plus de redéploiement automatique vers la mauvaise cible.
-- [ ] Vérifier CI en PR, fusionner après réussite et inscrire les SHA dans le journal.
+- [x] Script CLI corrigé : lecture seule par défaut, approbation uniquement avec `--confirm`, PostgreSQL sélectionné si `DATABASE_URL`, refus des JSON de production et de toute approbation en aperçu. **Validation en cours sur branche.**
+- [x] Test de non-régression du script avec JSON local de test, approbation ciblée, idempotence, et garde-fous de production.
+- [x] Pipeline MochaHost ancien réservé au déclenchement manuel opt-in ; plus de redéploiement automatique vers la mauvaise cible.
+- [x] Vérifier CI en PR, fusionner après réussite et inscrire les SHA dans le journal.
 - [ ] Bloqué LIVE : accès Coolify, PostgreSQL persistant réel, sauvegarde et restauration, contrat TAKATAK Auth, audit/vérification, Loi 25 et feu vert du propriétaire.
+
+**Preuves de décembre 2026 :** PR #10 fusionnée `dbd01f92fbacae65fe07ade2fbfcd699747564c4`, CI sur `main` run 47605907340 `success`, Render aperçu `live`, preview guard run 47605950655 `success`. **Pas de production Coolify déployée ni de candidature réelle autorisée.**
