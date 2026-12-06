@@ -27,7 +27,8 @@ export function publicUser(user) {
   return { id: user.id, name: user.name, email: user.email, company: user.company, approved: user.approved };
 }
 export function publicJob(job) {
-  const { employerId, ...visible } = job;
+  // Operator audit and internal owner IDs are never part of a public offer.
+  const { employerId, reviewedBy, reviewedAt, reviewStatus, moderationHistory, ...visible } = job;
   return visible;
 }
 export function cookieOptions(secure) {

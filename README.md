@@ -102,3 +102,21 @@ Pour une offre publiée, un candidat reçoit avec le récépissé un lien privé
 L'employeur propriétaire peut modifier ce statut depuis son tableau de bord. Le serveur vérifie le lien de propriété offre-employeur avant toute mutation ; les changements sont consignés avec horodatage et identifiant interne du compte et disparaissent avec la candidature lors du retrait ou de la rétention. **Aucun email/SMS n'est envoyé**, même lors d'un changement vers « entrevue envisagée ». Le mot « entrevue envisagée » ne constitue pas une convocation.
 
 L'accès réel aux candidatures reste **fermé** tant que les prérequis de lancement et l'activation commerciale du serveur ne sont pas confirmés.
+
+## Modération des annonces avant publication — procédure opérateur
+
+Un employeur validé **ne peut pas publier** une nouvelle annonce tant que son contenu n'a pas été approuvé. La création et toute modification d'annonce remettent `reviewStatus=pending`. Les tentatives de publication sans validation échouent avec HTTP 403. Le tableau de bord affiche « En vérification », « Approuvée » ou « À corriger ».
+
+L'opérateur autorisé, après examen indépendant de chaque offre, utilise **dans l'environnement ayant accès à la même base PostgreSQL** :
+
+```bash
+node scripts/moderate-job.js UUID-ANNONCE
+# Consultation seule, ne modifie rien
+node scripts/moderate-job.js UUID-ANNONCE --decision=approve --operator=staff-id --confirm
+# Ou, pour refuser/retirer une annonce explicitement visée :
+node scripts/moderate-job.js UUID-ANNONCE --decision=reject --operator=staff-id --confirm
+```
+
+En production sans PostgreSQL, ou en preview lecture seule, ce script refuse les décisions. Il consigne l'horodatage, le code opérateur et l'approbation/refus avec l'annonce ; son historique **n'est pas rendu public**. Une décision de rejet retire l'offre de la publication lorsqu'elle y était. Aucun message automatique n'est envoyé à l'employeur ni à un tiers.
+
+**Limitation vérifiable** : ce premier contrôle est opéré depuis un shell ayant déjà une permission administrative. Il ne constitue pas encore un **tableau de modération** ni une vérification indépendante d'identité via TAKATAK Auth. Le propriétaire doit désigner les opérateurs habilités et approuver le processus avant exploitation commerciale.

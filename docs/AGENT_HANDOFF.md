@@ -143,3 +143,11 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Solution en développement : 4 états explicites, mutation par l'employeur propriétaire uniquement, consultation candidat par jeton privé et en-tête HTTPS, historique local lié à la candidature, aucune notification ni transmission à un tiers.
 - SHA de code initial : `223eadfd3dbd71126717fa7849550394890ea1dd`. Ne pas déclarer ce travail opérationnel avant CI/merge/contrôle live. Aucune candidature réelle utilisée.
 - Blocages propriétaire et infrastructure inchangés ; rappel : prévisualisation lecture seule, pas de GO commercial.
+
+## 6 décembre 2026 — contrôle éditorial des offres, branche dédiée
+
+- Reprise sur `main e43c931e9996a7b8784e6bec3f695c0e9293d56a` après fusion de la PR #15, avec le suivi candidat privé.
+- Observation : le rôle employeur `approved` permettait de publier n'importe quel contenu sans validation indépendante. Le formulaire `parseJob` ignore les champs supplémentaires mais n'imposait aucun drapeau de modération.
+- Branche `security/job-content-review-20261206`, commit `50c48249f5c6e31503be5f137117e33c4a537924` : création/modification des annonces met `reviewStatus=pending`, publication HTTP 403 sans approbation, procédure opérateur manuelle inspect/approve/reject avec audit interne. Aucune approbation réelle ni contenu tiers.
+- L'historique de vérification ne doit jamais sortir par `publicJob` : champ privé retiré du JSON public et vérifié en test.
+- Blocages non levés : vraie identité de l'administrateur, UI de modération, politique légale, infrastructure commerciale et GO humain. Ne pas confondre script shell avec administration TAKATAK fédérée.
