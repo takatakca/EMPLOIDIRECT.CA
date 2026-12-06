@@ -156,3 +156,13 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Déploiement de production **Coolify** et tests HTTP/TLS sur `emploidirect.ca` non vérifiés.
 - [ ] PostgreSQL durable, sauvegarde/restauration réelle, Auth TAKATAK maître, Loi 25, consentements et GO Matt bloquants.
 - [ ] Aucune déclaration « 100 % » avant preuve que les tâches de cette liste et du dossier de lancement #9 sont remplies.
+
+## 6 décembre 2026 — incrément SEO finalisé
+- [x] PR #18 : pages SSR `/offres/:id`, offres publiées seulement, balisage `JobPosting`, HTML échappé, preview `noindex`.
+- [x] PR #19 : sitemap dynamique d'offres publiées seulement et `robots.txt` qui n'autorise l'indexation que lorsque l'origine HTTPS est valide et que le verrou commercial est ouvert.
+- [x] PR #19 fusion `0c15dec685968e125fa94499d3a7fcfd67e40f71`; CI branche `47668515881` et CI main `47668594704` SUCCESS ; preview `47668653008` SUCCESS.
+- [x] Rapport Jobillico mis à jour avec recherche par CV, alertes, répertoire employeurs et écarts restants.
+- [ ] Profils employeurs publics vérifiés, CV/matching et alertes SMTP : pas de profils ou de CV fictifs, pas d'email sans consentement, configuration SMTP et accord de Matt par envoi.
+- [ ] Coolify/PostgreSQL persistant, restauration commerciale, TAKATAK Auth, Loi 25, DNS/TLS, tests de parcours sur domaine final et GO propriétaire restent bloquants.
+- Dernier checkpoint documentaire `086ca77ea82e69cabfba5b6d30419c31bc80dadb` : CI `47668668998` SUCCESS ; preview `47668720495` SUCCESS. Preview uniquement, aucune production commerciale.
+- Signé : Taktak.
