@@ -126,3 +126,11 @@ En production sans PostgreSQL, ou en preview lecture seule, ce script refuse les
 Les **nouveaux** reçus de candidature utilisent `/#suivi=ID.JETON` (fragment d'URL). Le fragment est conservé localement dans le navigateur, sans être transmis dans le chemin de la requête HTTP initiale ni dans l'en-tête Referer. Les **anciens** liens `/?retrait=ID.JETON` restent reconnus pour permettre le retrait des dossiers antérieurs ; ils devraient être remplacés dès qu'un nouveau reçu est généré. L'en-tête HTTP `Referrer-Policy: no-referrer` évite la transmission involontaire de l'URL actuelle lors d'une navigation externe.
 
 Le jeton représente toujours une capacité privée : il doit rester confidentiel, et une personne qui obtient le lien peut consulter l'état et demander le retrait. Ceci ne constitue pas une authentification candidat TAKATAK, ni une vérification d'identité suffisante pour une demande Loi 25 autre que le retrait déjà autorisé.
+
+## Pages publiques d’offres d’emploi (partage et SEO)
+
+Les offres **publiées** sont accessibles via un lien stable `/offres/ID`. Le serveur rend immédiatement les données publiques (titre, entreprise, lieu, type, date, description, salaire quand fourni) dans une page HTML native `lang=fr-CA` avec métadonnées et balisage `JobPosting` de schema.org. Les offres en brouillon ou absentes renvoient 404 ; les identifiants internes, commentaires de modération et données de candidats ne sont pas exposés. Le contenu est échappé côté serveur pour éviter les injections HTML.
+
+Chaque page propose un lien vers le détail dans l’interface React (`/?offre=ID`), qui ouvre la même annonce après vérification de sa publication. La page de détail utilise un CSS local et aucune police ou ressource d'un tiers. La prévisualisation et tout environnement de lancement encore verrouillé renvoient `X-Robots-Tag: noindex, nofollow` : aucune prétention d’indexation ou de référencement commercial avant que le domaine live soit effectivement vérifié.
+
+Référencement de Google et classement des pages **non prouvés** à cette étape ; vérifier domaine canonical HTTPS, indexation et annonces réelles autorisées en production avec le responsable de la conformité.
