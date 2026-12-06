@@ -47,3 +47,12 @@ Ne jamais annoncer 100 %, lancement commercial, authentification TAKATAK opérat
 - Correction en branche : l'API indique `previewReadOnly` dans `/api/meta` et le frontend refuse initialement les parcours d'écriture jusqu'à confirmation de la permission serveur.
 - Check HTTP distant : GET santé/méta/offres et POST/PUT invalides `{};` aucune candidature réelle, aucun identifiant, aucune base payante ni changement DNS.
 - SHA de branche : `9ad1efb02bd3de47e525b6a1dde1cdb80ac9aea8` (premier commit). La CI PR et les statuts Render restent à vérifier après la publication.
+
+### Contrôles de clôture de cette itération — 5 décembre 2026, GPT-6
+- Branche commits : `9ad1efb02bd3de47e525b6a1dde1cdb80ac9aea8` (API et UI) ; `6733a79b123b3c304cbbc418309dc9b099e96edf` (workflow de lecture seule, script et notes).
+- PR #8 fusionnée sur `main` avec SHA `d79b6a118695bc9c78cbab9b81c5f81c00c105d7`.
+- CI du merge : https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47593844056 — trois jobs verts (application, Docker, PostgreSQL).
+- Contrôle distant Render : https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47593893450 — SUCCESS ; API disponible, lecture des offres, refus des écritures testées. Render a déclaré le SHA `d79b6a1` LIVE sur la prévisualisation.
+- MochaHost : https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47593893449 — FAILURE à `Validate deployment prerequisites` (variables/secrets manquants). Aucune livraison commerciale prouvée.
+- Suivi de production ouvert : https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9 ; ancien dossier #1 et demande TAKATAK V1 #201 clôturés historiquement, mais intégration réelle encore non prouvée.
+- La note Google Drive est à synchroniser après cette publication documentaire ; sans modification des accès, secrets ou données personnelles.

@@ -60,7 +60,9 @@
 - [ ] Fournir PostgreSQL persistant, des sauvegardes et un test de restauration avant toute candidature réelle.
 
 ## Reprise du 5 décembre 2026 — protection du mode aperçu
-- [ ] Vérifier en CI les tests de signalisation `previewReadOnly` et l'affichage du parcours de candidature bloqué en aperçu.
-- [ ] Exécuter le contrôle distant Render à l'aide du workflow `Verify EMPLOIDIRECT read-only preview` et conserver l'historique Actions.
-- [ ] Confirmer la CI et le SHA `main` après fusion, puis le déploiement Render correspondant.
+- [x] Vérifier en CI les tests de signalisation `previewReadOnly` et l'affichage du parcours de candidature bloqué en aperçu.
+- [x] Exécuter le contrôle distant Render à l'aide du workflow `Verify EMPLOIDIRECT read-only preview` et conserver l'historique Actions.
+- [x] Confirmer la CI et le SHA `main` après fusion, puis le déploiement Render correspondant.
 - [ ] Ne pas confondre ce jalon avec TAKATAK Auth, PostgreSQL permanent, sauvegardes, conformité Loi 25 ou lancement du domaine final.
+
+Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 47593844056 verte, vérification distante run 47593893450 verte, Render preview `live`. Déploiement MochaHost run 47593893449 **échoué sur les prérequis**. Production commerciale suivie dans l'issue #9 ; non terminée.
