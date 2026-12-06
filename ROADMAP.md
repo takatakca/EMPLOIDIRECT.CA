@@ -103,3 +103,11 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [x] PR #12 `ee6bc00d1f5271a37f105a5746166ba96c2e1091` : [CI 47662039029](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47662039029) et [preview HTTP 47662104168](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47662104168) réussis. Render indique ce SHA `live` **en aperçu**.
 - [x] Le verrou de production est **fermé par défaut** ; aucun drapeau d'ouverture commerciale n'est présent dans les noms de variables du service Render aperçu.
 - [ ] **P0 inchangé** : accès Coolify réel, PostgreSQL commercial et restauration testée, TAKATAK Auth/tenant, conformité Loi 25, modération/audit, SMTP sous approbation individuelle, DNS/TLS de `emploidirect.ca`, GO humain.
+
+## MODE FINALISATION — 6 décembre 2026 — concurrence Jobillico
+
+- [ ] Déployer et confirmer le filtrage par rémunération horaire/annuelle, tri et date de publication sur la base des annonces réellement publiées.
+- [ ] Vérifier les recherches enregistrées sur l'appareil, liens partageables et favoris paginés (aucune alerte email).
+- [ ] Vérifier la CI après la PR et le statut exact du service Render ; journaliser le SHA de chaque commit poussé.
+- [ ] Fonctionnalités concurrentes restantes : profils employeurs publics vérifiés, alertes opt-in avec SMTP approuvé item par item, jumelage seulement si validé avec politique de confidentialité/équité.
+- [ ] Dépendances propriétaire non résolues : Coolify/PostgreSQL persistant/restauration, identité maître TAKATAK, Loi 25 et coordonnées officielles, SMS/SMTP/accords par item, domaine commercial et GO.

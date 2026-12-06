@@ -82,3 +82,15 @@ Le workflow `.github/workflows/preview-guard.yml` teste le site d'aperçu distan
 ### Vérification employeur dans Coolify
 
 Le script d'approbation choisit PostgreSQL dès que `DATABASE_URL` est configuré (même source de données que l'API). En production, il refuse de modifier le JSON local ; sur l'aperçu `PREVIEW_READ_ONLY=true`, aucune approbation n'est possible. Sans `--confirm`, l'opération est seulement une consultation. Aucune communication sortante n'est déclenchée par ce script. Voir `docs/COOLIFY.md`.
+
+## Recherche avancée et recherche enregistrée (6 décembre 2026)
+
+Les personnes en recherche d'emploi peuvent filtrer des offres publiées par secteur, contrat, mode, ville, ancienneté (7/30 jours) et **unité de rémunération déclarée** (CAD/heure ou CAD/an), avec seuil minimum et tri salarial compatible. Les annonces historiques sans unité ne sont pas comparées à tort aux salaires horaires/annuels. Le tri et les favoris sont appliqués sur l'ensemble des résultats **avant** pagination.
+
+Jusqu'à 5 ensembles de critères sont conservés dans le `localStorage` du navigateur et peuvent être rappelés, supprimés ou partagés par un lien URL ; aucune préférence n'est envoyée par courriel ni synchronisée vers un fournisseur. Un utilisateur qui change d'appareil ne retrouve pas automatiquement ses recherches. Les alertes courriel automatiques et le jumelage IA ne sont **pas** des fonctionnalités revendiquées.
+
+Les employeurs peuvent préciser l'unité du salaire dans les nouvelles offres (requis lorsqu'un montant est indiqué) ; les montants horaires supportent les cents et les annuels sont des entiers. Les anciennes offres qui ne précisent pas l'unité continuent à afficher « période non précisée » au lieu d'une inférence trompeuse.
+
+La comparaison documentée avec un concurrent québécois est dans [`docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`](docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md).
+
+**Cible opérationnelle actuelle : Coolify + PostgreSQL auto-hébergé**, soumise à prérequis et GO humain. Le pipeline MochaHost historique a été retiré des déclenchements automatiques ; il n'est pas la voie commerciale choisie. Render demeure un aperçu de lecture seule.

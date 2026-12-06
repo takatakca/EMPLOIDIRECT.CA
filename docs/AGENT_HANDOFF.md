@@ -119,3 +119,12 @@ Ne jamais annoncer 100 %, lancement commercial, authentification TAKATAK opérat
 - Aucune création de service, dépense, transfert de CV, communication aux tiers, approbation d'entreprise réelle, changement DNS ni activation de candidatures. L'application reste **fermée commercialement par défaut**.
 
 Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9). **Ne pas déclarer le lancement 100 % terminé.** Signé GPT-6, 6 décembre 2026.
+
+## 6 décembre 2026 — mode finalisation, recherche concurrentielle (GPT-6)
+
+- Reprise de l'état vérifié `main 6ca1d35228e325bd08d08f8171ba718448d245b1`. CI 47662164693 `success`, contrôle distant de l'aperçu 47662228681 `success` et Render `live` **en preview**. Notes Drive du projet relues, concordantes avec GitHub. Aucune PR ni release commerciale active au départ.
+- Concurrent unique analysé : **Jobillico**, pages publiques officielles de recherche, FAQ alertes et solutions entreprises, urls et comparatif documentés dans `docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`. Fonctions manquantes observées : tri/critères rémunération, recherches conservées et partageables, profils employeurs publics, alertes et jumelage.
+- En implémentation sur branche `feat/advanced-search-jobillico-parity-20261206` : recherches avec montant et période salariale, ancienneté/tri, favoris sur toutes les pages, recherches conservées dans navigateur et liens partageables. Rappel : pas d'alerte externe ni matching IA prétendu.
+- Commits de la branche : `d57dde0f8d9f5604d2e8c0b079761d17fe8f6526` (API), `dd4710f7cee2dc58971465c03890fcd8a9d34a8c` (préférences + CSS), `a97f438030a6177681c34847c543f6d251e19266` (UI salaire), `452580e53813c7423b8618e7f1fa8b8ce6d41775` (état et sauvegarde), `42b4b261569d782a47fa5fc38d22522a3ca5f965` (commandes de recherche), `8c933bedab0b7646935aa1ba8b223a33af0cf644` (précision cents horaires). Ces SHA ne constituent pas encore un résultat CI/production vérifié.
+- Les blocages propriétaires / infrastructure restent ceux de l'issue #9 et `docs/PRODUCTION_BLOCKERS_2026-12-06.md` : ne pas annoncer « 100 % » sans preuves du domaine, de l'Auth et des sauvegardes.
+- Aucune dépense, envoi externe, nouvelle ressource, création de compte réel ni activation du mode candidatures.
