@@ -377,3 +377,42 @@ test('server-rendered offer pages disclose only published content with safe mark
   assert.equal((await fetch(base + '/offres/draft-seo-2')).status, 404);
   assert.equal((await fetch(base + '/offres/absent')).status, 404);
 });
+
+
+test('robots and sitemap expose published job permalinks only and stay closed in preview', async t => {
+  const { store } = await setup(t);
+  await store.update(db => db.jobs.push(
+    { ...offer, id: 'sitemap-live-1', status: 'published', publishedAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { ...offer, id: 'sitemap-draft-2', status: 'draft', publishedAt: null }
+  ));
+  async function start(previewReadOnly) {
+    const server = await new Promise(resolve => {
+      const http = createApp({
+        store, production: true, origin: 'https://emploidirect.ca',
+        commercialWritesApproved: !previewReadOnly, previewReadOnly, serveFrontend: false,
+      }).listen(0, '127.0.0.1', () => resolve(http));
+    });
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    return 'http://127.0.0.1:' + server.address().port;
+  }
+  const live = await start(false);
+  const robots = await fetch(live + '/robots.txt');
+  assert.equal(robots.status, 200);
+  const robotsText = await robots.text();
+  assert.match(robotsText, /Sitemap: https:\/\/emploidirect\.ca\/sitemap\.xml/);
+  assert.match(robotsText, /Disallow: \/api\//);
+  const sitemap = await fetch(live + '/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type'), /application\/xml/);
+  const xml = await sitemap.text();
+  assert.match(xml, /https:\/\/emploidirect\.ca\/offres\/sitemap-live-1/);
+  assert.ok(!xml.includes('sitemap-draft-2'));
+
+  const preview = await start(true);
+  const previewRobots = await fetch(preview + '/robots.txt');
+  assert.equal(previewRobots.status, 200);
+  assert.match(await previewRobots.text(), /Disallow: \/\n/);
+  const previewSitemap = await fetch(preview + '/sitemap.xml');
+  assert.equal(previewSitemap.status, 404);
+  assert.equal(previewSitemap.headers.get('x-robots-tag'), 'noindex, nofollow');
+});
