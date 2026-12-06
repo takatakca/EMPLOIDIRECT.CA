@@ -66,3 +66,11 @@
 - [ ] Ne pas confondre ce jalon avec TAKATAK Auth, PostgreSQL permanent, sauvegardes, conformité Loi 25 ou lancement du domaine final.
 
 Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 47593844056 verte, vérification distante run 47593893450 verte, Render preview `live`. Déploiement MochaHost run 47593893449 **échoué sur les prérequis**. Production commerciale suivie dans l'issue #9 ; non terminée.
+
+## Reprise du 5 décembre 2026 — cible et blocages reconfirmés
+- Cible de production retenue selon l'ordre du propriétaire : Coolify + PostgreSQL auto-hébergé (ne pas poursuivre MochaHost comme cible).
+- CI 47593941003 et contrôle distant lecture seule 47594002197 : SUCCESS sur main 85dadea9b9aa98aff8af9b24a33d97822d323576. MochaHost 47594002156 : FAILURE au contrôle des prérequis ; aucun transfert exécuté.
+- L'API emploie encore l'authentification employeur locale. Le contrat takatak-v1#201 est fermé not_planned ; aucun contrat OIDC générique activable pour EMPLOIDIRECT n'a été établi. Ne pas coder une fédération par supposition.
+- PostgreSQL de production, restauration, secrets Coolify, courriels SMTP, Loi 25, vérification/modération, E2E et DNS/TLS final restent bloquants.
+- Aucune mise en production ni candidature réelle activée. Voir issue #9 et docs/AGENT_HANDOFF.md.
+- Signé : Taktak.
