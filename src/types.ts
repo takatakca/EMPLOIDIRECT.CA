@@ -18,5 +18,6 @@ export type Job = {
   publishedAt: string | null;
 };
 export type Account = { id: string; name: string; email: string; company: string; approved: boolean };
-export type Application = { id: string; jobId: string; name: string; email: string; message: string; resumeUrl: string; createdAt: string };
+export type ApplicationStatus = 'received' | 'reviewing' | 'interview' | 'declined';
+export type Application = { id: string; jobId: string; name: string; email: string; message: string; resumeUrl: string; createdAt: string; status?: ApplicationStatus; statusUpdatedAt?: string; statusHistory?: { status: ApplicationStatus; updatedAt: string; employerId: string }[] };
 export type FormJob = Pick<Job, 'title' | 'location' | 'category' | 'type' | 'mode' | 'description' | 'salaryMin' | 'salaryMax' | 'salaryUnit' | 'tags'>;

@@ -12,8 +12,8 @@ async function setup(t) {
   const server = await new Promise(resolve => { const http = createApp({ store, production: false, serveFrontend: false }).listen(0, '127.0.0.1', () => resolve(http)); });
   t.after(async () => { await new Promise(resolve => server.close(resolve)); await rm(dir, { recursive: true, force: true }); });
   const url = `http://127.0.0.1:${server.address().port}`;
-  async function call(endpoint, { method = 'GET', body, cookie } = {}) {
-    const result = await fetch(url + endpoint, { method, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  async function call(endpoint, { method = 'GET', body, cookie, headers = {} } = {}) {
+    const result = await fetch(url + endpoint, { method, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined });
     return { status: result.status, data: await result.json(), cookie: result.headers.get('set-cookie')?.split(';')[0] };
   }
   return { store, call };
@@ -270,4 +270,50 @@ test('production security policy blocks third-party resources and script injecti
   assert.equal(res.headers.get('x-frame-options'), 'DENY');
   assert.equal(res.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains');
   assert.equal((await res.json()).previewReadOnly, true);
+});
+
+
+test('candidate private status and employer-controlled state are tenant-isolated', async t => {
+  const { store, call } = await setup(t);
+  const first = { name: 'First Owner', company: 'First Synthetic', email: 'first-status@example.invalid', password: 'synthetic-first-password1234' };
+  const second = { name: 'Other Owner', company: 'Other Synthetic', email: 'other-status@example.invalid', password: 'synthetic-other-password1234' };
+  assert.equal((await call('/api/auth/register', { method: 'POST', body: first })).status, 201);
+  assert.equal((await call('/api/auth/register', { method: 'POST', body: second })).status, 201);
+  const owner = await call('/api/auth/login', { method: 'POST', body: first });
+  const outsider = await call('/api/auth/login', { method: 'POST', body: second });
+  assert.ok(owner.cookie && outsider.cookie);
+  const newJob = await call('/api/employer/jobs', { method: 'POST', cookie: owner.cookie, body: offer });
+  assert.equal(newJob.status, 201);
+  await store.update(db => { db.users.find(user => user.email === first.email).approved = true; });
+  assert.equal((await call('/api/employer/jobs/' + newJob.data.job.id + '/publish', { method: 'POST', cookie: owner.cookie })).status, 200);
+  const applied = await call('/api/jobs/' + newJob.data.job.id + '/applications', {
+    method: 'POST', body: {
+      name: 'Candidate Synthetic', email: 'candidate-status@example.invalid',
+      message: 'Candidature pour une validation interne et sans transmission externe de courriel.',
+      resumeUrl: '', consent: true,
+    },
+  });
+  assert.equal(applied.status, 201);
+  const { id, token } = applied.data.withdrawal;
+  const statusUrl = '/api/applications/' + encodeURIComponent(id) + '/status';
+  assert.equal((await call(statusUrl)).status, 404);
+  assert.equal((await call(statusUrl, { headers: { 'X-Application-Token': 'invalid-token' } })).status, 404);
+  const initial = await call(statusUrl, { headers: { 'X-Application-Token': token } });
+  assert.equal(initial.status, 200);
+  assert.deepEqual(Object.keys(initial.data).sort(), ['status', 'statusUpdatedAt']);
+  assert.equal(initial.data.status, 'received');
+
+  const changeUrl = '/api/employer/applications/' + encodeURIComponent(id) + '/status';
+  assert.equal((await call(changeUrl, { method: 'PATCH', cookie: outsider.cookie, body: { status: 'reviewing' } })).status, 404);
+  assert.equal((await call(changeUrl, { method: 'PATCH', cookie: owner.cookie, body: { status: 'invented' } })).status, 400);
+  const reviewed = await call(changeUrl, { method: 'PATCH', cookie: owner.cookie, body: { status: 'reviewing' } });
+  assert.equal(reviewed.status, 200);
+  assert.equal(reviewed.data.status, 'reviewing');
+  assert.equal((await call(statusUrl, { headers: { 'X-Application-Token': token } })).data.status, 'reviewing');
+  assert.equal((await store.read()).applications[0].statusHistory.length, 1);
+  assert.equal((await call(changeUrl, { method: 'PATCH', cookie: owner.cookie, body: { status: 'reviewing' } })).status, 200);
+  assert.equal((await store.read()).applications[0].statusHistory.length, 1);
+  assert.equal((await call('/api/employer/applications', { cookie: outsider.cookie })).data.applications.length, 0);
+  assert.equal((await call('/api/applications/withdraw', { method: 'POST', body: { id, token } })).status, 200);
+  assert.equal((await call(statusUrl, { headers: { 'X-Application-Token': token } })).status, 404);
 });

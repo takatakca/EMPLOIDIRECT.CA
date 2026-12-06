@@ -1,4 +1,4 @@
-import type { Account, Application, FormJob, Job } from './types';
+import type { Account, Application, ApplicationStatus, FormJob, Job } from './types';
 
 export class ApiError extends Error { constructor(message: string, public status: number) { super(message); } }
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
@@ -20,6 +20,8 @@ export const api = {
   logout: () => post<{ ok: boolean }>('/auth/logout'),
   employerJobs: () => request<{ jobs: Job[] }>('/employer/jobs'),
   employerApplications: () => request<{ applications: Application[] }>('/employer/applications'),
+  updateApplicationStatus: (id: string, status: ApplicationStatus) => request<{ status: ApplicationStatus; statusUpdatedAt: string }>(`/employer/applications/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  applicationStatus: (id: string, token: string) => request<{ status: ApplicationStatus; statusUpdatedAt: string }>(`/applications/${encodeURIComponent(id)}/status`, { headers: { 'X-Application-Token': token } }),
   createJob: (job: FormJob) => post<{ job: Job }>('/employer/jobs', job),
   updateJob: (id: string, job: FormJob) => request<{ job: Job }>(`/employer/jobs/${id}`, { method: 'PUT', body: JSON.stringify(job) }),
   setPublished: (id: string, published: boolean) => post<{ job: Job }>(`/employer/jobs/${id}/${published ? 'publish' : 'unpublish'}`),

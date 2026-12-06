@@ -10,6 +10,7 @@ const LIMIT = 80;
 const MAX_JSON = '32kb';
 const sessionDays = 7;
 const salaryUnits = ['hour', 'year'];
+const applicationStatuses = ['received', 'reviewing', 'interview', 'declined'];
 const listingSorts = ['recent', 'salary-desc', 'salary-asc'];
 const now = () => new Date().toISOString();
 const badRequest = (res, message, code = 400) => res.status(code).json({ error: message });
@@ -217,6 +218,28 @@ export function createApp({
       res.json({ applications: db.applications.filter(application => ids.has(application.jobId)).map(({ withdrawalHash, ...visible }) => visible) });
     } catch (error) { next(error); }
   });
+  app.patch('/api/employer/applications/:id/status', authenticated, rateLimit('application-review', 100, 3600000), async (req, res, next) => {
+    try {
+      const status = req.body?.status;
+      if (!applicationStatuses.includes(status)) return badRequest(res, 'Statut de candidature invalide.');
+      const result = await store.update(db => {
+        const application = db.applications.find(item => item.id === req.params.id);
+        if (!application || !db.jobs.some(job => job.id === application.jobId && job.employerId === req.account.id)) return null;
+        const previous = application.status || 'received';
+        if (previous !== status) {
+          const updatedAt = now();
+          application.status = status;
+          application.statusUpdatedAt = updatedAt;
+          application.statusHistory = Array.isArray(application.statusHistory) ? application.statusHistory : [];
+          application.statusHistory.push({ status, updatedAt, employerId: req.account.id });
+          // Audit stays with the application and is deleted on withdrawal/retention.
+        }
+        return { status: application.status || 'received', statusUpdatedAt: application.statusUpdatedAt || application.createdAt };
+      });
+      if (!result) return badRequest(res, 'Candidature introuvable.', 404);
+      res.json(result);
+    } catch (error) { next(error); }
+  });
   function parseJob(input) {
     const title = safeText(input?.title, 120, 5);
     const location = safeText(input?.location, 100, 2);
@@ -296,13 +319,26 @@ export function createApp({
       if (!name || !validEmail(email) || !message || !validUrl(resumeUrl) || req.body?.consent !== true)
         return badRequest(res, 'Nom, courriel, message, consentement et lien CV valide requis.');
       const withdrawalToken = token();
-      const application = { id: crypto.randomUUID(), jobId: req.params.id, name, email, message, resumeUrl, createdAt: now(), withdrawalHash: digest(withdrawalToken) };
+      const application = { id: crypto.randomUUID(), jobId: req.params.id, name, email, message, resumeUrl, createdAt: now(), status: 'received', statusUpdatedAt: now(), statusHistory: [], withdrawalHash: digest(withdrawalToken) };
       const found = await store.update(db => {
         if (!db.jobs.some(job => job.id === req.params.id && job.status === 'published')) return false;
         db.applications.push(application); return true;
       });
       if (!found) return badRequest(res, 'Cette offre n’accepte plus de candidatures.', 404);
       res.status(201).json({ ok: true, message: 'Candidature reçue par l’entreprise.', withdrawal: { id: application.id, token: withdrawalToken } });
+    } catch (error) { next(error); }
+  });
+  // A candidate can read ONLY their own status by presenting the random 256-bit
+  // withdrawal token in a header, never a URL query or untrusted client user id.
+  app.get('/api/applications/:id/status', rateLimit('candidate-status', 60, 3600000), async (req, res, next) => {
+    try {
+      const secret = clean(req.get('x-application-token'), 200);
+      const id = clean(req.params.id, 100);
+      if (!secret || !id) return badRequest(res, 'Candidature introuvable.', 404);
+      const application = (await store.read()).applications.find(item => item.id === id && item.withdrawalHash === digest(secret));
+      if (!application) return badRequest(res, 'Candidature introuvable.', 404);
+      // Never return the CV, email, notes, session or withdrawal token.
+      res.json({ status: application.status || 'received', statusUpdatedAt: application.statusUpdatedAt || application.createdAt });
     } catch (error) { next(error); }
   });
   app.post('/api/applications/withdraw', rateLimit('withdraw', 25, 3600000), async (req, res, next) => {
