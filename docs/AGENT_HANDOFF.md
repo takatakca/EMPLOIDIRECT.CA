@@ -180,3 +180,12 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Aucune dépense, aucun envoi externe, aucune utilisation de vrais CV/comptes ni ouverture des écritures commerciales. `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` n'a pas été activé.
 - Avant de continuer : vérifier le SHA réel de `main`, la CI et la preview du commit de documentation final, puis synchroniser la note Drive.
 - Signé : GPT-6 / EMPLOIDIRECT, 6 décembre 2026.
+
+## 6 décembre 2026 — PR #19 et finalisation SEO
+- PR #19 fusionnée : sitemap dynamique des seules annonces publiées et `robots.txt` conditionnel. Merge SHA `0c15dec685968e125fa94499d3a7fcfd67e40f71` ; tête de branche `8751d9962fa0386be79c6f5bafbf8dae5ba5a1e3`.
+- CI de la branche PR #19 `47668515881` SUCCESS (validate, Docker, PostgreSQL + restauration synthétique). CI main `47668594704` SUCCESS. Contrôle preview lecture seule `47668653008` SUCCESS.
+- Le sitemap et robots sont fermés en mode aperçu ou production verrouillée : robots refuse l'exploration, sitemap renvoie 404, X-Robots noindex persiste. En production ouverte avec origine HTTPS valide, le sitemap ne liste que les offres publiées.
+- Audit Jobillico complété par consultation directe de la page d'accueil, de la FAQ alertes et du répertoire employeurs. Fonctions livrées : recherche avancée, statut candidat, modération, pages d'offres, sitemap/robots. Écarts : profils employeurs, CV/matching et alertes SMTP restent à traiter avec consentement, Loi 25 et autorisations.
+- Main après le rapport concurrent : `086ca77ea82e69cabfba5b6d30419c31bc80dadb`. CI `47668668998` SUCCESS ; preview `47668720495` SUCCESS.
+- Aucun accès Coolify utilisable vérifié dans cette session ; aucune base persistante de production, restauration commerciale, identité TAKATAK maître, conformité juridique approuvée ni domaine HTTPS commercial prouvés. Ne pas activer `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED`.
+- Signé : Taktak.
