@@ -119,10 +119,10 @@ export function createApp({
   }[char]));
   app.get('/robots.txt', (_req, res) => {
     if (previewReadOnly || !validPublicOrigin) {
-      return res.type('text/plain').send('User-agent: *\\nDisallow: /\\n');
+      return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
     }
     return res.type('text/plain').send(
-      'User-agent: *\\nAllow: /\\nDisallow: /api/\\nDisallow: /employeur\\nSitemap: ' + origin + '/sitemap.xml\\n'
+      'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /employeur\nSitemap: ' + origin + '/sitemap.xml\n'
     );
   });
   app.get('/sitemap.xml', async (_req, res, next) => {
