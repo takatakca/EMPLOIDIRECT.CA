@@ -40,6 +40,8 @@ test('registration, moderation, publication, applications, withdrawal and tenant
   assert.equal((await call(`/api/employer/jobs/${jobId}/publish`, { method: 'POST', cookie })).status, 403);
   assert.equal((await call('/api/jobs')).data.total, 0);
   await store.update(db => { db.users[0].approved = true; });
+  assert.equal((await call(`/api/employer/jobs/${jobId}/publish`, { method: 'POST', cookie })).status, 403);
+  await store.update(db => { db.jobs.find(job => job.id === jobId).reviewStatus = 'approved'; });
   assert.equal((await call(`/api/employer/jobs/${jobId}/publish`, { method: 'POST', cookie })).status, 200);
   const listing = await call('/api/jobs?q=full-stack&location=montr%C3%A9al&category=Technologie');
   assert.equal(listing.data.total, 1);
@@ -284,7 +286,10 @@ test('candidate private status and employer-controlled state are tenant-isolated
   assert.ok(owner.cookie && outsider.cookie);
   const newJob = await call('/api/employer/jobs', { method: 'POST', cookie: owner.cookie, body: offer });
   assert.equal(newJob.status, 201);
-  await store.update(db => { db.users.find(user => user.email === first.email).approved = true; });
+  await store.update(db => {
+    db.users.find(user => user.email === first.email).approved = true;
+    db.jobs.find(job => job.id === newJob.data.job.id).reviewStatus = 'approved';
+  });
   assert.equal((await call('/api/employer/jobs/' + newJob.data.job.id + '/publish', { method: 'POST', cookie: owner.cookie })).status, 200);
   const applied = await call('/api/jobs/' + newJob.data.job.id + '/applications', {
     method: 'POST', body: {
@@ -316,4 +321,26 @@ test('candidate private status and employer-controlled state are tenant-isolated
   assert.equal((await call('/api/employer/applications', { cookie: outsider.cookie })).data.applications.length, 0);
   assert.equal((await call('/api/applications/withdraw', { method: 'POST', body: { id, token } })).status, 200);
   assert.equal((await call(statusUrl, { headers: { 'X-Application-Token': token } })).status, 404);
+});
+
+
+test('employer cannot self-approve an advert and every edit requires a new review', async t => {
+  const { store, call } = await setup(t);
+  const operator = { name: 'Job Owner', company: 'Synthetic Hiring Inc', email: 'review-gate@example.invalid', password: 'synthetic-pwd-approval-123' };
+  assert.equal((await call('/api/auth/register', { method: 'POST', body: operator })).status, 201);
+  const user = await call('/api/auth/login', { method: 'POST', body: operator });
+  const made = await call('/api/employer/jobs', { method: 'POST', cookie: user.cookie, body: offer });
+  assert.equal(made.status, 201);
+  const id = made.data.job.id;
+  assert.equal(made.data.job.reviewStatus, 'pending');
+  await store.update(data => { data.users.find(x => x.email === operator.email).approved = true; });
+  assert.equal((await call('/api/employer/jobs/' + id + '/publish', { method: 'POST', cookie: user.cookie })).status, 403);
+  await store.update(data => { data.jobs.find(j => j.id === id).reviewStatus = 'approved'; });
+  assert.equal((await call('/api/employer/jobs/' + id + '/publish', { method: 'POST', cookie: user.cookie })).status, 200);
+  const updated = await call('/api/employer/jobs/' + id, { method: 'PUT', cookie: user.cookie, body: { ...offer, title: 'Développeuse full-stack senior' , reviewStatus: 'approved' } });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.data.job.reviewStatus, 'pending');
+  assert.equal(updated.data.job.status, 'draft');
+  assert.equal((await call('/api/employer/jobs/' + id + '/publish', { method: 'POST', cookie: user.cookie })).status, 403);
+  assert.equal((await call('/api/jobs')).data.total, 0);
 });

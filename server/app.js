@@ -266,7 +266,7 @@ export function createApp({
     try {
       const input = parseJob(req.body);
       if (!input) return badRequest(res, 'Veuillez remplir correctement les détails de l’offre.');
-      const job = { id: crypto.randomUUID(), employerId: req.account.id, company: req.account.company, ...input, status: 'draft', createdAt: now(), updatedAt: now(), publishedAt: null };
+      const job = { id: crypto.randomUUID(), employerId: req.account.id, company: req.account.company, ...input, status: 'draft', reviewStatus: 'pending', reviewedAt: null, reviewedBy: null, moderationHistory: [], createdAt: now(), updatedAt: now(), publishedAt: null };
       await store.update(db => db.jobs.push(job));
       res.status(201).json({ job });
     } catch (error) { next(error); }
@@ -278,7 +278,7 @@ export function createApp({
       const updated = await store.update(db => {
         const job = db.jobs.find(item => item.id === req.params.id && item.employerId === req.account.id);
         if (!job) return null;
-        Object.assign(job, input, { updatedAt: now(), status: 'draft', publishedAt: null });
+        Object.assign(job, input, { updatedAt: now(), status: 'draft', publishedAt: null, reviewStatus: 'pending', reviewedAt: null, reviewedBy: null });
         return job;
       });
       if (!updated) return badRequest(res, 'Offre introuvable.', 404);
@@ -291,9 +291,11 @@ export function createApp({
       const updated = await store.update(db => {
         const job = db.jobs.find(item => item.id === req.params.id && item.employerId === req.account.id);
         if (!job) return null;
+        if (job.reviewStatus !== 'approved') return 'requires-review';
         job.status = 'published'; job.publishedAt = now(); job.updatedAt = now(); return job;
       });
       if (!updated) return badRequest(res, 'Offre introuvable.', 404);
+      if (updated === 'requires-review') return badRequest(res, 'L’annonce doit être vérifiée avant publication.', 403);
       res.json({ job: updated });
     } catch (error) { next(error); }
   });
