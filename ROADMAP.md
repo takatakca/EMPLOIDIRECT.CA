@@ -127,3 +127,10 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Vérifier les refus en cas de faux jeton, entreprise non propriétaire, statut invalide, candidature retirée.
 - [ ] Vérifier la chaîne CI et le déploiement en prévisualisation avant de déclarer cet incrément livré.
 - [ ] Aucun message d'entrevue ni email automatique : tout envoi réel exige le oui explicite du propriétaire par élément.
+
+## 6 décembre 2026 — modération de contenu des offres (branche en CI)
+
+- [ ] Publication refusée par défaut si l'offre n'a pas été approuvée ; nouvelle soumission après toute modification.
+- [ ] Inspection opérateur en lecture seule, décision `approve/reject` avec `--confirm` et identifiant interne, historique conservé côté serveur et masqué des offres publiques.
+- [ ] Valider tests d'isolation, échec de publication, retrait d'annonce rejetée et refus de l'opération en aperçu.
+- [ ] Tableau admin authentifié TAKATAK, revue indépendante et responsable modération restent à finaliser avec contrat/autorisation propriétaire.

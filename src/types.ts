@@ -13,6 +13,8 @@ export type Job = {
   salaryMax: number | null;
   salaryUnit?: 'hour' | 'year' | null;
   status: 'draft' | 'published';
+  reviewStatus?: 'pending' | 'approved' | 'rejected';
+  reviewedAt?: string | null;
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
