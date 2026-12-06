@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Building2, Check, CheckCircle2, ChevronDown, Clock3, FileText, Filter, Globe2, HeartHandshake, Laptop, LockKeyhole, LogOut, Mail, MapPin, Menu, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react';
 import { api } from './api';
 import type { Account, Application, FormJob, Job } from './types';
@@ -32,15 +32,40 @@ function Empty({ title, text, children }: { title: string; text: string; childre
   return <div className="empty"><div className="empty-icon"><Search size={30} /></div><h3>{title}</h3><p>{text}</p>{children}</div>;
 }
 function Modal({ children, onClose, title }: { children: ReactNode; onClose: () => void; title: string }) {
+  const dialogRef = useRef<HTMLElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
-    const previous = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = 'hidden';
-    const keydown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const dialog = dialogRef.current;
+    const focusable = () => Array.from(dialog?.querySelectorAll<HTMLElement>(
+      'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+    ) || []).filter(el => el.getClientRects().length > 0);
+    const first = focusable()[0];
+    (first || dialog)?.focus();
+    const keydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); return; }
+      if (e.key !== 'Tab') return;
+      const items = focusable();
+      if (items.length === 0) { e.preventDefault(); dialog?.focus(); return; }
+      const start = items[0], end = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === start || document.activeElement === dialog)) {
+        e.preventDefault(); end.focus();
+      } else if (!e.shiftKey && document.activeElement === end) {
+        e.preventDefault(); start.focus();
+      }
+    };
     window.addEventListener('keydown', keydown);
-    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', keydown); };
-  }, [onClose]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', keydown);
+      previousFocus?.focus();
+    };
+  }, []);
   return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-    <section className="modal" role="dialog" aria-modal="true" aria-label={title}>
+    <section ref={dialogRef} tabIndex={-1} className="modal" role="dialog" aria-modal="true" aria-label={title}>
       <div className="modal-top"><strong>{title}</strong><button type="button" onClick={onClose} className="icon-button" aria-label="Fermer"><X size={20} /></button></div>
       <div className="modal-body">{children}</div>
     </section>
