@@ -94,3 +94,11 @@ Les employeurs peuvent préciser l'unité du salaire dans les nouvelles offres (
 La comparaison documentée avec un concurrent québécois est dans [`docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`](docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md).
 
 **Cible opérationnelle actuelle : Coolify + PostgreSQL auto-hébergé**, soumise à prérequis et GO humain. Le pipeline MochaHost historique a été retiré des déclenchements automatiques ; il n'est pas la voie commerciale choisie. Render demeure un aperçu de lecture seule.
+
+## Suivi privé des candidatures sans notification externe
+
+Pour une offre publiée, un candidat reçoit avec le récépissé un lien privé `/?retrait=ID.TOKEN`. Ce lien permet désormais de **consulter l'état du dossier** (reçue, en étude, entrevue envisagée, non retenue) puis de retirer sa candidature. La consultation passe par `GET /api/applications/:id/status` avec un jeton de 256 bits placé dans un en-tête `X-Application-Token` et jamais dans l'URL de l'API. La réponse ne contient ni adresse, ni nom, ni CV.
+
+L'employeur propriétaire peut modifier ce statut depuis son tableau de bord. Le serveur vérifie le lien de propriété offre-employeur avant toute mutation ; les changements sont consignés avec horodatage et identifiant interne du compte et disparaissent avec la candidature lors du retrait ou de la rétention. **Aucun email/SMS n'est envoyé**, même lors d'un changement vers « entrevue envisagée ». Le mot « entrevue envisagée » ne constitue pas une convocation.
+
+L'accès réel aux candidatures reste **fermé** tant que les prérequis de lancement et l'activation commerciale du serveur ne sont pas confirmés.

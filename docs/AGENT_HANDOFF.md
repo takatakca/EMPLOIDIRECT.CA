@@ -135,3 +135,11 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Observations du code vérifiées : `index.html` chargeait des fontes via `fonts.googleapis.com` et `fonts.gstatic.com` à chaque navigateur ; `server/app.js` n'avait pas de `Content-Security-Policy` ; les dialogues React géraient Escape mais ne contenaient pas le focus ni ne le rétablissaient.
 - Correctifs en branche : retrait des dépendances réseau de police Google (polices système), politique CSP stricte en production, gestion du focus clavier dans les dialogues avec retour au déclencheur, tests d'en-têtes serveur. Aucune requête à un tiers ni changement d'hébergement.
 - Cette protection de base **ne remplace pas** un audit WCAG complet, la Loi 25 ou le responsable officiel des renseignements personnels.
+
+## 6 décembre 2026 — suivi des candidatures privé, nouvelle branche
+
+- Départ vérifié après fusion PR #14 : `main 577246e40ad0e592a9792ed2906fc4b7629e01ac`. Branche de développement `feat/private-application-status-20261206`.
+- Problème observé : les candidats n'avaient qu'un lien de retrait, sans accès à l'état de leur candidature ; les employeurs n'avaient aucun moyen de consigner l'avancement, hors message externe.
+- Solution en développement : 4 états explicites, mutation par l'employeur propriétaire uniquement, consultation candidat par jeton privé et en-tête HTTPS, historique local lié à la candidature, aucune notification ni transmission à un tiers.
+- SHA de code initial : `223eadfd3dbd71126717fa7849550394890ea1dd`. Ne pas déclarer ce travail opérationnel avant CI/merge/contrôle live. Aucune candidature réelle utilisée.
+- Blocages propriétaire et infrastructure inchangés ; rappel : prévisualisation lecture seule, pas de GO commercial.

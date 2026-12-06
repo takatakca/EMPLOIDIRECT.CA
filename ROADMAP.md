@@ -119,3 +119,11 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Contenir et restituer le focus clavier lors de l'ouverture/fermeture des dialogues.
 - [ ] Vérifier TypeScript, tests et build puis livrer après CI réussie.
 - [ ] Audit WCAG complet et validation juridique Loi 25 restent à faire avec les acteurs autorisés.
+
+## 6 décembre 2026 — transparence du suivi des candidatures (en cours de CI)
+
+- [ ] Afficher au candidat le statut via son jeton privé, sans compte supplémentaire ou envoi externe.
+- [ ] Ajouter aux employeurs la mise à jour de statut avec isolation des dossiers par compte et historique limité par la rétention.
+- [ ] Vérifier les refus en cas de faux jeton, entreprise non propriétaire, statut invalide, candidature retirée.
+- [ ] Vérifier la chaîne CI et le déploiement en prévisualisation avant de déclarer cet incrément livré.
+- [ ] Aucun message d'entrevue ni email automatique : tout envoi réel exige le oui explicite du propriétaire par élément.

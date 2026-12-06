@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Building2, Check, CheckCircle2, ChevronDown, Clock3, FileText, Filter, Globe2, HeartHandshake, Laptop, LockKeyhole, LogOut, Mail, MapPin, Menu, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react';
 import { api } from './api';
-import type { Account, Application, FormJob, Job } from './types';
+import type { Account, Application, ApplicationStatus, FormJob, Job } from './types';
 import { parseSearchCriteria, serializeSearchCriteria, readSavedSearches, writeSavedSearches, type SavedSearch, type SearchCriteria, type SalaryUnit, type SearchSort } from './search-preferences';
 
 const PREVIEW_ONLY = import.meta.env.VITE_PREVIEW_ONLY === 'true';
@@ -17,6 +17,7 @@ const categoryCards = [
 const initialForm: FormJob = { title: '', location: '', category: 'Technologie', type: 'Temps plein', mode: 'Sur place', description: '', salaryMin: null, salaryMax: null, salaryUnit: null, tags: [] };
 const money = (value: number, unit?: Job['salaryUnit']) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: unit === 'hour' ? 2 : 0, maximumFractionDigits: unit === 'hour' ? 2 : 0 }).format(value);
 const when = (date: string | null) => date ? new Intl.DateTimeFormat('fr-CA', { dateStyle: 'medium' }).format(new Date(date)) : '';
+const applicationStatusLabels: Record<ApplicationStatus, string> = { received: 'Reçue', reviewing: 'En cours d’étude', interview: 'Entrevue envisagée', declined: 'Non retenue' };
 const payUnitLabel = (job: Job) => job.salaryUnit === 'hour' ? ' / heure' : job.salaryUnit === 'year' ? ' / an' : ' (période non précisée)';
 const jobPay = (job: Job) => job.salaryMin != null
   ? `${money(job.salaryMin, job.salaryUnit)}${job.salaryMax != null ? ` – ${money(job.salaryMax, job.salaryUnit)}` : ' et +'}${payUnitLabel(job)}`
@@ -158,6 +159,7 @@ function EmployerDashboard({ account, onLogout, toast }: { account: Account; onL
   const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [statusBusy, setStatusBusy] = useState<string | null>(null);
   async function refresh() {
     try { const [j, a] = await Promise.all([api.employerJobs(), api.employerApplications()]); setJobs(j.jobs); setApplications(a.applications); }
     catch (err) { setError(err instanceof Error ? err.message : 'Erreur de chargement.'); }
@@ -178,13 +180,23 @@ function EmployerDashboard({ account, onLogout, toast }: { account: Account; onL
     try { await api.setPublished(job.id, job.status !== 'published'); await refresh(); toast(job.status === 'published' ? 'Offre retirée.' : 'Offre publiée.'); }
     catch (err) { toast(err instanceof Error ? err.message : 'Action impossible.'); }
   }
+  async function reviewApplication(application: Application, status: ApplicationStatus) {
+    setStatusBusy(application.id);
+    try {
+      await api.updateApplicationStatus(application.id, status);
+      await refresh();
+      toast('Statut mis à jour dans l’espace privé. Aucun courriel envoyé.');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Statut indisponible.');
+    } finally { setStatusBusy(null); }
+  }
   const jobTitles = useMemo(() => new Map(jobs.map(job => [job.id, job.title])), [jobs]);
   return <div className="dashboard page-width"><div className="dashboard-head"><div><div className="eyebrow">TABLEAU DE BORD ENTREPRISE</div><h1>Bonjour, {account.name.split(' ')[0]} <span className="wave">✳</span></h1><p>{account.company} · Gérez vos recrutements au même endroit.</p></div><button className="btn btn-line" type="button" onClick={onLogout}><LogOut size={17} /> Déconnexion</button></div>
     {!account.approved && <div className="review-alert"><ShieldCheck size={22} /><div><strong>Vérification de votre entreprise en cours</strong><p>Vous pouvez préparer vos offres dès maintenant. La publication sera disponible après approbation par l’administrateur.</p></div></div>}
     <div className="stats-grid"><div><span>Offres créées</span><strong>{jobs.length}</strong><BriefcaseBusiness size={24} /></div><div><span>Offres en ligne</span><strong>{jobs.filter(j => j.status === 'published').length}</strong><Globe2 size={24} /></div><div><span>Candidatures reçues</span><strong>{applications.length}</strong><Users size={24} /></div></div>
     <div className="dashboard-toolbar"><div className="tab-bar"><button className={tab === 'jobs' ? 'active' : ''} onClick={() => setTab('jobs')} type="button">Mes offres</button><button className={tab === 'applications' ? 'active' : ''} onClick={() => setTab('applications')} type="button">Candidatures <span>{applications.length}</span></button></div><ActionButton onClick={() => edit()}>Créer une offre <ArrowRight size={17} /></ActionButton></div>
     {error && !editor && <p className="error" role="alert">{error}</p>}
-    {tab === 'jobs' ? jobs.length === 0 ? <Empty title="Votre prochaine embauche commence ici" text="Créez votre première offre. Elle restera un brouillon jusqu’à sa publication."><ActionButton onClick={() => edit()}>Créer ma première offre <ArrowRight size={16} /></ActionButton></Empty> : <div className="dashboard-list">{jobs.map(job => <div className="dashboard-item" key={job.id}><div className="company-icon">{job.company.slice(0, 1)}</div><div className="dashboard-item-text"><h3>{job.title}</h3><p>{job.location} · {job.type} · {when(job.createdAt)}</p></div><span className={job.status === 'published' ? 'status live' : 'status'}>{job.status === 'published' ? 'En ligne' : 'Brouillon'}</span><button className="text-link" onClick={() => edit(job)} type="button">Modifier</button><button className="btn btn-small" disabled={!account.approved && job.status === 'draft'} onClick={() => toggle(job)} type="button">{job.status === 'published' ? 'Retirer' : 'Publier'}</button></div>)}</div> : applications.length === 0 ? <Empty title="Pas encore de candidatures" text="Les candidatures reçues pour vos offres publiées apparaîtront ici." /> : <div className="dashboard-list">{applications.map(a => <article className="application-row" key={a.id}><div className="application-symbol"><Mail size={20} /></div><div><h3>{a.name}</h3><p>{jobTitles.get(a.jobId) || 'Offre archivée'} · {when(a.createdAt)}</p><a href={`mailto:${encodeURIComponent(a.email)}`}>{a.email}</a><p className="application-message">{a.message}</p>{a.resumeUrl && <a href={a.resumeUrl} target="_blank" rel="noopener noreferrer">Consulter le CV <ArrowUpRight size={13} /></a>}</div></article>)}</div>}
+    {tab === 'jobs' ? jobs.length === 0 ? <Empty title="Votre prochaine embauche commence ici" text="Créez votre première offre. Elle restera un brouillon jusqu’à sa publication."><ActionButton onClick={() => edit()}>Créer ma première offre <ArrowRight size={16} /></ActionButton></Empty> : <div className="dashboard-list">{jobs.map(job => <div className="dashboard-item" key={job.id}><div className="company-icon">{job.company.slice(0, 1)}</div><div className="dashboard-item-text"><h3>{job.title}</h3><p>{job.location} · {job.type} · {when(job.createdAt)}</p></div><span className={job.status === 'published' ? 'status live' : 'status'}>{job.status === 'published' ? 'En ligne' : 'Brouillon'}</span><button className="text-link" onClick={() => edit(job)} type="button">Modifier</button><button className="btn btn-small" disabled={!account.approved && job.status === 'draft'} onClick={() => toggle(job)} type="button">{job.status === 'published' ? 'Retirer' : 'Publier'}</button></div>)}</div> : applications.length === 0 ? <Empty title="Pas encore de candidatures" text="Les candidatures reçues pour vos offres publiées apparaîtront ici." /> : <div className="dashboard-list">{applications.map(a => <article className="application-row" key={a.id}><div className="application-symbol"><Mail size={20} /></div><div><h3>{a.name}</h3><p>{jobTitles.get(a.jobId) || 'Offre archivée'} · {when(a.createdAt)}</p><a href={`mailto:${encodeURIComponent(a.email)}`}>{a.email}</a><p className="application-message">{a.message}</p><label className="application-state">Suivi de candidature <select value={a.status || 'received'} disabled={statusBusy === a.id} onChange={e => { void reviewApplication(a, e.target.value as ApplicationStatus); }}><option value="received">Reçue</option><option value="reviewing">En cours d’étude</option><option value="interview">Entrevue envisagée</option><option value="declined">Non retenue</option></select></label>{a.resumeUrl && <a href={a.resumeUrl} target="_blank" rel="noopener noreferrer">Consulter le CV <ArrowUpRight size={13} /></a>}</div></article>)}</div>}
     {editor && <Modal title={editing ? 'Modifier l’offre' : 'Nouvelle offre d’emploi'} onClose={() => setEditor(false)}><form className="form-stack" onSubmit={save}>
       <label>Intitulé du poste<input required minLength={5} maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Ex. Coordonnateur marketing" /></label>
       <label>Ville ou région<input required minLength={2} maxLength={100} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="Ex. Montréal, QC" /></label>
@@ -201,21 +213,32 @@ function EmployerDashboard({ account, onLogout, toast }: { account: Account; onL
   </div>;
 }
 function Privacy({ back }: { back: () => void }) {
-  return <main className="policy page-width"><button className="text-link" onClick={back} type="button"><ArrowLeft size={16} /> Retour aux offres</button><div className="eyebrow">PROTECTION DES RENSEIGNEMENTS</div><h1>Confidentialité</h1><p>EMPLOIDIRECT.CA traite les renseignements fournis volontairement lors de la création d’un compte employeur et lors de l’envoi d’une candidature.</p><h2>Ce que nous recueillons</h2><p>Pour les employeurs : nom, société, adresse courriel et empreinte cryptographique du mot de passe. Pour les candidatures : nom, courriel, message de présentation et, s’il est fourni, lien vers le CV. Les données de session servent à sécuriser l’accès aux comptes.</p><h2>Pourquoi</h2><p>Les informations d’une candidature sont accessibles uniquement au compte de l’employeur ayant publié l’offre concernée. Nous ne vendons pas ces données et n’utilisons pas les candidatures pour le ciblage publicitaire.</p><h2>Conservation et retrait</h2><p>Les candidatures sont conservées au maximum 180 jours. Après l’envoi, un lien personnel permet de retirer une candidature sans créer de compte. Conservez ce lien en lieu sûr. Les offres et comptes employeurs restent actifs tant que l’administrateur ne les supprime pas.</p><h2>Sécurité et limites</h2><p>Les mots de passe sont hachés, les sessions sont protégées par des témoins HTTP-only et l’accès aux candidatures est limité à leur employeur. Évitez d’inscrire des renseignements sensibles non nécessaires dans votre message. Les CV hébergés chez un tiers sont soumis aux conditions de cet hébergeur.</p><h2>Avant le lancement commercial</h2><p>Les coordonnées officielles du responsable de la protection des renseignements personnels et les modalités de gestion des demandes d’accès/correction doivent être publiées et validées par l’exploitant.</p></main>;
+  return <main className="policy page-width"><button className="text-link" onClick={back} type="button"><ArrowLeft size={16} /> Retour aux offres</button><div className="eyebrow">PROTECTION DES RENSEIGNEMENTS</div><h1>Confidentialité</h1><p>EMPLOIDIRECT.CA traite les renseignements fournis volontairement lors de la création d’un compte employeur et lors de l’envoi d’une candidature.</p><h2>Ce que nous recueillons</h2><p>Pour les employeurs : nom, société, adresse courriel et empreinte cryptographique du mot de passe. Pour les candidatures : nom, courriel, message de présentation et, s’il est fourni, lien vers le CV. Les données de session servent à sécuriser l’accès aux comptes.</p><h2>Pourquoi</h2><p>Les informations d’une candidature sont accessibles uniquement au compte de l’employeur ayant publié l’offre concernée. Nous ne vendons pas ces données et n’utilisons pas les candidatures pour le ciblage publicitaire.</p><h2>Conservation et retrait</h2><p>Les candidatures et leur historique de statut sont conservés au maximum 180 jours. Après l’envoi, un lien personnel permet de consulter le statut de suivi et de retirer une candidature sans créer de compte. Conservez ce lien en lieu sûr. Les offres et comptes employeurs restent actifs tant que l’administrateur ne les supprime pas.</p><h2>Sécurité et limites</h2><p>Les mots de passe sont hachés, les sessions sont protégées par des témoins HTTP-only et l’accès aux candidatures est limité à leur employeur. Évitez d’inscrire des renseignements sensibles non nécessaires dans votre message. Les CV hébergés chez un tiers sont soumis aux conditions de cet hébergeur.</p><h2>Avant le lancement commercial</h2><p>Les coordonnées officielles du responsable de la protection des renseignements personnels et les modalités de gestion des demandes d’accès/correction doivent être publiées et validées par l’exploitant.</p></main>;
 }
 function Withdraw({ value, back }: { value: string; back: () => void }) {
   const [working, setWorking] = useState(false);
   const [result, setResult] = useState('');
+  const [statusInfo, setStatusInfo] = useState<{ status: ApplicationStatus; statusUpdatedAt: string } | null>(null);
+  const [statusError, setStatusError] = useState('');
+  useEffect(() => {
+    const separator = value.indexOf('.');
+    if (separator < 0) { setStatusError('Lien de suivi invalide.'); return; }
+    let active = true;
+    api.applicationStatus(value.slice(0, separator), value.slice(separator + 1))
+      .then(data => { if (active) setStatusInfo(data); })
+      .catch(() => { if (active) setStatusError('Statut indisponible ou lien expiré.'); });
+    return () => { active = false; };
+  }, [value]);
   async function withdraw() {
     const separator = value.indexOf('.');
     if (separator < 0) return setResult('Lien invalide.');
     const id = value.slice(0, separator), secret = value.slice(separator + 1);
     setWorking(true);
-    try { await api.withdraw(id, secret); setResult('Votre candidature a été retirée de la plateforme.'); }
+    try { await api.withdraw(id, secret); setStatusInfo(null); setResult('Votre candidature a été retirée de la plateforme.'); }
     catch (err) { setResult(err instanceof Error ? err.message : 'Retrait impossible.'); }
     finally { setWorking(false); }
   }
-  return <main className="withdraw page-width"><div className="form-note"><LockKeyhole size={26} /><h1>Retirer ma candidature</h1><p>Cette action supprime les renseignements de la candidature stockés sur EMPLOIDIRECT.CA. Elle ne peut pas annuler toute copie déjà consultée ou conservée par l’employeur.</p>{result ? <p role="status">{result}</p> : <ActionButton disabled={working} onClick={withdraw}>{working ? 'Retrait en cours…' : 'Confirmer le retrait'} <ArrowRight size={17} /></ActionButton>}<button type="button" className="text-link" onClick={back}>Retour aux offres</button></div></main>;
+  return <main className="withdraw page-width"><div className="form-note"><LockKeyhole size={26} /><h1>Suivre ou retirer ma candidature</h1><p>Seul votre lien privé permet de consulter le statut de votre dossier. Aucun courriel automatique n’est envoyé.</p>{statusInfo && !result && <p className="candidate-status" role="status"><strong>{applicationStatusLabels[statusInfo.status]}</strong><span>Dernière mise à jour : {when(statusInfo.statusUpdatedAt)}</span></p>}{statusError && !result && <p role="status">{statusError}</p>}<p>Le retrait supprime les renseignements de votre candidature stockés sur EMPLOIDIRECT.CA. Il ne peut pas annuler une copie déjà consultée ou conservée par l’employeur.</p>{result ? <p role="status">{result}</p> : <ActionButton disabled={working} onClick={withdraw}>{working ? 'Retrait en cours…' : 'Confirmer le retrait'} <ArrowRight size={17} /></ActionButton>}<button type="button" className="text-link" onClick={back}>Retour aux offres</button></div></main>;
 }
 export default function App() {
   const [view, setView] = useState<'jobs' | 'employer' | 'privacy' | 'withdraw'>(() => location.hash === '#confidentialite' ? 'privacy' : new URLSearchParams(location.search).has('retrait') ? 'withdraw' : 'jobs');
