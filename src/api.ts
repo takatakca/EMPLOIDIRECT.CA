@@ -14,6 +14,7 @@ const post = <T>(url: string, body: object = {}) => request<T>(url, { method: 'P
 export const api = {
   meta: () => request<{ previewReadOnly: boolean }>('/meta'),
   jobs: (q: URLSearchParams) => request<{ jobs: Job[]; total: number; page: number; perPage: number }>(`/jobs?${q}`),
+  job: (id: string) => request<{ job: Job }>(`/jobs/${encodeURIComponent(id)}`),
   me: () => request<{ user: Account | null }>('/auth/me'),
   login: (email: string, password: string) => post<{ user: Account }>('/auth/login', { email, password }),
   register: (data: { name: string; company: string; email: string; password: string }) => post<{ message: string }>('/auth/register', data),

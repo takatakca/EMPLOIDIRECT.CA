@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { createStore } from './store.js';
+import { renderJobPage } from './job-page.js';
 import { token, digest, normalizeEmail, clean, validEmail, validUrl, hashPassword, verifyPassword, publicUser, publicJob, cookieOptions, categories, types, modes } from './security.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,6 +54,7 @@ export function createApp({
         "upgrade-insecure-requests",
       ].join('; '));
     }
+    if (previewReadOnly) res.set('X-Robots-Tag', 'noindex, nofollow');
     if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
     next();
   });
@@ -103,6 +105,14 @@ export function createApp({
     }
   });
   app.get('/api/meta', (_req, res) => res.json({ categories, types, modes, previewReadOnly }));
+  app.get('/offres/:id', async (req, res, next) => {
+    try {
+      if (!/^[a-zA-Z0-9-]{1,64}$/.test(req.params.id)) return res.status(404).send('Offre introuvable');
+      const job = (await store.read()).jobs.find(item => item.id === req.params.id && item.status === 'published');
+      if (!job) return res.status(404).send('Offre introuvable');
+      res.type('html').send(renderJobPage(job, origin));
+    } catch (error) { next(error); }
+  });
   app.get('/api/jobs', async (req, res, next) => {
     try {
       const term = clean(req.query.q, LIMIT).toLocaleLowerCase('fr-CA');

@@ -118,6 +118,7 @@ function JobDetail({ job, close, apply, canApply }: { job: Job; close: () => voi
     <div className="detail-pay">{jobPay(job)} <small>CAD · rémunération indiquée par l’employeur</small></div>
     <h3>À propos du poste</h3><p className="job-description">{job.description}</p>
     {job.tags.length > 0 && <div className="job-tags">{job.tags.map(tag => <Pill key={tag}>{tag}</Pill>)}</div>}
+    <p><a href={`/offres/${encodeURIComponent(job.id)}`} target="_blank" rel="noopener noreferrer">Page publique de cette offre <ArrowUpRight size={14}/></a></p>
     <div className="detail-action">{canApply ? <ActionButton onClick={apply}>Postuler maintenant <ArrowRight size={18} /></ActionButton> : <p role="status">Les candidatures sont désactivées dans cette prévisualisation.</p>}<span>Publiée le {when(job.publishedAt)}</span></div>
   </Modal>;
 }
@@ -283,6 +284,13 @@ export default function App() {
     return () => { active = false; };
   }, []);
   useEffect(() => { api.me().then(({ user }) => setAccount(user)).catch(() => setConnected(false)); }, []);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('offre');
+    if (!id || !/^[a-zA-Z0-9-]{1,64}$/.test(id)) return;
+    let active = true;
+    api.job(id).then(({ job }) => { if (active) setDetail(job); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     const params = new URLSearchParams({ page: String(page) });
     if (searched.q) params.set('q', searched.q);
