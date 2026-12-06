@@ -33,3 +33,11 @@
 ## Entrée initiale de reprise
 
 2026-10-28 13:47 EDT — GPT-6 · session EMPLOIDIRECT — `main` vérifié à `4c649186a23f6dd013b795bbf74e5251076a4a90`; dernière CI verte, workflow MochaHost échoué faute de configuration ; PR #2/#3 déjà fusionnées. Pas de `AGENTS.md` ni de `docs/AGENT_HANDOFF.md` avant ce checkpoint. Voir le handoff pour le détail et la suite.
+
+## Règles opérationnelles supplémentaires — 2026-12-05
+
+- Production cible : **Coolify/Contabo avec PostgreSQL existant ou autorisé**, pas de livraison commerciale MochaHost automatique.
+- **Aucun achat ni nouveau service payant**, ni changement DNS/production non validé.
+- **Aucun envoi externe** (courriel, notifications, campagnes ou transmission de données à un tiers) sans **oui explicite de Matt pour chaque item**. Un code préparé n'est pas une autorisation d'envoi.
+- « LIVE seulement » : utiliser comme preuve les services et les déploiements réellement observés, ne pas présenter le preview Render ou les tests éphémères comme la production `emploidirect.ca`.
+- Les approbations d'employeurs sont manuelles et individuelles ; aucune approbation automatique de compte à l'inscription.

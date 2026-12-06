@@ -1,3 +1,5 @@
+> **Avis du 5 décembre 2026 — ancien hébergement uniquement.** La cible commerciale retenue est Coolify + PostgreSQL auto-hébergé. Le pipeline MochaHost est conservé à titre d'archive opérationnelle mais **n'est plus exécuté automatiquement après la CI**. Un déploiement exceptionnel nécessite un déclenchement manuel, une case de confirmation propre à cet envoi et la variable `EMPLOIDIRECT_ENABLE_LEGACY_MOCHAHOST=true`, en plus de la décision du propriétaire et des paramètres SSH. Pour poursuivre la production : `docs/COOLIFY.md`.
+
 # Déploiement Node.js — EMPLOIDIRECT.CA
 
 ## Principe

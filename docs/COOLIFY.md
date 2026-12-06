@@ -23,3 +23,14 @@ Le dépôt fournit maintenant un `Dockerfile` multi-stage : installation, tests 
 `npm run check` valide les tests API et TypeScript. Le workflow CI vérifie aussi l'image Docker avec `docker build`. Déployer uniquement un commit testé. Le healthcheck Docker interroge l'API et son magasin de données ; HTTP 503 indique un stockage indisponible.
 
 Voir aussi `docs/POSTGRESQL.md`, `docs/DEPLOIEMENT.md` et `ROADMAP.md`.
+
+## Vérification humaine des employeurs — opérations LIVE seulement
+
+L'API commerciale et le script opérateur doivent accéder à **la même base PostgreSQL** via `DATABASE_URL`. Dans le shell interne du conteneur Coolify, sans utiliser la prévisualisation Render :
+
+1. Vérifier l'identité et la légitimité de l'entreprise hors application. Documenter cette vérification de manière appropriée, sans inscrire de renseignements personnels dans GitHub.
+2. **Sans mutation**, inspecter : `node scripts/approve-employer.js adresse@entreprise.ca`.
+3. Seulement après l'accord explicite nécessaire pour l'employeur concerné, exécuter : `node scripts/approve-employer.js adresse@entreprise.ca --confirm`.
+4. Contrôler depuis un compte interne autorisé que la publication de ses offres est autorisée, puis vérifier que les autres organisations sont inchangées.
+
+Le script refuse une approbation sur l'aperçu et refuse le stockage JSON en production. Il n'envoie pas de courriel et ne crée pas de service. Le champ `approvedAt` atteste l'heure de mutation, **pas** l'identité de l'agent ni la qualité des justificatifs : le système complet de modération et d'audit reste un prérequis de lancement.

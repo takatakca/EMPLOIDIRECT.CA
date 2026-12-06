@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createStore } from '../server/store.js';
+import { inspectEmployer, approveEmployer } from '../server/employer-approval.js';
+
+const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const email = 'reviewed@example.invalid';
+
+async function setup(t) {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'emploidirect-approve-'));
+  t.after(async () => rm(dir, { recursive: true, force: true }));
+  const store = createStore(dir);
+  await store.update(db => {
+    db.users.push(
+      { id: 'employer-1', email, company: 'Example Co', name: 'Employer', approved: false },
+      { id: 'employer-2', email: 'other@example.invalid', company: 'Other Co', approved: false }
+    );
+  });
+  return { dir, store };
+}
+
+test('approval is explicit, idempotent and employer-scoped', async t => {
+  const { store } = await setup(t);
+  assert.equal(await inspectEmployer(store, email.toUpperCase()), 'pending');
+  assert.equal(await inspectEmployer(store, 'absent@example.invalid'), 'missing');
+  assert.equal(await approveEmployer(store, 'absent@example.invalid'), 'missing');
+  assert.equal(await approveEmployer(store, email), 'approved');
+  assert.equal(await inspectEmployer(store, email), 'already-approved');
+  assert.equal(await approveEmployer(store, email), 'already-approved');
+  const data = await store.read();
+  assert.equal(data.users[0].approved, true);
+  assert.ok(Date.parse(data.users[0].approvedAt) > 0);
+  assert.equal(data.users[1].approved, false);
+  assert.equal(data.users[1].approvedAt, undefined);
+});
+
+test('invalid employer identifiers never authorize access', async t => {
+  const { store } = await setup(t);
+  for (const value of ['', 'not-an-email', '\n', null]) {
+    await assert.rejects(approveEmployer(store, value), /valid employer email/);
+  }
+  assert.equal((await store.read()).users[0].approved, false);
+});
+
+test('operator CLI is dry-run by default and needs --confirm', async t => {
+  const { dir, store } = await setup(t);
+  const env = { ...process.env, NODE_ENV: 'development', PREVIEW_READ_ONLY: 'false', DATA_DIR: dir, DATABASE_URL: '' };
+  const execute = args => spawnSync(process.execPath, ['scripts/approve-employer.js', ...args], {
+    cwd: project, env, encoding: 'utf8', timeout: 20000,
+  });
+  const before = execute([email]);
+  assert.equal(before.status, 0, before.stderr);
+  assert.match(before.stdout, /Inspection only/);
+  assert.equal((await store.read()).users[0].approved, false);
+
+  const confirmed = execute([email, '--confirm']);
+  assert.equal(confirmed.status, 0, confirmed.stderr);
+  assert.equal((await store.read()).users[0].approved, true);
+
+  const repeated = execute([email, '--confirm']);
+  assert.equal(repeated.status, 0, repeated.stderr);
+  assert.match(repeated.stdout, /already approved/);
+  assert.equal((await store.read()).users[1].approved, false);
+});
+
+test('operator CLI cannot write to preview or production JSON', async t => {
+  const { dir, store } = await setup(t);
+  const execute = ({ flags, env }) => spawnSync(process.execPath, ['scripts/approve-employer.js', email, ...flags], {
+    cwd: project, env: { ...process.env, DATA_DIR: dir, DATABASE_URL: '', ...env },
+    encoding: 'utf8', timeout: 20000,
+  });
+  const preview = execute({env:{PREVIEW_READ_ONLY:'true', NODE_ENV:'development'},flags:['--confirm']});
+  assert.equal(preview.status, 2);
+  assert.match(preview.stderr, /prohibited on read-only/);
+  const prod = execute({env:{PREVIEW_READ_ONLY:'false', NODE_ENV:'production'},flags:['--confirm']});
+  assert.equal(prod.status, 2);
+  assert.match(prod.stderr, /Refusing local JSON/);
+  const invalid = execute({env:{PREVIEW_READ_ONLY:'false', NODE_ENV:'development'},flags:['--wrong-flag']});
+  assert.equal(invalid.status, 2);
+  assert.equal((await store.read()).users[0].approved, false);
+});
