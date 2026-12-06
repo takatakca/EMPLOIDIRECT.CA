@@ -74,3 +74,10 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - PostgreSQL de production, restauration, secrets Coolify, courriels SMTP, Loi 25, vérification/modération, E2E et DNS/TLS final restent bloquants.
 - Aucune mise en production ni candidature réelle activée. Voir issue #9 et docs/AGENT_HANDOFF.md.
 - Signé : Taktak.
+## 2026-12-05 22:55 EST — reprise Coolify, sans dépenses ni envois
+
+- [ ] Script CLI corrigé : lecture seule par défaut, approbation uniquement avec `--confirm`, PostgreSQL sélectionné si `DATABASE_URL`, refus des JSON de production et de toute approbation en aperçu. **Validation en cours sur branche.**
+- [ ] Test de non-régression du script avec JSON local de test, approbation ciblée, idempotence, et garde-fous de production.
+- [ ] Pipeline MochaHost ancien réservé au déclenchement manuel opt-in ; plus de redéploiement automatique vers la mauvaise cible.
+- [ ] Vérifier CI en PR, fusionner après réussite et inscrire les SHA dans le journal.
+- [ ] Bloqué LIVE : accès Coolify, PostgreSQL persistant réel, sauvegarde et restauration, contrat TAKATAK Auth, audit/vérification, Loi 25 et feu vert du propriétaire.

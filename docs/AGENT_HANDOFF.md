@@ -67,3 +67,10 @@ Ne jamais annoncer 100 %, lancement commercial, authentification TAKATAK opérat
 - APRÈS : aucune modification applicative, aucun déploiement, aucune modification DNS, aucun service/abonnement, aucun secret consulté ou changé, aucune donnée réelle créée. La progression de cette passe est documentaire et le dossier de lancement reste dans l'issue #9.
 - Prochaine étape sûre : préparer l'instance Coolify/PostgreSQL avec les accès et paramètres fournis par le propriétaire, puis obtenir du projet TAKATAK V1 un contrat d'identité maître explicite et versionné avant de coder l'adaptateur. Conserver l'aperçu en lecture seule jusqu'à la preuve complète et au GO humain.
 - Signé : Taktak.
+## 2026-12-05 22:55 EST — GPT-6 — correction en cours, preuve attendue
+
+- Début : `main d94282e32bf027eebb83f90ee98027a3caaf1159` après les notes du précédent agent ; CI 47602775103 SUCCESS ; previews Render en lecture seule OK ; MochaHost en échec historique. Drive relu, cible Coolify confirmée.
+- **DÉFAUT RÉEL** : ancien `scripts/approve-employer.js` écrivait **toujours** dans le JSON `.data/db.json` alors que le serveur utilise PostgreSQL en présence de `DATABASE_URL`. C'est un risque d'administration du mauvais stockage en exploitation.
+- **TRAVAIL BRANCHÉ** : `fix/employer-approval-postgres-20261205`, SHA `b1f249b3a960a56c79ab910e0ec6d38f3c86ef2f` : sélection du backend PostgreSQL, lecture seule par défaut, confirmation `--confirm`, pas d'approbation sur preview/JSON de production, tests des garde-fous. Aucun appel SMTP ni changement de base réelle.
+- **PIPELINE** : la cible MochaHost étant abandonnée, son workflow historique doit devenir strictement manuel et désactivé par défaut, sans modifier la CI ni le preview Render.
+- **RÉSERVES** : ne pas confondre cette réparation avec un panel de modération complet, TAKATAK Auth ou une configuration de PostgreSQL live ; aucune approbation réelle exécutée, aucun achat ni envoi externe. PR et CI à consigner après validation.

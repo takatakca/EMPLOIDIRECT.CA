@@ -27,7 +27,7 @@ Pour une exécution locale persistante : créer `.env` à partir de `.env.exampl
 
 1. Un employeur crée un compte avec un mot de passe de 12 caractères minimum, puis se connecte.
 2. Il prépare des offres en brouillon. La publication est bloquée jusqu'à ce que l'entreprise soit vérifiée par l'administrateur.
-3. Dans le répertoire de données persistant du serveur, l'administrateur vérifie l'identité de l'entreprise **hors plateforme** puis exécute `npm run approve:employer -- adresse@entreprise.ca`.
+3. Dans le répertoire de données persistant du serveur, l'administrateur vérifie l'identité de l'entreprise **hors plateforme** puis exécute `npm run approve:employer -- adresse@entreprise.ca` pour inspecter **sans modifier**, puis, après vérification humaine et confirmation de l'approbation de cet employeur, `npm run approve:employer -- adresse@entreprise.ca --confirm`.
 4. L'employeur publie, modifie ou retire ses propres offres. Modifier une offre publiée la remet en brouillon.
 5. Les candidats recherchent les offres publiées, sauvegardent des favoris dans leur navigateur et postulent. Ils reçoivent un lien privé de retrait à conserver.
 6. Chaque employeur ne consulte que les candidatures liées à **ses** offres.
@@ -78,3 +78,7 @@ Un `Dockerfile` multi-stage compile et vérifie le projet en CI puis exécute No
 ## Contrôle de sûreté de la prévisualisation
 L'API `/api/meta` expose désormais `previewReadOnly`. Le frontend refuse les parcours de candidature et l'accès employeur par défaut jusqu'à la réponse de l'API. Cela protège contre un `VITE_PREVIEW_ONLY` manquant sur Render.
 Le workflow `.github/workflows/preview-guard.yml` teste le site d'aperçu distant sans données personnelles : accès santé/offres et refus HTTP 503 de requêtes invalides `POST`/`PUT`. Son succès ne certifie pas la production commerciale.
+
+### Vérification employeur dans Coolify
+
+Le script d'approbation choisit PostgreSQL dès que `DATABASE_URL` est configuré (même source de données que l'API). En production, il refuse de modifier le JSON local ; sur l'aperçu `PREVIEW_READ_ONLY=true`, aucune approbation n'est possible. Sans `--confirm`, l'opération est seulement une consultation. Aucune communication sortante n'est déclenchée par ce script. Voir `docs/COOLIFY.md`.
