@@ -18,7 +18,7 @@ async function setup(t) {
   }
   return { store, call };
 }
-const offer = { title: 'Développeuse full-stack', location: 'Montréal, Québec', category: 'Technologie', type: 'Temps plein', mode: 'Hybride', description: 'Développer une solution de gestion pour les clients, collaborer avec les équipes et maintenir des normes de qualité.', salaryMin: 75000, salaryMax: 95000, tags: ['React', 'Node'] };
+const offer = { title: 'Développeuse full-stack', location: 'Montréal, Québec', category: 'Technologie', type: 'Temps plein', mode: 'Hybride', description: 'Développer une solution de gestion pour les clients, collaborer avec les équipes et maintenir des normes de qualité.', salaryMin: 75000, salaryMax: 95000, salaryUnit: 'year', tags: ['React', 'Node'] };
 
 test('registration, moderation, publication, applications, withdrawal and tenant isolation', async t => {
   const { store, call } = await setup(t);
@@ -191,4 +191,49 @@ test('commercial production remains read-only until an explicit write approval',
   assert.equal((await (await fetch(preview + '/api/meta')).json()).previewReadOnly, true);
   assert.equal((await register(preview)).status, 503);
   assert.equal((await store.read()).users.length, 1);
+});
+
+
+test('advanced search filters pay units, dates, salary order and favorites across pages', async t => {
+  const { store, call } = await setup(t);
+  const recent = new Date().toISOString();
+  const earlier = new Date(Date.now() - 12 * 86400000).toISOString();
+  const published = [
+    { ...offer, id: 'job-annual-90', employerId: 'fake', salaryMin: 90000, salaryMax: 105000, salaryUnit: 'year', publishedAt: recent, status: 'published' },
+    { ...offer, id: 'job-annual-75', employerId: 'fake', salaryMin: 75000, salaryMax: 100000, salaryUnit: 'year', publishedAt: earlier, status: 'published' },
+    { ...offer, id: 'job-hourly-40', employerId: 'fake', salaryMin: 40, salaryMax: 50, salaryUnit: 'hour', publishedAt: recent, status: 'published' },
+    { ...offer, id: 'job-no-unit', employerId: 'fake', salaryMin: 80000, salaryMax: 85000, salaryUnit: null, publishedAt: recent, status: 'published' },
+    { ...offer, id: 'job-private', employerId: 'fake', salaryMin: 100000, salaryUnit: 'year', publishedAt: recent, status: 'draft' },
+  ];
+  await store.update(db => db.jobs.push(...published));
+  const year = await call('/api/jobs?salaryUnit=year&minSalary=80000&sort=salary-desc');
+  assert.equal(year.status, 200);
+  assert.deepEqual(year.data.jobs.map(x => x.id), ['job-annual-90']);
+  assert.equal(year.data.jobs[0].employerId, undefined);
+  const both = await call('/api/jobs?salaryUnit=year&sort=salary-asc');
+  assert.deepEqual(both.data.jobs.map(x => x.id), ['job-annual-75', 'job-annual-90']);
+  const recentYear = await call('/api/jobs?salaryUnit=year&postedWithin=7');
+  assert.deepEqual(recentYear.data.jobs.map(x => x.id), ['job-annual-90']);
+  const hourly = await call('/api/jobs?salaryUnit=hour&minSalary=40');
+  assert.deepEqual(hourly.data.jobs.map(x => x.id), ['job-hourly-40']);
+  const saved = await call('/api/jobs?savedIds=job-hourly-40,job-annual-75');
+  assert.equal(saved.data.total, 2);
+  assert.equal((await call('/api/jobs?savedIds=')).data.total, 0);
+  assert.equal((await call('/api/jobs?savedIds=job-private')).data.total, 0);
+  for (const invalid of ['minSalary=90000', 'salaryUnit=hour&minSalary=nan', 'sort=salary-asc', 'sort=bogus', 'postedWithin=999', 'savedIds=bad%2Cid%2C!']) {
+    assert.equal((await call('/api/jobs?' + invalid)).status, 400, invalid);
+  }
+});
+
+test('publishing paid offers requires a declared hourly or annual salary unit', async t => {
+  const { store, call } = await setup(t);
+  const employer = { name: 'Synthetic Account', company: 'Synthetic Enterprise', email: 'synthetic@example.invalid', password: 'synthetic-test-password-123' };
+  assert.equal((await call('/api/auth/register', { method: 'POST', body: employer })).status, 201);
+  const session = await call('/api/auth/login', { method: 'POST', body: employer });
+  assert.equal((await call('/api/employer/jobs', { method: 'POST', cookie: session.cookie, body: { ...offer, salaryUnit: null } })).status, 400);
+  assert.equal((await call('/api/employer/jobs', { method: 'POST', cookie: session.cookie, body: { ...offer, salaryUnit: 'weekly' } })).status, 400);
+  const accepted = await call('/api/employer/jobs', { method: 'POST', cookie: session.cookie, body: offer });
+  assert.equal(accepted.status, 201);
+  assert.equal(accepted.data.job.salaryUnit, 'year');
+  assert.equal((await store.read()).jobs.length, 1);
 });

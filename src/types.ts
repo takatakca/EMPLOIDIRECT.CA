@@ -11,6 +11,7 @@ export type Job = {
   tags: string[];
   salaryMin: number | null;
   salaryMax: number | null;
+  salaryUnit?: 'hour' | 'year' | null;
   status: 'draft' | 'published';
   createdAt: string;
   updatedAt: string;
@@ -18,4 +19,4 @@ export type Job = {
 };
 export type Account = { id: string; name: string; email: string; company: string; approved: boolean };
 export type Application = { id: string; jobId: string; name: string; email: string; message: string; resumeUrl: string; createdAt: string };
-export type FormJob = Pick<Job, 'title' | 'location' | 'category' | 'type' | 'mode' | 'description' | 'salaryMin' | 'salaryMax' | 'tags'>;
+export type FormJob = Pick<Job, 'title' | 'location' | 'category' | 'type' | 'mode' | 'description' | 'salaryMin' | 'salaryMax' | 'salaryUnit' | 'tags'>;

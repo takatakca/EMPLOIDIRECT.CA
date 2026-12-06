@@ -9,6 +9,8 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const LIMIT = 80;
 const MAX_JSON = '32kb';
 const sessionDays = 7;
+const salaryUnits = ['hour', 'year'];
+const listingSorts = ['recent', 'salary-desc', 'salary-asc'];
 const now = () => new Date().toISOString();
 const badRequest = (res, message, code = 400) => res.status(code).json({ error: message });
 const allowed = (v, arr) => arr.includes(v);
@@ -92,19 +94,51 @@ export function createApp({
   app.get('/api/meta', (_req, res) => res.json({ categories, types, modes, previewReadOnly }));
   app.get('/api/jobs', async (req, res, next) => {
     try {
-      const data = await store.read();
-      let jobs = data.jobs.filter(job => job.status === 'published');
       const term = clean(req.query.q, LIMIT).toLocaleLowerCase('fr-CA');
       const where = clean(req.query.location, LIMIT).toLocaleLowerCase('fr-CA');
       const category = clean(req.query.category, LIMIT);
       const type = clean(req.query.type, LIMIT);
       const mode = clean(req.query.mode, LIMIT);
+      const salaryUnit = clean(req.query.salaryUnit, 12);
+      const sort = clean(req.query.sort, 20) || 'recent';
+      const postedWithin = clean(req.query.postedWithin, 2);
+      const salaryRaw = req.query.minSalary;
+      const salarySpecified = salaryRaw !== undefined;
+      if ((salaryUnit && !salaryUnits.includes(salaryUnit)) ||
+          !listingSorts.includes(sort) ||
+          (postedWithin && !['7', '30'].includes(postedWithin)) ||
+          (salarySpecified && (typeof salaryRaw !== 'string' || !/^(0|[1-9][0-9]{0,7})$/.test(salaryRaw) || Number(salaryRaw) > 10000000)) ||
+          ((salarySpecified || sort !== 'recent') && !salaryUnit)) {
+        return badRequest(res, 'Critères de recherche invalides.', 400);
+      }
+      const idsProvided = Object.prototype.hasOwnProperty.call(req.query, 'savedIds');
+      let savedIds = null;
+      if (idsProvided) {
+        const raw = req.query.savedIds;
+        if (typeof raw !== 'string' || raw.length > 6500) return badRequest(res, 'Liste des favoris invalide.', 400);
+        const ids = raw ? raw.split(',') : [];
+        if (ids.length > 100 || ids.some(id => !/^[a-zA-Z0-9-]{1,64}$/.test(id))) return badRequest(res, 'Liste des favoris invalide.', 400);
+        savedIds = new Set(ids);
+      }
+      const data = await store.read();
+      let jobs = data.jobs.filter(job => job.status === 'published');
       if (term) jobs = jobs.filter(job => [job.title, job.company, job.description, ...job.tags].join(' ').toLocaleLowerCase('fr-CA').includes(term));
       if (where) jobs = jobs.filter(job => job.location.toLocaleLowerCase('fr-CA').includes(where));
       if (category) jobs = jobs.filter(job => job.category === category);
       if (type) jobs = jobs.filter(job => job.type === type);
       if (mode) jobs = jobs.filter(job => job.mode === mode);
-      jobs.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+      if (savedIds) jobs = jobs.filter(job => savedIds.has(job.id));
+      if (postedWithin) {
+        const cutoff = Date.now() - Number(postedWithin) * 86400000;
+        jobs = jobs.filter(job => Date.parse(job.publishedAt) >= cutoff);
+      }
+      if (salaryUnit) {
+        jobs = jobs.filter(job => job.salaryUnit === salaryUnit && Number.isFinite(job.salaryMin));
+        if (salarySpecified) jobs = jobs.filter(job => job.salaryMin >= Number(salaryRaw));
+      }
+      const recent = (a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0) || a.id.localeCompare(b.id);
+      if (sort === 'recent') jobs.sort(recent);
+      else jobs.sort((a, b) => (sort === 'salary-desc' ? b.salaryMin - a.salaryMin : a.salaryMin - b.salaryMin) || recent(a, b));
       const page = Math.max(1, Math.min(1000, Number.parseInt(req.query.page, 10) || 1));
       const perPage = 12;
       res.json({ jobs: jobs.slice((page - 1) * perPage, page * perPage).map(publicJob), total: jobs.length, page, perPage });
@@ -182,11 +216,15 @@ export function createApp({
     const description = safeText(input?.description, 6000, 50);
     const salaryMin = input?.salaryMin === '' || input?.salaryMin == null ? null : Number(input.salaryMin);
     const salaryMax = input?.salaryMax === '' || input?.salaryMax == null ? null : Number(input.salaryMax);
+    const salaryUnit = input?.salaryUnit === '' || input?.salaryUnit == null ? null : input.salaryUnit;
     const tags = Array.isArray(input?.tags) ? [...new Set(input.tags.map(t => clean(t, 35)).filter(Boolean))].slice(0, 6) : [];
     if (!title || !location || !description || !allowed(category, categories) || !allowed(type, types) || !allowed(mode, modes)) return null;
     if ([salaryMin, salaryMax].some(salary => salary != null && (!Number.isInteger(salary) || salary < 0 || salary > 10000000))) return null;
+    // Do not silently compare hourly and annual remuneration.
+    if (salaryUnit !== null && !salaryUnits.includes(salaryUnit)) return null;
+    if ((salaryMin !== null || salaryMax !== null) && salaryUnit === null) return null;
     if (salaryMin != null && salaryMax != null && salaryMin > salaryMax) return null;
-    return { title, location, category, type, mode, description, salaryMin, salaryMax, tags };
+    return { title, location, category, type, mode, description, salaryMin, salaryMax, salaryUnit, tags };
   }
   app.post('/api/employer/jobs', authenticated, rateLimit('jobs', 30, 3600000), async (req, res, next) => {
     try {
