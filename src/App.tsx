@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 're
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Building2, Check, CheckCircle2, ChevronDown, Clock3, FileText, Filter, Globe2, HeartHandshake, Laptop, LockKeyhole, LogOut, Mail, MapPin, Menu, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react';
 import { api } from './api';
 import type { Account, Application, FormJob, Job } from './types';
+import { parseSearchCriteria, serializeSearchCriteria, readSavedSearches, writeSavedSearches, type SavedSearch, type SearchCriteria, type SalaryUnit, type SearchSort } from './search-preferences';
 
 const PREVIEW_ONLY = import.meta.env.VITE_PREVIEW_ONLY === 'true';
 const categories = ['Tous les secteurs', 'Technologie', 'Administration', 'Santé', 'Construction', 'Vente', 'Transport', 'Restauration', 'Éducation', 'Autre'];
@@ -13,9 +14,13 @@ const categoryCards = [
   { name: 'Administration', icon: FileText, note: 'Bureaux & gestion' },
   { name: 'Construction', icon: Building2, note: 'Métiers & chantiers' },
 ];
-const initialForm: FormJob = { title: '', location: '', category: 'Technologie', type: 'Temps plein', mode: 'Sur place', description: '', salaryMin: null, salaryMax: null, tags: [] };
+const initialForm: FormJob = { title: '', location: '', category: 'Technologie', type: 'Temps plein', mode: 'Sur place', description: '', salaryMin: null, salaryMax: null, salaryUnit: null, tags: [] };
 const money = (value: number) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(value);
 const when = (date: string | null) => date ? new Intl.DateTimeFormat('fr-CA', { dateStyle: 'medium' }).format(new Date(date)) : '';
+const payUnitLabel = (job: Job) => job.salaryUnit === 'hour' ? ' / heure' : job.salaryUnit === 'year' ? ' / an' : ' (période non précisée)';
+const jobPay = (job: Job) => job.salaryMin != null
+  ? `${money(job.salaryMin)}${job.salaryMax != null ? ` – ${money(job.salaryMax)}` : ' et +'}${payUnitLabel(job)}`
+  : job.salaryMax != null ? `Jusqu’à ${money(job.salaryMax)}${payUnitLabel(job)}` : 'Salaire à discuter';
 function IconBrand() {
   return <span className="brandmark"><span className="mark"><span /><span /><span /></span><span className="brandword">EMPLOI<span>DIRECT</span><small>.CA</small></span></span>;
 }
@@ -46,7 +51,7 @@ function JobCard({ job, saved, toggleSave, open }: { job: Job; saved: boolean; t
     <div className="job-head"><div className="company-icon">{job.company.slice(0, 1).toLocaleUpperCase('fr-CA')}</div><div className="job-head-main"><span className="job-company">{job.company}</span><h3><button className="text-button" onClick={open}>{job.title}</button></h3></div><button type="button" className={`save-button ${saved ? 'selected' : ''}`} onClick={toggleSave} aria-label={saved ? 'Retirer des favoris' : 'Ajouter aux favoris'} title={saved ? 'Retirer des favoris' : 'Sauvegarder l’offre'}><Bookmark size={19} fill={saved ? 'currentColor' : 'none'} /></button></div>
     <div className="job-metadata"><span><MapPin size={15} /> {job.location}</span><span><BriefcaseBusiness size={15} /> {job.type}</span><span><Globe2 size={15} /> {job.mode}</span></div>
     <div className="job-tags"><Pill>{job.category}</Pill>{job.tags.slice(0, 2).map(tag => <Pill key={tag}>{tag}</Pill>)}</div>
-    <div className="job-footer"><div><strong>{job.salaryMin != null ? `${money(job.salaryMin)}${job.salaryMax != null ? ` – ${money(job.salaryMax)}` : ' et +'}` : 'Salaire à discuter'}</strong><span>Publié le {when(job.publishedAt)}</span></div><button className="job-arrow" type="button" aria-label={`Voir l’offre ${job.title}`} onClick={open}><ArrowUpRight size={22} /></button></div>
+    <div className="job-footer"><div><strong>{jobPay(job)}</strong><span>Publié le {when(job.publishedAt)}</span></div><button className="job-arrow" type="button" aria-label={`Voir l’offre ${job.title}`} onClick={open}><ArrowUpRight size={22} /></button></div>
   </article>;
 }
 function ApplyModal({ job, close, toast }: { job: Job; close: () => void; toast: (message: string) => void }) {
@@ -84,7 +89,7 @@ function JobDetail({ job, close, apply, canApply }: { job: Job; close: () => voi
     <div className="job-detail-head"><div className="company-icon large">{job.company.slice(0, 1).toLocaleUpperCase('fr-CA')}</div><Pill>{job.category}</Pill></div>
     <h2 className="detail-title">{job.title}</h2><p className="detail-company">{job.company}</p>
     <div className="detail-facts"><span><MapPin size={16} />{job.location}</span><span><Clock3 size={16} />{job.type}</span><span><Globe2 size={16} />{job.mode}</span></div>
-    <div className="detail-pay">{job.salaryMin == null ? 'Salaire à discuter' : `${money(job.salaryMin)}${job.salaryMax != null ? ` – ${money(job.salaryMax)}` : ' et +'}`} <small>CAD · rémunération indiquée par l’employeur</small></div>
+    <div className="detail-pay">{jobPay(job)} <small>CAD · rémunération indiquée par l’employeur</small></div>
     <h3>À propos du poste</h3><p className="job-description">{job.description}</p>
     {job.tags.length > 0 && <div className="job-tags">{job.tags.map(tag => <Pill key={tag}>{tag}</Pill>)}</div>}
     <div className="detail-action">{canApply ? <ActionButton onClick={apply}>Postuler maintenant <ArrowRight size={18} /></ActionButton> : <p role="status">Les candidatures sont désactivées dans cette prévisualisation.</p>}<span>Publiée le {when(job.publishedAt)}</span></div>
@@ -135,7 +140,7 @@ function EmployerDashboard({ account, onLogout, toast }: { account: Account; onL
   useEffect(() => { void refresh(); }, []);
   function edit(job?: Job) {
     setEditing(job?.id || null);
-    setForm(job ? { title: job.title, location: job.location, category: job.category, type: job.type, mode: job.mode, description: job.description, salaryMin: job.salaryMin, salaryMax: job.salaryMax, tags: job.tags } : { ...initialForm });
+    setForm(job ? { title: job.title, location: job.location, category: job.category, type: job.type, mode: job.mode, description: job.description, salaryMin: job.salaryMin, salaryMax: job.salaryMax, salaryUnit: job.salaryUnit ?? null, tags: job.tags } : { ...initialForm });
     setError(''); setEditor(true);
   }
   async function save(e: FormEvent) {
@@ -160,6 +165,7 @@ function EmployerDashboard({ account, onLogout, toast }: { account: Account; onL
       <label>Ville ou région<input required minLength={2} maxLength={100} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="Ex. Montréal, QC" /></label>
       <div className="form-two"><label>Secteur<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{categories.slice(1).map(c => <option key={c}>{c}</option>)}</select></label><label>Type de contrat<select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>{types.slice(1).map(t => <option key={t}>{t}</option>)}</select></label></div>
       <label>Mode de travail<select value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value })}>{modes.slice(1).map(m => <option key={m}>{m}</option>)}</select></label>
+      <label>Unité de rémunération (obligatoire si un salaire est indiqué)<select required={form.salaryMin != null || form.salaryMax != null} value={form.salaryUnit ?? ''} onChange={e => setForm({ ...form, salaryUnit: e.target.value === 'hour' || e.target.value === 'year' ? e.target.value : null })}><option value="">Aucune unité précisée</option><option value="hour">Dollar canadien par heure</option><option value="year">Dollar canadien par année</option></select></label>
       <div className="form-two"><label>Salaire minimum (CAD)<input min={0} max={10000000} type="number" value={form.salaryMin ?? ''} onChange={e => setForm({ ...form, salaryMin: e.target.value === '' ? null : Number(e.target.value) })} /></label><label>Salaire maximum (CAD)<input min={0} max={10000000} type="number" value={form.salaryMax ?? ''} onChange={e => setForm({ ...form, salaryMax: e.target.value === '' ? null : Number(e.target.value) })} /></label></div>
       <label>Description détaillée<textarea required minLength={50} maxLength={6000} rows={8} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Responsabilités, qualifications, avantages, horaires…" /></label>
       <label>Compétences (séparées par des virgules)<input value={form.tags.join(', ')} onChange={e => setForm({ ...form, tags: e.target.value.split(',').map(s => s.trim()).slice(0, 6) })} placeholder="Gestion, Excel, Communication" /></label>
