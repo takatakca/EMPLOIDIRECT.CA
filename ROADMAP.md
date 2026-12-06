@@ -58,3 +58,9 @@
 - [ ] Obtenir et configurer les variables/secrets de production MochaHost **ou** choisir une seule cible Coolify ; le workflow MochaHost signale correctement l'absence des prérequis.
 - [ ] Vérifier l'état de la CI sur le dernier SHA de `main`, puis Render après tout commit de documentation.
 - [ ] Fournir PostgreSQL persistant, des sauvegardes et un test de restauration avant toute candidature réelle.
+
+## Reprise du 5 décembre 2026 — protection du mode aperçu
+- [ ] Vérifier en CI les tests de signalisation `previewReadOnly` et l'affichage du parcours de candidature bloqué en aperçu.
+- [ ] Exécuter le contrôle distant Render à l'aide du workflow `Verify EMPLOIDIRECT read-only preview` et conserver l'historique Actions.
+- [ ] Confirmer la CI et le SHA `main` après fusion, puis le déploiement Render correspondant.
+- [ ] Ne pas confondre ce jalon avec TAKATAK Auth, PostgreSQL permanent, sauvegardes, conformité Loi 25 ou lancement du domaine final.

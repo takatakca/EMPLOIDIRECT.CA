@@ -74,3 +74,7 @@ En production, hors mode `PREVIEW_READ_ONLY`, l'application **refuse de démarre
 ## Alternative Coolify / Contabo
 
 Un `Dockerfile` multi-stage compile et vérifie le projet en CI puis exécute Node 22 sous utilisateur non privilégié. Voir [docs/COOLIFY.md](docs/COOLIFY.md). Aucune instance Coolify n'est créée par GitHub seul. Le workflow MochaHost échoue maintenant explicitement lorsque les variables ou clés de livraison sont absentes : aucune réussite trompeuse.
+
+## Contrôle de sûreté de la prévisualisation
+L'API `/api/meta` expose désormais `previewReadOnly`. Le frontend refuse les parcours de candidature et l'accès employeur par défaut jusqu'à la réponse de l'API. Cela protège contre un `VITE_PREVIEW_ONLY` manquant sur Render.
+Le workflow `.github/workflows/preview-guard.yml` teste le site d'aperçu distant sans données personnelles : accès santé/offres et refus HTTP 503 de requêtes invalides `POST`/`PUT`. Son succès ne certifie pas la production commerciale.

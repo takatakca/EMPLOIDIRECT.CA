@@ -107,3 +107,35 @@ test('serves the compiled frontend and SPA fallback', async t => {
     assert.ok(html.includes('<div id="root"></div>'));
   }
 });
+
+test('API preview mode is visible to the frontend and all writes are blocked', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'emploidirect-runtime-preview-'));
+  const store = createStore(dir);
+  const server = await new Promise(resolve => {
+    const http = createApp({ store, production: false, previewReadOnly: true, serveFrontend: false }).listen(0, '127.0.0.1', () => resolve(http));
+  });
+  t.after(async () => { await new Promise(resolve => server.close(resolve)); await rm(dir, { recursive: true, force: true }); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const response = await fetch(base + '/api/meta');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal((await response.json()).previewReadOnly, true);
+  for (const [route, method] of [
+    ['/api/auth/register', 'POST'],
+    ['/api/jobs/invalid-preview-probe/applications', 'POST'],
+    ['/api/applications/withdraw', 'POST'],
+    ['/api/employer/jobs/invalid-preview-probe', 'PUT']
+  ]) {
+    const attempt = await fetch(base + route, { method, headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    assert.equal(attempt.status, 503, route);
+  }
+  const data = await store.read();
+  assert.equal(data.users.length, 0);
+  assert.equal(data.applications.length, 0);
+});
+
+test('regular local API reports non-preview mode', async t => {
+  const { call } = await setup(t);
+  const response = await call('/api/meta');
+  assert.equal(response.data.previewReadOnly, false);
+});

@@ -12,6 +12,7 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 }
 const post = <T>(url: string, body: object = {}) => request<T>(url, { method: 'POST', body: JSON.stringify(body) });
 export const api = {
+  meta: () => request<{ previewReadOnly: boolean }>('/meta'),
   jobs: (q: URLSearchParams) => request<{ jobs: Job[]; total: number; page: number; perPage: number }>(`/jobs?${q}`),
   me: () => request<{ user: Account | null }>('/auth/me'),
   login: (email: string, password: string) => post<{ user: Account }>('/auth/login', { email, password }),
