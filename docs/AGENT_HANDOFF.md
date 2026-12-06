@@ -39,3 +39,11 @@ Dépôt : https://github.com/takatakca/EMPLOIDIRECT.CA
 ## Interdictions de conclusion trompeuse
 
 Ne jamais annoncer 100 %, lancement commercial, authentification TAKATAK opérationnelle, sauvegarde PostgreSQL réelle ou déploiement à `emploidirect.ca` sans preuves de bout en bout. Les blocages de secrets et de gestion DNS se résolvent dans la console autorisée, pas en inventant des valeurs.
+
+## Reprise du 5 décembre 2026 — GPT-6 · EMPLOIDIRECT
+- Début de session : main `62ea79c88a4ee69b211e81cf291e34dd502e367b`, CI du 14 novembre verte, dernière livraison MochaHost rouge (configuration manquante), Render aperçu `live` sur ce SHA.
+- Les PR #5, #6 et #7 sont fermées et leur documentation est présente sur `main`. L'issue #1 a été fermée le 29 novembre sans preuve actuelle d'un lancement commercial complet : ses exigences restent des blocages à vérifier.
+- Le journal Drive EMPLOIDIRECT du 28 octobre a été relu ; ses références de commit sont historiques.
+- Correction en branche : l'API indique `previewReadOnly` dans `/api/meta` et le frontend refuse initialement les parcours d'écriture jusqu'à confirmation de la permission serveur.
+- Check HTTP distant : GET santé/méta/offres et POST/PUT invalides `{};` aucune candidature réelle, aucun identifiant, aucune base payante ni changement DNS.
+- SHA de branche : `9ad1efb02bd3de47e525b6a1dde1cdb80ac9aea8` (premier commit). La CI PR et les statuts Render restent à vérifier après la publication.
