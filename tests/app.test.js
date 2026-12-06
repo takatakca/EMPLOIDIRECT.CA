@@ -139,3 +139,16 @@ test('regular local API reports non-preview mode', async t => {
   const response = await call('/api/meta');
   assert.equal(response.data.previewReadOnly, false);
 });
+
+
+test('newly inserted expired or malformed-date applications are purged within the same update', async t => {
+  const { store } = await setup(t);
+  await store.update(db => {
+    db.applications.push(
+      { id: 'old-on-insert', createdAt: new Date(Date.now() - 185 * 86400000).toISOString() },
+      { id: 'malformed-date', createdAt: 'not-a-date' },
+      { id: 'recent-on-insert', createdAt: new Date().toISOString() }
+    );
+  });
+  assert.deepEqual((await store.read()).applications.map(x => x.id), ['recent-on-insert']);
+});

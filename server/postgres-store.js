@@ -64,6 +64,9 @@ export function createPostgresStore({ connectionString = process.env.DATABASE_UR
         data.applications = data.applications.filter(row => Date.parse(row.createdAt) > Date.now() - RETENTION_MS);
         const output = await mutator(data);
         validateData(data);
+        // A mutator (including the offline importer) can add historical rows.
+        // Enforce retention again before commit, not only before the mutator.
+        data.applications = data.applications.filter(row => Date.parse(row.createdAt) > Date.now() - RETENTION_MS);
         await client.query('UPDATE emploidirect_state SET data = $1::jsonb, updated_at = now() WHERE singleton_id = 1', [JSON.stringify(data)]);
         await client.query('COMMIT');
         inTransaction = false;

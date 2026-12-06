@@ -39,6 +39,8 @@ test('real PostgreSQL: row-level serialization, rollback, and 180-day retention'
       data.applications.push({ id: 'expired', createdAt: new Date(Date.now() - 181 * 86400000).toISOString() });
       data.applications.push({ id: 'recent', createdAt: new Date().toISOString() });
     });
+    // Historical inserts must not survive even their FIRST transaction.
+    assert.deepEqual((await first.read()).applications.map(a => a.id), ['recent']);
     await second.update(() => {});
     assert.deepEqual((await first.read()).applications.map(a => a.id), ['recent']);
   } finally {
