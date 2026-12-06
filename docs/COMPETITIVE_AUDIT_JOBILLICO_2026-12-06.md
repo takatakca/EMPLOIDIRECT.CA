@@ -30,3 +30,17 @@ Ces pages décrivent les fonctionnalités **déclarées par le concurrent**, pas
 Priorité au **noyau utilisable sans services externes** : filtres de rémunération avec unité, tri/ancienneté, favoris paginés et recherches locales partageables. Aucun courriel, IA fictive, notification à un tiers, profil entreprise inventé ou offre copiée.
 
 Une fonction de recherche ou une CI verte ne prouve pas la disponibilité de `emploidirect.ca`. Le relevé du blocage commercial demeure dans `docs/PRODUCTION_BLOCKERS_2026-12-06.md` et l'issue #9.
+
+## Vérification directe complémentaire — pages officielles chargées le 6 décembre 2026
+
+- Page d'accueil Jobillico : présente le téléversement de CV (DOC/DOCX/RTF/TXT/PDF, limite affichée 2 Mo), le jumelage par titre/profession/localisation, la visibilité du profil candidat auprès des employeurs et les alertes automatiques. Il s'agit de la présentation commerciale de Jobillico, pas d'une validation indépendante de son algorithme.
+- FAQ « Préférences et alertes-emploi » : les recherches peuvent être enregistrées comme alertes, avec des courriels quotidiens ou hebdomadaires ; plusieurs alertes peuvent être annulées. La FAQ décrit aussi les alertes semblables aux postes postulés.
+- Répertoire public des employeurs : la page consultée affichait 3 936 employeurs qui recrutent au moment de la consultation, avec filtres par type d'employeur, industrie et profession et liens vers les annonces.
+- Références officielles directes : https://www.jobillico.com/fr/ ; https://www.jobillico.com/fr/faq/pref-alerte-emploi ; https://www.jobillico.com/fr/faq/my-jobillico ; https://www.jobillico.com/recherche-entreprise.
+
+## État EMPLOIDIRECT après les PR #13–#19
+
+- **Livré dans main** : filtres salaire horaire/annuel, salaire minimum, ancienneté, tri, favoris paginés, recherches enregistrées locales et partageables ; suivi privé des candidatures ; modération obligatoire des annonces ; CSP et polices locales ; jeton candidat dans le fragment ; pages HTML publiques par offre avec JobPosting schema.
+- **PR #19 fusionnée** : `GET /sitemap.xml` liste les seules offres publiées ; `robots.txt` indique le sitemap uniquement lorsque le site est en mode commercial ouvert. En aperçu/verrou commercial, l'exploration est interdite, le sitemap renvoie 404 et `X-Robots-Tag` reste `noindex, nofollow`.
+- **Lacunes toujours réelles** : répertoire et profils d'employeurs vérifiés, CV candidat avec consentement et gouvernance de stockage, matching candidat/offre explicable et équitable, alertes email opt-in avec SMTP, désabonnement et accord explicite de Matt. Aucun de ces éléments n'est revendiqué comme livré.
+- **Choix** : les fonctions de recherche et SEO sont ajoutées sans profil fictif ni ingestion de CV. Les alertes et le matching restent bloqués tant que consentement, responsable Loi 25, traitement des CV, SMTP autorisé et contrôles anti-discrimination ne sont pas prêts.
