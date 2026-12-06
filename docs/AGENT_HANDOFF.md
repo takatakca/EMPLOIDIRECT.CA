@@ -158,3 +158,9 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Observé dans `src/App.tsx` : le reçu présentait un jeton de retrait dans `/?retrait=ID.TOKEN`, pouvant entrer dans des journaux d'accès du serveur / historique d'URL HTTP.
 - Le nouveau format `/#suivi=ID.TOKEN` laisse le jeton dans le fragment uniquement ; l'ancien format reste reconnu pour les liens déjà émis. Le serveur envoie `Referrer-Policy: no-referrer` et la consultation de statut ne rend pas de données sensibles.
 - Aucun lien réel consulté, aucun envoi à un utilisateur, aucune création de compte ou modification de l'aperçu/production dans cette passe de code.
+
+## Préparation Loi 25 — 6 décembre 2026, bloc documentaire
+
+- Sources CAI consultées directement. Le guide `docs/LOI25_LAUNCH_READINESS_2026-12-06.md` détaille les contrôles du code et les preuves juridiques et opérationnelles **non obtenues**.
+- Aucun responsable ni coordonnées fictifs publiés; aucun registre d'incident rempli artificiellement.
+- Les droits, la conformité officielle et la décision GO demeurent des tâches du propriétaire et du responsable désigné.
