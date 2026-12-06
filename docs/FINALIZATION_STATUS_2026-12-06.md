@@ -46,3 +46,27 @@ Concurrent **unique** : **Jobillico**, produit québécois. Recherche d'emploi, 
 7. **Feu vert** : après validations E2E et production, le propriétaire doit autoriser explicitement la collecte et l'exploitant doit configurer `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true` ; **NE PAS** configurer maintenant.
 
 **Bilan : fonctionnalité de code améliorée et prouvée via GitHub + Render preview. Production commerciale NON PRÊTE / NON VÉRIFIÉE. AUCUN ACHAT, AUCUN ENVOI EXTERNE, AUCUNE NOUVELLE CANDIDATURE RÉELLE, AUCUN CHANGEMENT DNS.**
+
+## PR #19 et contrôle du 6 décembre 2026 — SEO technique
+
+| PR | Merge SHA | Livraison | CI branche | CI main | Preview |
+| --- | --- | --- | --- | --- | --- |
+| [#19](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/19) | `0c15dec685968e125fa94499d3a7fcfd67e40f71` | Sitemap dynamique des seules offres publiées, `robots.txt` conditionnel, exclusion complète en aperçu/verrou | [47668515881](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47668515881) success | [47668594704](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47668594704) success | [47668653008](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47668653008) success |
+
+Les tests confirment la génération du sitemap pour les annonces publiées, l'exclusion des brouillons, le refus d'indexation en aperçu et le verrou `noindex`. Aucun statut d'indexation Google n'est revendiqué.
+
+## Audit concurrent enrichi
+
+Jobillico reste l'unique concurrent étudié. Consultation directe du site, FAQ alertes et répertoire employeurs : il présente téléversement CV, matching automatisé, profils candidats visibles selon consentement, alertes quotidiennes/hebdomadaires et répertoire filtrable d'employeurs. EMPLOIDIRECT a livré recherche avancée, pages d'annonces, suivi privé, modération et SEO technique. Répertoire/profils employeurs, matching candidat et alertes SMTP demeurent des lacunes ; ne pas prétendre à la parité complète. Voir `docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`.
+
+## Vérification documentaire consolidée
+
+- Main documentaire `086ca77ea82e69cabfba5b6d30419c31bc80dadb`.
+- CI `47668668998` SUCCESS (validate, Docker, PostgreSQL + restauration synthétique).
+- Preview `47668720495` SUCCESS en lecture seule.
+- Issue #9 demeure ouverte ; PR #19 fusionnée ; aucune PR ouverte à la dernière vérification avant ce checkpoint.
+- Aucune connexion Coolify utilisable vérifiée, aucune base PostgreSQL de production/restauration commerciale, aucune fédération TAKATAK Auth, aucun GO Loi 25 et aucun domaine commercial HTTPS/healthcheck prouvés.
+- Aucun achat, aucun envoi externe, aucune candidature réelle, aucun changement DNS, aucun secret modifié. Le verrou commercial demeure fermé.
+
+**Bilan inchangé : améliorations applicatives livrées et vérifiées ; lancement commercial non complété à 100 %.**
+— Taktak
