@@ -83,3 +83,10 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Bloqué LIVE : accès Coolify, PostgreSQL persistant réel, sauvegarde et restauration, contrat TAKATAK Auth, audit/vérification, Loi 25 et feu vert du propriétaire.
 
 **Preuves de décembre 2026 :** PR #10 fusionnée `dbd01f92fbacae65fe07ade2fbfcd699747564c4`, CI sur `main` run 47605907340 `success`, Render aperçu `live`, preview guard run 47605950655 `success`. **Pas de production Coolify déployée ni de candidature réelle autorisée.**
+
+## 6 décembre 2026 — fiabilité des imports et préparation des données
+
+- [ ] Confirmer en CI que les candidatures déjà expirées lors de leur insertion sont immédiatement purgées (JSON et PostgreSQL).
+- [ ] Confirmer en CI que `pg_dump` et `pg_restore` restituent réellement une base synthétique éphémère, sans confondre ceci avec une restauration commerciale.
+- [ ] Vérifier le SHA final, les jobs CI et le mode lecture seule Render, puis journaliser dans GitHub et Drive.
+- [ ] Bloqueur extérieur : l'instance Coolify/PostgreSQL commerciale et sa configuration DNS/TLS ne sont pas vérifiables par les connecteurs présents ; aucune production commerciale n'est déclarée.

@@ -41,6 +41,9 @@ export function createStore(dir = process.env.DATA_DIR || '.data') {
         // Delete candidate personal data after at most 180 days on each write.
         data.applications = data.applications.filter(row => Date.parse(row.createdAt) > Date.now() - 180 * 86400000);
         const result = await mutator(data);
+        // Also purge newly inserted/imported expired records before persistence.
+        if (!Array.isArray(data.applications)) throw new Error('Corrupted applications state');
+        data.applications = data.applications.filter(row => Date.parse(row.createdAt) > Date.now() - 180 * 86400000);
         const temp = `${file}.${process.pid}.${Date.now()}.tmp`;
         try {
           await fs.writeFile(temp, JSON.stringify(data, null, 2), { mode: 0o600, flag: 'wx' });

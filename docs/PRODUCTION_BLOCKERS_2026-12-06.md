@@ -1,0 +1,37 @@
+# Blocage de production — EMPLOIDIRECT.CA (relevé du 6 décembre 2026)
+
+## 1. Sources vérifiées (identifiants exploitables)
+
+- Dépôt : `takatakca/EMPLOIDIRECT.CA`, `main` au début de la session **`b02662cfe6a3949b2245afdff29f92f29d0b5136`**.
+- CI de ce SHA : [run 47605983740](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47605983740), **success**.
+- Test HTTP distant de l'aperçu : [run 47606037455](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47606037455), **success** ; requêtes invalides d'écriture refusées. Ceci **n'est pas** un test de `emploidirect.ca`.
+- Render : service nommé **`emploidirect-preview`** (`srv-db7t1mu7bikc73cg6j00`), statut `live` pour le SHA ci-dessus. Les seules variables **dont les noms sont visibles** sont `DATA_DIR`, `NODE_ENV`, `PREVIEW_READ_ONLY` et `VITE_PREVIEW_ONLY`; les valeurs ne sont pas fournies par cette lecture. Le workspace Render connecté ne liste **aucune** instance PostgreSQL.
+- Dernier échec connu de l'ancienne cible : [MochaHost run 47602832342](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47602832342), étape **`Validate deployment prerequisites`** avec message de log exact :
+  `Production deployment is NOT configured. Provide all EMPLOIDIRECT_* variables and SSH secrets before publishing.`
+  Le workflow échoue avec code 1 **avant** transfert. La sortie ne précise pas quelle(s) variable(s) est/sont absente(s) ; ne pas inventer de valeurs.
+- MochaHost n'est plus la cible choisie : le workflow a été rendu **manuel, désactivé par défaut**, via la PR #10. La cible approuvée dans la note Drive est **Coolify + PostgreSQL auto-hébergé**.
+- Vérification DNS/HTTP directe depuis cet environnement : `curl` n'a pas pu résoudre `emploidirect.ca` **ni** le domaine `onrender.com` de l'aperçu (curl code 6). Étant donné que la résolution de deux domaines indépendants est indisponible dans cet environnement, cela **ne démontre pas** une panne du DNS public de `emploidirect.ca`. Aucun code HTTP/TLS fiable de la production n'a été obtenu.
+
+## 2. Blocage exact selon le niveau de preuve
+
+| Domaine | Fait vérifié | Ce qui ne peut pas encore être affirmé |
+| --- | --- | --- |
+| Déploiement MochaHost | Workflow historique interrompu au contrôle de prérequis SSH/variables, **avant transfert**, ensuite désactivé en automatique | Identité précise du secret manquant, état du serveur cPanel actuel |
+| Cible Coolify | Documentation Docker/Coolify présente, cible retenue dans Drive | Application créée sur Coolify, UUID de service, configuration proxy, environnement/permissions, logs de production |
+| PostgreSQL commercial | Adaptateur et tests PostgreSQL 16 éphémères existants ; **aucun Postgres dans le workspace Render connecté** | Base PostgreSQL auto-hébergée effective sur Contabo/Coolify, sauvegardes et restauration de production |
+| HTTPS final | URL de production prévue `https://emploidirect.ca` | DNS global, certificat TLS, réponse `/api/health`, route et déploiement réellement en ligne |
+| Authentification | Auth employeur locale dans `server/app.js`, issue maître TAKATAK V1 #201 historiquement close | Contrat de fédération TAKATAK Auth versionné et exploitable, tenant/entitlements validés |
+| Conformité/notifications | Mode preview lecture seule ; aucun SMTP actif confirmé | Politique Loi 25 approuvée, modération complète, vérification courriel, notifications autorisées à l'unité, GO propriétaire |
+
+## 3. Ordre de déblocage — sans action non autorisée
+
+1. Depuis le **panneau Coolify déjà autorisé**, relever l'UUID d'application existant ou prouver son absence ; identifier serveur, service et route **sans créer de ressource facturable**.
+2. Vérifier que le dépôt `takatakca/EMPLOIDIRECT.CA` suit `main` avec `/Dockerfile`, port 3001 et que les variables `NODE_ENV`, `APP_ORIGIN`, `DATABASE_URL` sont présentes **sans en dévoiler les valeurs**. Tant que la conformité n'est pas approuvée, aucune candidature réelle ne peut être ouverte.
+3. Vérifier la base PostgreSQL **réellement persistante**, compte aux privilèges minimaux, chiffrement, stratégie de sauvegarde, et exécuter une restauration sur un environnement isolé et autorisé avec preuves anonymisées. Ne pas confondre le test synthétique CI avec ce test.
+4. Obtenir le contrat TAKATAK Auth officiel, réaliser les contrôles d'autorisations tenant côté serveur, valider Loi 25, modération et E2E.
+5. Vérifier depuis un réseau avec DNS fonctionnel le domaine `emploidirect.ca`, son TLS et `GET /api/health`, puis consigner les codes HTTP, le SHA déployé et le journal du proxy.
+6. **GO humain** distinct avant la collecte réelle ; aucun achat ni courriel / message externe / transmission à un tiers sans **oui de Matt par item**.
+
+**Statut : BLOQUÉ POUR LA PRODUCTION COMMERCIALE.** Il est incorrect de déclarer le site opérationnel à 100 % sur la seule base de GitHub CI et Render preview. Les travaux applicatifs sans effet sur les données réelles peuvent être poursuivis dans des PR testées.
+
+Références : `docs/COOLIFY.md`, `docs/POSTGRESQL.md`, `docs/LAUNCH-GATE-CHECKLIST.md`, `docs/AGENT_HANDOFF.md`, issue [#9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9).

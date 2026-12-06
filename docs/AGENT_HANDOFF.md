@@ -85,3 +85,12 @@ Ne jamais annoncer 100 %, lancement commercial, authentification TAKATAK opérat
 - **Blocages non levés / LIVE commercial NON prouvé :** aucun accès connecté exploitable à Coolify ni instance PostgreSQL commerciale autorisée dans cette session ; restauration et sauvegardes non testées ; pas de contrat TAKATAK Auth approuvé/implémenté ; Loi 25, vérification des employeurs, identité et audit complet ; DNS/TLS du domaine final ; GO explicite du propriétaire. Suivi ouvert : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9).
 - **Règles :** pas d'achat, pas de nouvel hébergement, pas d'envoi externe sans le oui de Matt par item ; ne pas présenter la prévisualisation en lecture seule comme la production.
 - **Signature :** GPT-6 · session EMPLOIDIRECT, 2026-12-05.
+
+## Reprise du 6 décembre 2026 — GPT-6 (source GitHub + Drive)
+
+- Point de départ : `main b02662cfe6a3949b2245afdff29f92f29d0b5136`, PR ouvertes 0, issue #9 ouverte ; CI et aperçu Render vérifiés. La PR #8 est historique, suivie de la PR #10 et de commits de documentation.
+- Dernier échec hébergeur vérifié : workflow MochaHost [47602832342](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47602832342) `failure` à `Validate deployment prerequisites` ; log : `Production deployment is NOT configured. Provide all EMPLOIDIRECT_* variables and SSH secrets before publishing.` Le journal ne liste pas les champs manquants individuellement. Cette cible est abandonnée ; Coolify est la cible décidée dans Drive.
+- Render : preview live, lecture seule ; aucun Postgres dans le workspace connecté. Pas d'accès Coolify ni de statut HTTPS de la production vérifiable depuis cette session. `curl` ne résout ni le domaine final ni l'aperçu depuis son réseau, ce qui ne prouve pas une panne DNS publique.
+- **Voir `docs/PRODUCTION_BLOCKERS_2026-12-06.md` pour le relevé exact**, ses incertitudes et le protocole de déblocage sans achat ni envoi tiers.
+- Branche d'incrément : `fix/postgres-retention-restore-20261206`. Correction de purge post-mutation + exclusion à l'import + test de sauvegarde/restauration sur données synthétiques CI uniquement. Aucun client réel touché.
+- Règles conservées : aucun achat, aucun transfert externe sans oui de Matt par item, pas d'activation des candidatures, ne pas déclarer Coolify LIVE sans preuves.

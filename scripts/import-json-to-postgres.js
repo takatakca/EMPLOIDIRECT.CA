@@ -9,6 +9,10 @@ if (!filename || process.argv[3] !== '--confirm' || !process.env.DATABASE_URL) {
   process.exit(2);
 }
 const content = validateData(JSON.parse(await readFile(path.resolve(filename), 'utf8')));
+// Never migrate expired or malformed candidate records into PostgreSQL.
+const originalApplicationCount = content.applications.length;
+content.applications = content.applications.filter(row => Date.parse(row.createdAt) > Date.now() - 180 * 86400000);
+const discardedApplicationCount = originalApplicationCount - content.applications.length;
 const store = createPostgresStore();
 try {
   await store.update(target => {
@@ -17,7 +21,8 @@ try {
     }
     for (const key of ['users', 'sessions', 'jobs', 'applications']) target[key] = content[key];
   });
-  console.log('Import committed. Verify records, permissions and privacy retention before switching traffic.');
+  console.log('Import committed. Expired/malformed application records excluded: ' + discardedApplicationCount);
+  console.log('Verify records, permissions and privacy retention before switching traffic.');
 } finally {
   await store.close();
 }
