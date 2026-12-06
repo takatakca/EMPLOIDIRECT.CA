@@ -113,6 +113,36 @@ export function createApp({
       res.type('html').send(renderJobPage(job, origin));
     } catch (error) { next(error); }
   });
+  const validPublicOrigin = typeof origin === 'string' && /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(origin);
+  const xmlSafe = value => String(value ?? '').replace(/[<>&"']/g, char => ({
+    '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;',
+  }[char]));
+  app.get('/robots.txt', (_req, res) => {
+    if (previewReadOnly || !validPublicOrigin) {
+      return res.type('text/plain').send('User-agent: *\\nDisallow: /\\n');
+    }
+    return res.type('text/plain').send(
+      'User-agent: *\\nAllow: /\\nDisallow: /api/\\nDisallow: /employeur\\nSitemap: ' + origin + '/sitemap.xml\\n'
+    );
+  });
+  app.get('/sitemap.xml', async (_req, res, next) => {
+    try {
+      if (previewReadOnly || !validPublicOrigin) return res.status(404).type('text/plain').send('Not found');
+      const jobs = (await store.read()).jobs.filter(job =>
+        job.status === 'published' && /^[a-zA-Z0-9-]{1,64}$/.test(String(job.id || ''))
+      );
+      const entries = jobs.map(job => {
+        const loc = xmlSafe(origin + '/offres/' + encodeURIComponent(job.id));
+        const parsed = Date.parse(job.updatedAt || job.publishedAt || '');
+        const lastmod = Number.isFinite(parsed) ? '<lastmod>' + new Date(parsed).toISOString().slice(0, 10) + '</lastmod>' : '';
+        return '<url><loc>' + loc + '</loc>' + lastmod + '</url>';
+      }).join('');
+      res.type('application/xml').send(
+        '<?xml version="1.0" encoding="UTF-8"?>' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entries + '</urlset>'
+      );
+    } catch (error) { next(error); }
+  });
   app.get('/api/jobs', async (req, res, next) => {
     try {
       const term = clean(req.query.q, LIMIT).toLocaleLowerCase('fr-CA');
