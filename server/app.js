@@ -36,7 +36,7 @@ export function createApp({
   app.use(express.json({ limit: MAX_JSON }));
   app.use((req, res, next) => {
     res.set('X-Content-Type-Options', 'nosniff');
-    res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.set('Referrer-Policy', 'no-referrer');
     res.set('X-Frame-Options', 'DENY');
     res.set('Cross-Origin-Opener-Policy', 'same-origin');
     res.set('Cross-Origin-Resource-Policy', 'same-origin');

@@ -270,6 +270,7 @@ test('production security policy blocks third-party resources and script injecti
   assert.match(policy, /object-src 'none'/);
   assert.match(policy, /frame-ancestors 'none'/);
   assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
   assert.equal(res.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains');
   assert.equal((await res.json()).previewReadOnly, true);
 });

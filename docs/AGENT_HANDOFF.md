@@ -151,3 +151,10 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Branche `security/job-content-review-20261206`, commit `50c48249f5c6e31503be5f137117e33c4a537924` : création/modification des annonces met `reviewStatus=pending`, publication HTTP 403 sans approbation, procédure opérateur manuelle inspect/approve/reject avec audit interne. Aucune approbation réelle ni contenu tiers.
 - L'historique de vérification ne doit jamais sortir par `publicJob` : champ privé retiré du JSON public et vérifié en test.
 - Blocages non levés : vraie identité de l'administrateur, UI de modération, politique légale, infrastructure commerciale et GO humain. Ne pas confondre script shell avec administration TAKATAK fédérée.
+
+## 6 décembre 2026 — confidentialité des liens candidat (branche sécurité)
+
+- Branche `security/private-withdrawal-links-20261206` depuis `main e24499021de605204f6d801eae0ac715d5b84623` (PR #16 fusionnée).
+- Observé dans `src/App.tsx` : le reçu présentait un jeton de retrait dans `/?retrait=ID.TOKEN`, pouvant entrer dans des journaux d'accès du serveur / historique d'URL HTTP.
+- Le nouveau format `/#suivi=ID.TOKEN` laisse le jeton dans le fragment uniquement ; l'ancien format reste reconnu pour les liens déjà émis. Le serveur envoie `Referrer-Policy: no-referrer` et la consultation de statut ne rend pas de données sensibles.
+- Aucun lien réel consulté, aucun envoi à un utilisateur, aucune création de compte ou modification de l'aperçu/production dans cette passe de code.

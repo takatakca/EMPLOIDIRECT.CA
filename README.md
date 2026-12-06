@@ -120,3 +120,9 @@ node scripts/moderate-job.js UUID-ANNONCE --decision=reject --operator=staff-id 
 En production sans PostgreSQL, ou en preview lecture seule, ce script refuse les décisions. Il consigne l'horodatage, le code opérateur et l'approbation/refus avec l'annonce ; son historique **n'est pas rendu public**. Une décision de rejet retire l'offre de la publication lorsqu'elle y était. Aucun message automatique n'est envoyé à l'employeur ni à un tiers.
 
 **Limitation vérifiable** : ce premier contrôle est opéré depuis un shell ayant déjà une permission administrative. Il ne constitue pas encore un **tableau de modération** ni une vérification indépendante d'identité via TAKATAK Auth. Le propriétaire doit désigner les opérateurs habilités et approuver le processus avant exploitation commerciale.
+
+## Liens de candidature et confidentialité des jetons
+
+Les **nouveaux** reçus de candidature utilisent `/#suivi=ID.JETON` (fragment d'URL). Le fragment est conservé localement dans le navigateur, sans être transmis dans le chemin de la requête HTTP initiale ni dans l'en-tête Referer. Les **anciens** liens `/?retrait=ID.JETON` restent reconnus pour permettre le retrait des dossiers antérieurs ; ils devraient être remplacés dès qu'un nouveau reçu est généré. L'en-tête HTTP `Referrer-Policy: no-referrer` évite la transmission involontaire de l'URL actuelle lors d'une navigation externe.
+
+Le jeton représente toujours une capacité privée : il doit rester confidentiel, et une personne qui obtient le lien peut consulter l'état et demander le retrait. Ceci ne constitue pas une authentification candidat TAKATAK, ni une vérification d'identité suffisante pour une demande Loi 25 autre que le retrait déjà autorisé.

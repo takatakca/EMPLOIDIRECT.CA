@@ -134,3 +134,9 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Inspection opérateur en lecture seule, décision `approve/reject` avec `--confirm` et identifiant interne, historique conservé côté serveur et masqué des offres publiques.
 - [ ] Valider tests d'isolation, échec de publication, retrait d'annonce rejetée et refus de l'opération en aperçu.
 - [ ] Tableau admin authentifié TAKATAK, revue indépendante et responsable modération restent à finaliser avec contrat/autorisation propriétaire.
+
+## 6 décembre 2026 — confidentialité des liens de retrait
+
+- [ ] Générer des liens `#suivi=ID.TOKEN` au lieu d'envoyer le jeton de retrait dans la query de la page.
+- [ ] Garder la prise en charge des liens `?retrait=` existants et renforcer le `Referrer-Policy` côté API.
+- [ ] Valider build, tests et CI avant de déclarer la modification livrée.
