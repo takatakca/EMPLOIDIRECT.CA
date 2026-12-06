@@ -81,7 +81,7 @@ export function createApp({ store = createStore(), production = process.env.NODE
       res.status(503).json({ ok: false, name: 'emploidirect' });
     }
   });
-  app.get('/api/meta', (_req, res) => res.json({ categories, types, modes }));
+  app.get('/api/meta', (_req, res) => res.json({ categories, types, modes, previewReadOnly }));
   app.get('/api/jobs', async (req, res, next) => {
     try {
       const data = await store.read();
