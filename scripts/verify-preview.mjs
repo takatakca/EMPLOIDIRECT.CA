@@ -42,7 +42,7 @@ async function verifyPublicSurface() {
   }
   const robots = await fetch(base + '/robots.txt', { redirect: 'manual', signal: AbortSignal.timeout(20000) });
   const robotsText = await robots.text();
-  if (robots.status !== 200 || !robotsText.includes('Disallow: /\\n')) {
+  if (robots.status !== 200 || !robotsText.includes('Disallow: /\n')) {
     throw new Error('SECURITY: preview robots.txt must disallow indexing');
   }
   const sitemap = await fetch(base + '/sitemap.xml', { redirect: 'manual', signal: AbortSignal.timeout(20000) });
