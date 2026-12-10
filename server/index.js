@@ -17,7 +17,7 @@ if (process.env.NODE_ENV === 'production' && process.env.PREVIEW_READ_ONLY !== '
 const store = process.env.DATABASE_URL ? createPostgresStore() : createStore();
 // Purge withdrawn/expired candidate data at startup and once per day.
 await store.update(() => {});
-const maintenance = setInterval(() => store.update(() => {}).catch(error => console.error('[retention]', error)), 24 * 3600 * 1000);
+const maintenance = setInterval(() => store.update(() => {}).catch(() => console.error('[retention] maintenance failed')), 24 * 3600 * 1000);
 maintenance.unref();
 const app = createApp({ store });
 app.listen(port, '0.0.0.0', () => console.log(`EMPLOIDIRECT listening on :${port}`));

@@ -34,6 +34,7 @@ async function verifyPublicSurface() {
   const asset = html.match(/<script[^>]+src=["']([^"']+)["']/i);
   if (!asset || !asset[1].endsWith('.js')) throw new Error('Homepage JavaScript bundle was not found');
   const assetUrl = new URL(asset[1], base);
+  if (assetUrl.origin !== base) throw new Error('Unexpected preview asset origin');
   const bundle = await fetch(assetUrl, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
   if (bundle.status !== 200) throw new Error('Homepage bundle: expected HTTP 200, got ' + bundle.status);
   const code = await bundle.text();

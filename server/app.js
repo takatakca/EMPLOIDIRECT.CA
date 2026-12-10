@@ -1,4 +1,5 @@
 import express from 'express';
+import { revision, buildId } from './release.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
@@ -7,6 +8,8 @@ import { renderJobPage } from './job-page.js';
 import { token, digest, normalizeEmail, clean, validEmail, validUrl, hashPassword, verifyPassword, publicUser, publicJob, cookieOptions, categories, types, modes } from './security.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const build = buildId();
+const release = revision(process.env);
 const LIMIT = 80;
 const MAX_JSON = '32kb';
 const sessionDays = 7;
@@ -98,9 +101,9 @@ export function createApp({
   app.get('/api/health', async (_req, res) => {
     try {
       await store.read();
-      res.json({ ok: true, name: 'emploidirect', at: now() });
-    } catch (error) {
-      console.error('[emploidirect] readiness failed', error);
+      res.json({ ok: true, name: 'emploidirect', at: now(), release, build });
+    } catch {
+      console.error('[emploidirect] readiness failed');
       res.status(503).json({ ok: false, name: 'emploidirect' });
     }
   });
@@ -145,21 +148,25 @@ export function createApp({
   });
   app.get('/api/jobs', async (req, res, next) => {
     try {
-      const term = clean(req.query.q, LIMIT).toLocaleLowerCase('fr-CA');
-      const where = clean(req.query.location, LIMIT).toLocaleLowerCase('fr-CA');
+      // Keep technical names such as C++, C# and .NET distinct.
+      const fold = value => String(value ?? '').toLocaleLowerCase('fr-CA')
+        .normalize('NFD').replace(/\p{M}/gu, '').replaceAll('œ', 'oe').replaceAll('æ', 'ae');
+      const words = [...new Set(fold(clean(req.query.q, LIMIT)).split(/[\s,;:/–—-]+/u).filter(Boolean))];
+      const where = fold(clean(req.query.location, LIMIT));
       const category = clean(req.query.category, LIMIT);
       const type = clean(req.query.type, LIMIT);
       const mode = clean(req.query.mode, LIMIT);
       const salaryUnit = clean(req.query.salaryUnit, 12);
       const sort = clean(req.query.sort, 20) || 'recent';
+      const byRelevance = sort === 'relevance';
       const postedWithin = clean(req.query.postedWithin, 2);
       const salaryRaw = req.query.minSalary;
       const salarySpecified = salaryRaw !== undefined;
       if ((salaryUnit && !salaryUnits.includes(salaryUnit)) ||
-          !listingSorts.includes(sort) ||
+          (!byRelevance && !listingSorts.includes(sort)) ||
           (postedWithin && !['7', '30'].includes(postedWithin)) ||
           (salarySpecified && (typeof salaryRaw !== 'string' || !/^(0|[1-9][0-9]{0,7})(\.[0-9]{1,2})?$/.test(salaryRaw) || Number(salaryRaw) > 10000000 || (salaryUnit !== 'hour' && salaryRaw.includes('.')))) ||
-          ((salarySpecified || sort !== 'recent') && !salaryUnit)) {
+          ((salarySpecified || sort.startsWith('salary-')) && !salaryUnit)) {
         return badRequest(res, 'Critères de recherche invalides.', 400);
       }
       const idsProvided = Object.prototype.hasOwnProperty.call(req.query, 'savedIds');
@@ -173,8 +180,7 @@ export function createApp({
       }
       const data = await store.read();
       let jobs = data.jobs.filter(job => job.status === 'published');
-      if (term) jobs = jobs.filter(job => [job.title, job.company, job.description, ...job.tags].join(' ').toLocaleLowerCase('fr-CA').includes(term));
-      if (where) jobs = jobs.filter(job => job.location.toLocaleLowerCase('fr-CA').includes(where));
+      if (where) jobs = jobs.filter(job => fold(job.location).includes(where));
       if (category) jobs = jobs.filter(job => job.category === category);
       if (type) jobs = jobs.filter(job => job.type === type);
       if (mode) jobs = jobs.filter(job => job.mode === mode);
@@ -187,8 +193,30 @@ export function createApp({
         jobs = jobs.filter(job => job.salaryUnit === salaryUnit && Number.isFinite(job.salaryMin));
         if (salarySpecified) jobs = jobs.filter(job => job.salaryMin >= Number(salaryRaw));
       }
+      // All words must match, in any order. Count each only in its best public field.
+      const ranks = new Map();
+      if (words.length) jobs = jobs.filter(job => {
+        const fields = [job.title, (job.tags ?? []).join(' '), job.company, job.description].map(fold);
+        const hits = [0, 0, 0, 0];
+        for (const word of words) {
+          const index = fields.findIndex(field => field.includes(word));
+          if (index < 0) return false;
+          hits[index]++;
+        }
+        if (byRelevance) ranks.set(job, hits);
+        return true;
+      });
       const recent = (a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0) || a.id.localeCompare(b.id);
-      if (sort === 'recent') jobs.sort(recent);
+      if (byRelevance && words.length) {
+        jobs.sort((a, b) => {
+          const left = ranks.get(a);
+          const right = ranks.get(b);
+          for (let i = 0; i < left.length; i++) {
+            if (left[i] !== right[i]) return right[i] - left[i];
+          }
+          return recent(a, b);
+        });
+      } else if (sort === 'recent' || byRelevance) jobs.sort(recent);
       else jobs.sort((a, b) => (sort === 'salary-desc' ? b.salaryMin - a.salaryMin : a.salaryMin - b.salaryMin) || recent(a, b));
       const page = Math.max(1, Math.min(1000, Number.parseInt(req.query.page, 10) || 1));
       const perPage = 12;
@@ -247,8 +275,18 @@ export function createApp({
       res.json({ ok: true });
     } catch (error) { next(error); }
   });
+  // The dashboard needs the decision, never reviewer IDs, notes or the audit trail.
+  function employerJob(job) {
+    return {
+      id: job.id, company: job.company, title: job.title, location: job.location,
+      category: job.category, type: job.type, mode: job.mode, description: job.description,
+      salaryMin: job.salaryMin, salaryMax: job.salaryMax, salaryUnit: job.salaryUnit,
+      tags: job.tags, status: job.status, reviewStatus: job.reviewStatus,
+      createdAt: job.createdAt, updatedAt: job.updatedAt, publishedAt: job.publishedAt,
+    };
+  }
   app.get('/api/employer/jobs', authenticated, async (req, res, next) => {
-    try { res.json({ jobs: (await store.read()).jobs.filter(job => job.employerId === req.account.id) }); }
+    try { res.json({ jobs: (await store.read()).jobs.filter(job => job.employerId === req.account.id).map(employerJob) }); }
     catch (error) { next(error); }
   });
   app.get('/api/employer/applications', authenticated, async (req, res, next) => {
@@ -308,7 +346,7 @@ export function createApp({
       if (!input) return badRequest(res, 'Veuillez remplir correctement les détails de l’offre.');
       const job = { id: crypto.randomUUID(), employerId: req.account.id, company: req.account.company, ...input, status: 'draft', reviewStatus: 'pending', reviewedAt: null, reviewedBy: null, moderationHistory: [], createdAt: now(), updatedAt: now(), publishedAt: null };
       await store.update(db => db.jobs.push(job));
-      res.status(201).json({ job });
+      res.status(201).json({ job: employerJob(job) });
     } catch (error) { next(error); }
   });
   app.put('/api/employer/jobs/:id', authenticated, async (req, res, next) => {
@@ -322,7 +360,7 @@ export function createApp({
         return job;
       });
       if (!updated) return badRequest(res, 'Offre introuvable.', 404);
-      res.json({ job: updated });
+      res.json({ job: employerJob(updated) });
     } catch (error) { next(error); }
   });
   app.post('/api/employer/jobs/:id/publish', authenticated, async (req, res, next) => {
@@ -336,7 +374,7 @@ export function createApp({
       });
       if (!updated) return badRequest(res, 'Offre introuvable.', 404);
       if (updated === 'requires-review') return badRequest(res, 'L’annonce doit être vérifiée avant publication.', 403);
-      res.json({ job: updated });
+      res.json({ job: employerJob(updated) });
     } catch (error) { next(error); }
   });
   app.post('/api/employer/jobs/:id/unpublish', authenticated, async (req, res, next) => {
@@ -347,7 +385,7 @@ export function createApp({
         job.status = 'draft'; job.publishedAt = null; job.updatedAt = now(); return job;
       });
       if (!updated) return badRequest(res, 'Offre introuvable.', 404);
-      res.json({ job: updated });
+      res.json({ job: employerJob(updated) });
     } catch (error) { next(error); }
   });
   app.post('/api/jobs/:id/applications', rateLimit('apply', 15, 3600000), async (req, res, next) => {
@@ -399,14 +437,25 @@ export function createApp({
   });
   app.use('/api', (_req, res) => badRequest(res, 'Point d’accès introuvable.', 404));
   if (serveFrontend) {
-    app.use(express.static(path.join(rootDir, 'dist'), { maxAge: production ? '1h' : 0, index: 'index.html' }));
-    app.get('*', (_req, res) => res.sendFile(path.join(rootDir, 'dist', 'index.html')));
+    app.use(express.static(path.join(rootDir, 'dist'), {
+      index: 'index.html',
+      setHeaders(res, file) {
+        if (file.endsWith('.html')) res.set('Cache-Control', 'no-cache');
+        else if (production && /[.-][A-Za-z0-9_-]{8}\.(js|css)$/.test(file)) {
+          res.set('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+      },
+    }));
+    app.get(['/employeur', '/confidentialite', '/offres'], (_req, res) => {
+      res.set('Cache-Control', 'no-cache').sendFile(path.join(rootDir, 'dist', 'index.html'));
+    });
+    app.get('*', (_req, res) => res.status(404).type('text/plain').send('Page introuvable'));
   }
-  // Never leak stack traces to visitors.
+  // Parser exceptions can contain the entire submitted form, including credentials.
   app.use((err, _req, res, _next) => {
-    console.error('[emploidirect]', err);
     if (err.type === 'entity.too.large') return badRequest(res, 'Contenu trop volumineux.', 413);
     if (err.type === 'entity.parse.failed') return badRequest(res, 'JSON invalide.', 400);
+    console.error('[emploidirect] internal request error');
     return badRequest(res, 'Erreur interne. Veuillez réessayer.', 500);
   });
   return app;
