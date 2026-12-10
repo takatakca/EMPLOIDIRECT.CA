@@ -12,3 +12,9 @@
 - Mis à jour le handoff, ROADMAP, finalization status et production blockers avec la preuve et les limites.
 - Drive non accessible via les connecteurs exposés dans cette session; aucune prétention de synchronisation.
 - Aucune dépense, aucun secret, aucune donnée réelle, aucun déploiement commercial, aucun email externe.
+
+## 2026-12-10 — reprise localisation complète
+- Reprise GitHub réussie; main observé à a2550e54e1a27999c7dcce57847218f1fa21f87e, aucune PR ouverte pour ce périmètre.
+- Branche feat/complete-employer-localization-20261210 créée. Modification src/App.tsx commitée sur cette branche : traductions FR/EN/ES des catalogues secteur/type/mode, cartes et détails d'offres, pay/date, dashboard employeur, suivi candidature et vues preview. Les valeurs API restent les valeurs FR canoniques.
+- Plan E2E de sécurité et localisation créé dans docs/E2E_PREVIEW_PLAN_2026-12-10.md. Les tests visuels authentifiés restent à exécuter dans un staging autorisé; aucun framework Playwright/Cypress n'est défini actuellement.
+- Aucune candidature, donnée personnelle, compte, notification, paiement, service, secret, DNS ou ouverture du verrou commercial créé/modifié.
