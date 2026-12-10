@@ -28,3 +28,12 @@ Dépôt : https://github.com/takatakca/EMPLOIDIRECT.CA — branche `main`.
 
 ## Garde-fous
 Aucun achat, paiement, service payant, secret, donnée réelle, candidature réelle, email externe, modification DNS ou ouverture de `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` sans autorisation explicite. Ne pas annoncer 100 %/LIVE commercial avant preuves.
+
+## Reprise 2026-12-10 — localisation du catalogue et dashboard
+- [x] Branche feat/complete-employer-localization-20261210 créée depuis a2550e54e1a27999c7dcce57847218f1fa21f87e.
+- [x] Implémentation FR/EN/ES dans src/App.tsx : taxonomies/secteurs, filtres (valeurs canoniques inchangées), cartes/détails d'offres, dates/montants, suivi retrait et panneau employeur/éditeur.
+- [x] Plan E2E/preview sans PII créé : docs/E2E_PREVIEW_PLAN_2026-12-10.md.
+- [ ] CI PR et revue de types/tests.
+- [ ] Après fusion : preview guard automatique post-CI sur le SHA main et contrôle des GET + refus HTTP 503.
+- [ ] Vérification visuelle navigateur FR/EN/ES; aucun Playwright/Cypress n'est actuellement configuré.
+- [ ] Drive demeure non synchronisé tant qu'aucun connecteur d'édition n'est disponible.
