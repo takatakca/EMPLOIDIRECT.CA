@@ -368,6 +368,14 @@ export default function App() {
   // Read-only until server mode is verified. The Vite flag alone is insufficient.
   const [serverPreviewOnly, setServerPreviewOnly] = useState(true);
   const previewOnly = PREVIEW_ONLY || serverPreviewOnly;
+  // Remember existing accounts on each device too, so logging out never reopens the signup prompt.
+  useEffect(() => {
+    if (!account) return;
+    try {
+      localStorage.setItem(registeredEmployerKey, 'true');
+      localStorage.setItem(signupDismissedKey, 'true');
+    } catch { /* storage unavailable */ }
+  }, [account]);
   useEffect(() => {
     if (previewOnly || account || view !== 'jobs') { setSignupOpen(false); return; }
     try {
