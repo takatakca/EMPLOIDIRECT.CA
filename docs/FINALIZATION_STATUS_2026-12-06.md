@@ -94,3 +94,13 @@ Jobillico reste l'unique concurrent étudié. Consultation directe du site, FAQ 
 - La localisation n'est pas complète sur l'ensemble des espaces : des libellés de taxonomie/cartes d'offres et plusieurs écrans du tableau de bord employeur restent en français. Ne pas revendiquer une expérience entièrement EN/ES.
 - Le benchmark couvre maintenant Jobillico, Indeed Canada et Job Bank. Voir le rapport concurrent, qui note les CTA/UX et les écarts, mais n'invente aucun taux de conversion ni score Core Web Vitals.
 - Le verrou commercial reste fermé; aucun déploiement explicite ou écriture de production n'a eu lieu. Issue P0 #9 reste ouverte. **Pas 100 %, pas LIVE commercial.**
+
+## Revalidation de session — 2026-12-10 17:23 EST
+
+**Résultat vérifiable :** dépôt `takatakca/EMPLOIDIRECT.CA`; dernier commit documentaire observé `ce9d35f56301210605c6e6964785b980c2745483`; PR #20/#22 fusionnées. CI push #48659234355 SUCCESS avec trois jobs : `validate` (dont `npm run check`), `docker`, `postgres-integration` (transactions/rétention + backup/restore synthétiques). Preview guard #48658397224 SUCCESS sur le commit PR #22, preview en lecture seule; pas de preuve d'un nouveau contrôle preview après #48659234355.
+
+**Non vérifié / non finalisé :** Coolify et rollback; PostgreSQL commercial persistant et restore réel; TAKATAK Auth maître; processus Loi 25 complet; SMTP; E2E commercial; DNS/TLS et bundle du domaine après PR #22; GO propriétaire. La localisation EN/ES reste incomplète dans les taxonomies/cartes d'offres et l'espace employeur. L'issue P0 #9 reste ouverte et le verrou commercial fermé.
+
+**Limite de synchronisation :** aucun connecteur Google Drive n'est disponible dans cette session. Handoff et task queue ont été consolidés dans GitHub; Drive reste à synchroniser dès qu'un connecteur/accès d'édition est disponible.
+
+**Conclusion :** CI code verte; preview technique antérieure vérifiée en lecture seule; **pas 100 %, pas LIVE commercial**. Aucun achat, service, secret, DNS, donnée réelle, envoi externe ou ouverture d'écritures n'a été effectué.
