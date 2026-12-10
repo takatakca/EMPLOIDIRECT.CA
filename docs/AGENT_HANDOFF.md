@@ -221,3 +221,7 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 5. Après preuves DNS/TLS, `/api/health`=200, base restaurée et tests E2E synthétiques, Matt doit donner séparément son GO commercial avant toute collecte réelle.
 - Issue P0 #9 reste ouverte : https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9 .
 - La conclusion demeure : code PR #20 fusionné, CI main/preview verts, aperçu lecture seule sain; EMPLOIDIRECT commercial LIVE et Loi 25 non certifiés. Aucun email de fin n'a été envoyé.
+
+
+## Benchmark concurrentiel élargi — 10 décembre 2026
+Jobillico, Indeed Canada et Guichet-Emplois/Job Bank ont été comparés directement sur recherche, alertes, CV/profil, conversion candidats, tableau employeur, SEO et signaux de performance. Jobillico affichait 72 826 offres lors du dernier contrôle direct (instantané volatil). Indeed expose profils/CV, alertes quotidiennes/hebdomadaires et dashboard candidat/employeur avec rapports, pipeline, messagerie et entrevues. Job Bank expose alertes quotidiennes et matching de compétences; ses employeurs sont vérifiés à partir des données CRA, et les annonces deviennent « Verified job » après approbation. Voir le comparatif complet et les URL publiques dans `docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`. Aucun score Lighthouse/CrUX ni taux de conversion n'a pu être validé; les lacunes de CV, matching, alertes et analytics restent soumises aux blocages Loi 25, stockage, SMTP et approbation de Matt.
