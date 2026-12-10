@@ -37,3 +37,11 @@ Aucun achat, paiement, service payant, secret, donnée réelle, candidature rée
 - [ ] Après fusion : preview guard automatique post-CI sur le SHA main et contrôle des GET + refus HTTP 503.
 - [ ] Vérification visuelle navigateur FR/EN/ES; aucun Playwright/Cypress n'est actuellement configuré.
 - [ ] Drive demeure non synchronisé tant qu'aucun connecteur d'édition n'est disponible.
+
+## Coordination et validation — PR #25 / PR #26
+- [x] Ajout de `tests/localization.test.js` dans PR #25 pour vérifier le catalogue FR/EN/ES et le maintien des valeurs API canoniques.
+- [x] Renforcement de `scripts/verify-preview.mjs` : page HTML, bundle avec chaînes traduites, X-Robots noindex, robots disallow, sitemap 404, et POST création employeur refusé.
+- [x] Renforcement de `tests/app.test.js` : robots/sitemap et POST création employeur HTTP 503.
+- [ ] CI run #48664532058 : PostgreSQL integration SUCCESS; Docker encore en cours au dernier contrôle; validate encore en file d'attente. La tête la plus récente `fbfa810da01935c9e764ba94dc0ce0aec2008d0e` n'a pas encore de run CI confirmé.
+- [ ] Preview guard post-merge : non exécuté sur les nouvelles traductions.
+- [ ] PR #26 (`feat: complete essential FR/EN/ES localization`) détectée sur la même portée; ne fusionner qu'une seule implementation après réconciliation. PR #25 contient en plus le plan E2E et le contrôle preview bundle/indexation.
