@@ -1,6 +1,8 @@
 # EMPLOIDIRECT — Task queue
 
 Dernière réconciliation : 2026-12-10 17:23 EST (America/Toronto)
+
+- Chaîne de commits documentaires de cette passe : handoff `7828f457d03101e6773832d9aaeea5898d2a6b7a`; ROADMAP `fe6c3f040f845467f50d23dfbc8863fa9fb77675`; finalization status `0c7564b05184314b50c63f9f91f3de14bd5872fd`; production blockers `78316b564ac19baf7727f9bc367b0a51bf556231`; task queue `fee90578749c687f8e69dfe953797bac4c6b726b`; worklog/head après cette séquence `b7aaf62c42ad3196db2901e6777c7e9f7dddd4e7`.
 Dépôt : https://github.com/takatakca/EMPLOIDIRECT.CA — branche `main`.
 
 ## Terminé et prouvé
