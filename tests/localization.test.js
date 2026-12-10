@@ -17,7 +17,7 @@ test('essential FR EN ES localization keeps canonical API taxonomy values', asyn
     "'Sur place':'On-site'", "'Sur place':'Presencial'",
     "eyebrow:'EMPLOYER DASHBOARD'", "eyebrow:'PANEL DEL EMPLEADOR'",
     "title:'Track or withdraw my application'", "title:'Consultar o retirar mi candidatura'",
-    "banner:'Prévisualisation technique", "banner:'Technical preview", "banner:'Vista previa técnica"
+    "banner:'Prévisualisation technique", "banner:'Technical preview", "banner:'Vista previa técnica", "safetyTitle: 'Job safety'", "safetyTitle: 'Seguridad laboral'"
   ]) assert.ok(source.includes(phrase), phrase);
 
   assert.match(source, /taxonomyLabel\('categories', job\.category, language\)/);
