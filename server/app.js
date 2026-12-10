@@ -208,9 +208,9 @@ export function createApp({
       const company = safeText(req.body?.company, 130, 2);
       const email = normalizeEmail(req.body?.email);
       const password = req.body?.password;
-      if (!name || !company || !validEmail(email) || typeof password !== 'string' || password.length < 12 || password.length > 128)
-        return badRequest(res, 'Nom, entreprise, courriel et mot de passe (12 caractères minimum) requis.');
-      const user = { id: crypto.randomUUID(), name, company, email, passwordHash: hashPassword(password), approved: false, createdAt: now() };
+      if (!name || !company || !validEmail(email) || typeof password !== 'string' || password.length < 12 || password.length > 128 || req.body?.privacyConsent !== true)
+        return badRequest(res, 'Nom, entreprise, courriel, mot de passe (12 caractères minimum) et consentement à la politique requis.');
+      const user = { id: crypto.randomUUID(), name, company, email, passwordHash: hashPassword(password), privacyConsentAt: now(), approved: false, createdAt: now() };
       const inserted = await store.update(data => {
         if (data.users.some(item => item.email === email)) return false;
         data.users.push(user); return true;
