@@ -41,3 +41,5 @@
 .signup-prompt p{margin:0;color:#617487;line-height:1.8}
 .signup-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 @media(max-width:570px){.signup-actions{align-items:stretch;flex-direction:column;width:100%}.signup-actions .btn{width:100%}}
+
+.help-safety{display:flex;gap:12px;align-items:flex-start;border:1px solid #ead9b7;background:#fff8e9;border-radius:8px;padding:14px;margin:18px 0}.help-safety>svg{flex:0 0 auto;color:#9a6d20}.help-safety strong{font-size:12px;color:#263b51}.help-safety p{font-size:12px;line-height:1.65;color:#66788a;margin:5px 0 0}
