@@ -166,3 +166,27 @@ Vérification du 5 décembre 2026 : PR #8 fusionnée (`d79b6a1`), CI run 4759384
 - [ ] Coolify/PostgreSQL persistant, restauration commerciale, TAKATAK Auth, Loi 25, DNS/TLS, tests de parcours sur domaine final et GO propriétaire restent bloquants.
 - Dernier checkpoint documentaire `086ca77ea82e69cabfba5b6d30419c31bc80dadb` : CI `47668668998` SUCCESS ; preview `47668720495` SUCCESS. Preview uniquement, aucune production commerciale.
 - Signé : Taktak.
+
+## État de lancement — 10 décembre 2026 (America/Toronto)
+
+### Livré sur main
+- [x] PR #20 fusionnée par squash : `017b477dd47d5e3ce8269fa888456d86eb28b48c`.
+- [x] Parcours essentiels FR/EN/ES, langue navigateur + préférence locale, aide et pop-up employeur sans offre commerciale inventée.
+- [x] Consentement explicite obligatoire à la politique pour créer un compte employeur; horodatage serveur non exposé dans `publicUser`; tests dédiés.
+- [x] Le pop-up reste masqué sur l'appareil après inscription ou connexion à un compte existant.
+- [x] CI PR #20 #48656739760 SUCCESS; CI main #48656997900 SUCCESS (validate, Docker, PostgreSQL 16).
+- [x] Preview Render contrôlé #48657102791 SUCCESS : santé/méta/offres HTTP 200; écritures sondées HTTP 503. Preview en lecture seule uniquement.
+
+### Toujours bloquant pour production commerciale
+- [ ] Accès Coolify, application/service, domaine, certificat HTTPS, rollback et preuve d'un déploiement commercial.
+- [ ] PostgreSQL permanent et sauvegardes chiffrées avec restauration réelle; la CI ne prouve que PostgreSQL éphémère et restore synthétique.
+- [ ] TAKATAK Auth maître, tenants, rôles et permissions.
+- [ ] Responsable Loi 25 : identité légale/exploitant, coordonnées publiques vérifiées de Pierre Lévesque et canal effectif pour accès, rectification, retrait et portabilité; approbations/EFVP/registre/ententes à fournir.
+- [ ] SMTP autorisé, vérification/récupération de compte et notifications (aucun courriel automatique n'est intégré).
+- [ ] Tests E2E sur infrastructure autorisée et HTTPS commercial, puis GO explicite de Matt avant d'activer les écritures et les candidatures.
+
+### SEO, conversion et performance
+Les pages d'offres SSR avec `JobPosting`, le sitemap dynamique et les règles robots conditionnelles restent en place. Le verrou garde le sitemap fermé et les pages en noindex tant que le mode commercial n'est pas validé. Jobillico expose aujourd'hui filtres, CV/matching et alertes; EMPLOIDIRECT ne revendique pas ces capacités. Pas de chiffres Lighthouse/CrUX, conversion ni indexation EMPLOIDIRECT certifiés faute de site commercial accessible et d'accès analytique.
+
+### Sécurité / non-actions
+Aucun secret, achat, carte, compte, donnée, DNS, SMTP, message externe ou annonce réelle modifié. `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` reste fermé. Le site commercial n'est pas déclaré LIVE.
