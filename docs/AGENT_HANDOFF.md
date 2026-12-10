@@ -255,3 +255,11 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Le snapshot public historique disponible précède PR #22 : health 200 mais `previewReadOnly:true`, noindex, robots disallow, sitemap 404, zéro offre et bundle ancien. Il ne peut pas servir de preuve LIVE actuelle. Aucun accès réseau/domaine ou panneau Coolify n'a été confirmé dans cette passe.
 - Google Drive : aucun outil/connecteur Google Drive n'est exposé dans cette session; synchronisation impossible ici. Les notes GitHub portent explicitement ce blocage de synchronisation.
 - Aucune dépense, achat, création de service, consultation/modification de secret, modification DNS, candidature réelle, activation d'écritures ou envoi externe n'a été exécuté. Aucun email TERMINÉ envoyé.
+
+## Suite de la reprise — localisation FR/EN/ES, 10 décembre 2026
+- Reprise après le checkpoint documentaire a2550e54e1a27999c7dcce57847218f1fa21f87e; rate limit GitHub rétabli. Aucune PR ouverte au moment de la reprise.
+- Branche feat/complete-employer-localization-20261210 créée depuis le SHA observé. Premier commit code : a968d74d69c40a739361be45bf9db7f59db2d53e.
+- Étendue : secteurs et notes de catégories, menus de filtres, types/modes, cartes/détails des offres, format localisé des dates et montants CAD, suivi/retrait de candidature, tableau de bord et formulaire employeur, bandeau et portail preview. Les valeurs transmises à l'API demeurent les chaînes françaises canoniques.
+- Plan E2E sécurisé consigné à docs/E2E_PREVIEW_PLAN_2026-12-10.md. La prévisualisation doit rester en lecture seule. CI PR à venir; après fusion, le workflow preview-guard se déclenche automatiquement à la suite d'une CI push main verte.
+- Aucun test visuel navigateur complet exécuté dans cette passe; package.json ne déclare pas Playwright/Cypress. Aucun staging connecté avec données synthétiques n'est disponible.
+- Blocages de production de l'issue #9 inchangés : Coolify/rollback, PostgreSQL persistant et restore réel, Auth maître, Loi 25 opérationnelle, SMTP autorisé, DNS/TLS commercial et GO propriétaire. Ne jamais ouvrir le verrou commercial pour valider des traductions.
