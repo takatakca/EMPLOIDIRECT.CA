@@ -84,3 +84,13 @@ Jobillico reste l'unique concurrent étudié. Consultation directe du site, FAQ 
 - **Concurrent** : revalidation directe Jobillico du 10 décembre confirme recherche à filtres, alertes, CV/matching et parcours candidat. Voir `docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`. Les performances, taux de conversion et indexation des deux sites ne sont pas comparés faute de mesures réelles.
 - **Drive** : connecteur Google Drive absent dans cette session; les notes sont conservées dans GitHub uniquement.
 - Issue P0 #9 reste ouverte. **Conclusion : PR #20 en main, CI et aperçu lecture seule verts; pas 100 % ni LIVE commercial.** Aucun email TERMINÉ envoyé.
+
+
+## Reprise finale supplémentaire — 10 décembre 2026 (America/Toronto)
+
+- **PR #22 fusionnée** à 17:03:50 EST, commit `a6616e782d11a67a61a64b9fd0c9b0bbb68b13c5` : localisation FR/EN/ES de l'accueil, recherche, filtres, résultats, CTA employeur et pied de page; valeurs API de filtre restent inchangées.
+- **CI main #48658286190** SUCCESS pour validate, Docker et PostgreSQL 16. **Preview guard #48658397224** SUCCESS.
+- **État public rapporté dans un checkpoint distinct à 21:59 UTC, avant PR #22** : domaine résolu vers `209.145.49.63`, `/api/health` HTTP 200, mais `/api/meta` = `previewReadOnly:true`, `X-Robots-Tag: noindex, nofollow`, `robots.txt` bloque tout, sitemap 404, `/api/jobs` zéro offre et bundle en ligne jusqu'à PR #19 (donc antérieur à PR #20). Ce constat n'est pas une vérification post-PR #22; les outils Web de cette session échouent encore à charger le domaine. Site répondant dans un environnement, mais non prouvé LIVE commercial.
+- La localisation n'est pas complète sur l'ensemble des espaces : des libellés de taxonomie/cartes d'offres et plusieurs écrans du tableau de bord employeur restent en français. Ne pas revendiquer une expérience entièrement EN/ES.
+- Le benchmark couvre maintenant Jobillico, Indeed Canada et Job Bank. Voir le rapport concurrent, qui note les CTA/UX et les écarts, mais n'invente aucun taux de conversion ni score Core Web Vitals.
+- Le verrou commercial reste fermé; aucun déploiement explicite ou écriture de production n'a eu lieu. Issue P0 #9 reste ouverte. **Pas 100 %, pas LIVE commercial.**
