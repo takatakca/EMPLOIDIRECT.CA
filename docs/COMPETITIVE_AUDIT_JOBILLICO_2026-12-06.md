@@ -44,3 +44,18 @@ Une fonction de recherche ou une CI verte ne prouve pas la disponibilité de `em
 - **PR #19 fusionnée** : `GET /sitemap.xml` liste les seules offres publiées ; `robots.txt` indique le sitemap uniquement lorsque le site est en mode commercial ouvert. En aperçu/verrou commercial, l'exploration est interdite, le sitemap renvoie 404 et `X-Robots-Tag` reste `noindex, nofollow`.
 - **Lacunes toujours réelles** : répertoire et profils d'employeurs vérifiés, CV candidat avec consentement et gouvernance de stockage, matching candidat/offre explicable et équitable, alertes email opt-in avec SMTP, désabonnement et accord explicite de Matt. Aucun de ces éléments n'est revendiqué comme livré.
 - **Choix** : les fonctions de recherche et SEO sont ajoutées sans profil fictif ni ingestion de CV. Les alertes et le matching restent bloqués tant que consentement, responsable Loi 25, traitement des CV, SMTP autorisé et contrôles anti-discrimination ne sont pas prêts.
+
+## Revalidation directe — 10 décembre 2026
+
+Consultation publique revalidée sur Jobillico :
+- page d'accueil : https://www.jobillico.com/fr/ — recherche poste/ville, inscription mise en avant, téléversement CV, jumelage et alertes ;
+- recherche : https://www.jobillico.com/recherche-emploi — filtres, tri, rayon et création d'alerte ;
+- FAQ confidentialité : https://www.jobillico.com/fr/faq/inscription — visibilité du profil configurable et possibilité de rendre le compte candidat inactif.
+
+Amélioration retenue pour EMPLOIDIRECT dans la PR #20, sans nouveau fournisseur ni communication externe :
+- rendre l'inscription employeur visible par un pop-up local, sans annoncer de rabais ou montant non validé ;
+- demander un consentement explicite à la politique avant création du compte et conserver uniquement l'horodatage de ce consentement dans le dossier employeur ;
+- offrir les parcours essentiels FR/EN/ES et une politique de confidentialité lisible dans ces langues ;
+- maintenir la différence de produit : aucune alerte, aucun matching IA, aucun envoi automatique et aucun téléversement CV ne sont revendiqués tant que SMTP, conformité et infrastructure ne sont pas autorisés.
+
+Cette revalidation ne vaut pas preuve de production EMPLOIDIRECT. Le verrou commercial reste fermé.
