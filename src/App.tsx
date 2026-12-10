@@ -170,7 +170,7 @@ const localeCopy: Record<Language, {
     notes: { Technologie:'Numérique & innovation', Santé:'Soins & services', Administration:'Bureaux & gestion', Construction:'Métiers & chantiers' },
     job: { saved:'Retirer des favoris', save:'Ajouter aux favoris', published:'Publié le', see:'Voir l’offre', upTo:'Jusqu’à', discuss:'Salaire à discuter', hour:' / heure', year:' / an', period:' (période non précisée)' },
     status: { received:'Reçue', reviewing:'En cours d’étude', interview:'Entrevue envisagée', declined:'Non retenue' },
-    preview: { banner:'{localeCopy[language].preview.banner}', source:'Code source', mode:'MODE APERÇU', title:'Votre espace employeur arrive.', text:'Cette prévisualisation permet de découvrir la plateforme. Les comptes, publications et candidatures seront activés uniquement sur un hébergement de production avec stockage persistant et configuration de sécurité validée.', explore:'Explorer la plateforme' },
+    preview: { banner:'Prévisualisation technique — aucune candidature ni inscription acceptée.', source:'Code source', mode:'MODE APERÇU', title:'Votre espace employeur arrive.', text:'Cette prévisualisation permet de découvrir la plateforme. Les comptes, publications et candidatures seront activés uniquement sur un hébergement de production avec stockage persistant et configuration de sécurité validée.', explore:'Explorer la plateforme' },
     dashboard: {
       eyebrow:'TABLEAU DE BORD ENTREPRISE', hello:'Bonjour', manage:'Gérez vos recrutements au même endroit.', logout:'Déconnexion',
       reviewTitle:'Vérification de votre entreprise en cours', reviewText:'Vous pouvez préparer vos offres dès maintenant. La publication exige une vérification de l’entreprise et une validation du contenu de chaque annonce.',
