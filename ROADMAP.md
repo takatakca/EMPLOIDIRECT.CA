@@ -190,3 +190,10 @@ Les pages d'offres SSR avec `JobPosting`, le sitemap dynamique et les règles ro
 
 ### Sécurité / non-actions
 Aucun secret, achat, carte, compte, donnée, DNS, SMTP, message externe ou annonce réelle modifié. `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` reste fermé. Le site commercial n'est pas déclaré LIVE.
+
+
+## Benchmark de marché élargi — 10 décembre 2026
+- [x] Comparaison directe de Jobillico, Indeed Canada et Guichet-Emplois/Job Bank : filtres et alertes, profil/CV, matching, publication et vérification employeur, dashboard/analytics, parcours UX.
+- [x] Les écarts à planifier sont consignés : alertes email opt-in, profils/CV gouvernés, matching explicable, employeurs vérifiés et analytics/collaboration employeur.
+- [ ] Ne pas entreprendre ces écarts tant que l'infrastructure persistante, la Loi 25, le SMTP autorisé et l'approbation explicite de Matt ne sont pas validés.
+- [ ] Core Web Vitals/Lighthouse, positions SERP et conversion non mesurés; ne pas annoncer de benchmark quantitatif sans accès et protocole reproductible.
