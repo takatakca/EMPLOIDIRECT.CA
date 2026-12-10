@@ -5,6 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { createApp } from '../server/app.js';
 import { createStore } from '../server/store.js';
+import { moderateJob } from '../server/job-review.js';
 
 async function setup(t) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'emploidirect-test-'));
@@ -16,7 +17,7 @@ async function setup(t) {
     const result = await fetch(url + endpoint, { method, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined });
     return { status: result.status, data: await result.json(), cookie: result.headers.get('set-cookie')?.split(';')[0] };
   }
-  return { store, call };
+  return { store, call, url };
 }
 const offer = { title: 'Développeuse full-stack', location: 'Montréal, Québec', category: 'Technologie', type: 'Temps plein', mode: 'Hybride', description: 'Développer une solution de gestion pour les clients, collaborer avec les équipes et maintenir des normes de qualité.', salaryMin: 75000, salaryMax: 95000, salaryUnit: 'year', tags: ['React', 'Node'] };
 
@@ -82,6 +83,27 @@ test('input validation and origin restrictions', async t => {
   assert.equal((await call('/api/employer/jobs', { method: 'POST', body: offer })).status, 401);
 });
 
+test('request failures never log request bodies, query strings or storage errors', async t => {
+  const { store, url } = await setup(t);
+  const logged = t.mock.method(console, 'error', () => {});
+  for (const [body, status] of [
+    ['{"password":"synthetic-private-value"', 400],
+    [JSON.stringify({ message: 'synthetic-private-value'.repeat(2000) }), 413],
+  ]) {
+    const response = await fetch(url + '/api/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+    });
+    assert.equal(response.status, status);
+    assert.doesNotMatch(await response.text(), /synthetic-private-value/);
+  }
+  assert.equal(logged.mock.callCount(), 0);
+  t.mock.method(store, 'read', async () => { throw new Error('synthetic-private-storage-error'); });
+  const response = await fetch(url + '/api/jobs?q=synthetic-private-query');
+  assert.equal(response.status, 500);
+  assert.doesNotMatch(await response.text(), /synthetic-private/);
+  assert.deepEqual(logged.mock.calls.map(call => call.arguments), [['[emploidirect] internal request error']]);
+});
+
 test('retention removes old applications on maintenance write', async t => {
   const { store } = await setup(t);
   await store.update(db => db.applications.push({ id: 'old', createdAt: new Date(Date.now() - 190 * 86400000).toISOString() }));
@@ -127,9 +149,16 @@ test('API preview mode is visible to the frontend and all writes are blocked', a
   const response = await fetch(base + '/api/meta');
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.equal((await response.json()).previewReadOnly, true);
+  const robots = await fetch(base + '/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.ok((await robots.text()).includes('Disallow: /\n'));
+  const sitemap = await fetch(base + '/sitemap.xml');
+  assert.equal(sitemap.status, 404);
   for (const [route, method] of [
     ['/api/auth/register', 'POST'],
+    ['/api/employer/jobs', 'POST'],
     ['/api/jobs/invalid-preview-probe/applications', 'POST'],
     ['/api/applications/withdraw', 'POST'],
     ['/api/employer/jobs/invalid-preview-probe', 'PUT']
@@ -350,6 +379,41 @@ test('employer cannot self-approve an advert and every edit requires a new revie
   assert.equal(updated.data.job.status, 'draft');
   assert.equal((await call('/api/employer/jobs/' + id + '/publish', { method: 'POST', cookie: user.cookie })).status, 403);
   assert.equal((await call('/api/jobs')).data.total, 0);
+});
+
+test('employer offer responses expose review status but keep the audit trail internal', async t => {
+  const { store, call } = await setup(t);
+  const employer = { name: 'Synthetic Owner', company: 'Synthetic Enterprise', email: 'audit@example.invalid', password: 'synthetic-password-audit', privacyConsent: true };
+  await call('/api/auth/register', { method: 'POST', body: employer });
+  const { cookie } = await call('/api/auth/login', { method: 'POST', body: employer });
+  const route = '/api/employer/jobs';
+  const created = await call(route, { method: 'POST', cookie, body: offer });
+  assert.equal(created.status, 201);
+  const id = created.data.job.id;
+  function check(job, reviewStatus) {
+    assert.equal(job.id, id);
+    assert.equal(job.title, offer.title);
+    assert.equal(job.reviewStatus, reviewStatus);
+    for (const key of ['reviewedBy', 'reviewedAt', 'moderationHistory', 'employerId', 'internalNote']) {
+      assert.ok(!Object.hasOwn(job, key), key);
+    }
+  }
+  check(created.data.job, 'pending');
+  await store.update(db => {
+    db.users[0].approved = true;
+    db.jobs[0].internalNote = 'synthetic-private-note';
+  });
+  await moderateJob(store, id, 'approve', 'internal-reviewer');
+  check((await call(route, { cookie })).data.jobs[0], 'approved');
+  for (const action of ['publish', 'unpublish']) {
+    const response = await call(route + '/' + id + '/' + action, { method: 'POST', cookie });
+    assert.equal(response.status, 200);
+    check(response.data.job, 'approved');
+  }
+  const edited = await call(route + '/' + id, { method: 'PUT', cookie, body: offer });
+  assert.equal(edited.status, 200);
+  check(edited.data.job, 'pending');
+  assert.equal((await store.read()).jobs[0].moderationHistory[0].operator, 'internal-reviewer');
 });
 
 

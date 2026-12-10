@@ -1,6 +1,6 @@
 // Local browser-only saved searches. No account or external notifications.
 export type SalaryUnit = '' | 'hour' | 'year';
-export type SearchSort = 'recent' | 'salary-desc' | 'salary-asc';
+export type SearchSort = 'recent' | 'relevance' | 'salary-desc' | 'salary-asc';
 export type SearchCriteria = {
   q: string;
   location: string;
@@ -15,7 +15,8 @@ export type SearchCriteria = {
 export type SavedSearch = { id: string; label: string; criteria: SearchCriteria };
 const storageKey = 'ed-search-presets';
 const validUnit = (v: string): SalaryUnit => v === 'hour' || v === 'year' ? v : '';
-const validSort = (v: string): SearchSort => v === 'salary-desc' || v === 'salary-asc' ? v : 'recent';
+const validSort = (v: string | null, unit: SalaryUnit): SearchSort =>
+  v === 'relevance' || (unit && (v === 'salary-desc' || v === 'salary-asc')) ? v : 'recent';
 const validAge = (v: string): SearchCriteria['postedWithin'] => v === '7' || v === '30' ? v : '';
 const textValue = (v: string | null, max = 80) => typeof v === 'string' ? v.slice(0, max).trim() : '';
 
@@ -24,7 +25,7 @@ export function parseSearchCriteria(search: string): SearchCriteria {
   const salaryUnit = validUnit(params.get('salaryUnit') || '');
   const rawSalary = params.get('minSalary') || '';
   const minSalary = salaryUnit && /^(0|[1-9][0-9]{0,7})(\.[0-9]{1,2})?$/.test(rawSalary) && Number(rawSalary) <= 10000000 && (salaryUnit === 'hour' || !rawSalary.includes('.')) ? rawSalary : '';
-  const sort = salaryUnit ? validSort(params.get('sort') || '') : 'recent';
+  const sort = validSort(params.get('sort'), salaryUnit);
   return {
     q: textValue(params.get('q')),
     location: textValue(params.get('location')),

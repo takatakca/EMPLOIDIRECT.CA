@@ -41,3 +41,22 @@
 .signup-prompt p{margin:0;color:#617487;line-height:1.8}
 .signup-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 @media(max-width:570px){.signup-actions{align-items:stretch;flex-direction:column;width:100%}.signup-actions .btn{width:100%}}
+
+.help-safety{display:flex;gap:12px;align-items:flex-start;border:1px solid #ead9b7;background:#fff8e9;border-radius:8px;padding:14px;margin:18px 0}.help-safety>svg{flex:0 0 auto;color:#9a6d20}.help-safety strong{font-size:12px;color:#263b51}.help-safety p{font-size:12px;line-height:1.65;color:#66788a;margin:5px 0 0}
+
+/* Long translations, keyboard navigation and the policy inside a form. */
+.inline-policy{font-size:14px;line-height:1.6;color:#374b63;overflow-wrap:anywhere}
+.inline-policy summary{font-weight:700;text-decoration:underline;cursor:pointer;color:#674506}
+.inline-policy h2{font-size:16px;letter-spacing:normal;line-height:1.35;margin:1.25em 0 .3em}
+.inline-policy p,.inline-policy li,.inline-policy .policy-rights{font-size:14px;color:#374b63;line-height:1.6}
+.manual-link{width:100%;padding:12px}
+.stats-grid span,.dashboard-item p,.application-row p,.form-stack label small,.help-safety p,.policy-rights,.filter-hint{color:#455972}
+.application-row>div,.dashboard-item-text,.form-two>label,.dashboard-head>div,.job-head-main,.job-card,.sector-card>div,.application-row a,.application-message,.results-pane,.results-sort{min-width:0;overflow-wrap:anywhere}
+.results-toolbar,.dashboard-toolbar,.tab-bar,.dashboard-item,.preview-banner{flex-wrap:wrap}
+.form-stack input:not([type=checkbox]),.form-stack select,.results-sort select{min-width:0;max-width:100%}
+.ed-language,.mobile-menu,.favorites-trigger{min-height:40px}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #1763a8;outline-offset:3px}
+@media(max-width:1120px) and (min-width:841px){.header-employer{display:none}.site-header nav{gap:12px}.header-inner{gap:10px}}
+@media(max-width:960px) and (min-width:841px){.site-header nav button{font-size:11px;white-space:normal}.site-header nav{gap:7px}}
+@media(max-width:480px){.header-inner{gap:6px;padding:0 12px}.header-actions{gap:5px}.mobile-menu{padding:5px}.header-inner .brandmark{gap:5px}.header-inner .brandword{font-size:16px}.header-inner .mark{width:29px;height:31px}.header-inner .brandword small{font-size:9px}.ed-language{width:48px}.hero-search input,.form-stack input,.form-stack select,.form-stack textarea{font-size:16px}.dashboard-toolbar .tab-bar{gap:5px}.dashboard-toolbar .tab-bar button{padding:10px 6px}.site-footer{padding-bottom:60px}}
+@media(max-width:360px){.header-inner{gap:3px;padding:0 7px}.favorites-trigger{padding:3px}.header-inner .brandword{font-size:15px}}

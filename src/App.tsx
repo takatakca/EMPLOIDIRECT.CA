@@ -4,7 +4,8 @@ import { api } from './api';
 import type { Account, Application, ApplicationStatus, FormJob, Job } from './types';
 import { parseSearchCriteria, serializeSearchCriteria, readSavedSearches, writeSavedSearches, type SavedSearch, type SearchCriteria, type SalaryUnit, type SearchSort } from './search-preferences';
 
-type Language = 'fr' | 'en' | 'es';
+import { when, jobPay, statusLabel, message, errorText, type Language } from './listing-copy';
+import { dashboardCopy } from './dashboard-copy';
 const languageKey = 'ed-language';
 function initialLanguage(): Language {
   try { const saved = localStorage.getItem(languageKey); if (saved === 'fr' || saved === 'en' || saved === 'es') return saved; } catch { /* unavailable */ }
@@ -12,9 +13,9 @@ function initialLanguage(): Language {
   return browser === 'en' || browser === 'es' ? browser : 'fr';
 }
 const navigationCopy = {
-  fr: { language: 'Langue', jobs: 'Trouver un emploi', sectors: 'Explorer les secteurs', employers: 'Pour les employeurs', space: 'Espace employeur', account: 'Mon espace', privacy: 'Confidentialité', help: 'Aide', helpText: 'Recherchez une offre, ouvrez ses détails ou consultez votre espace employeur. Pour suivre ou retirer une candidature, utilisez votre lien privé.', close: 'Fermer' },
-  en: { language: 'Language', jobs: 'Find a job', sectors: 'Explore industries', employers: 'For employers', space: 'Employer portal', account: 'My account', privacy: 'Privacy', help: 'Help', helpText: 'Search for a job, open its details or visit the employer portal. To track or withdraw an application, use your private link.', close: 'Close' },
-  es: { language: 'Idioma', jobs: 'Buscar empleo', sectors: 'Explorar sectores', employers: 'Para empleadores', space: 'Portal de empleadores', account: 'Mi cuenta', privacy: 'Privacidad', help: 'Ayuda', helpText: 'Busca una oferta, consulta sus detalles o visita el portal de empleadores. Para consultar o retirar una candidatura, usa tu enlace privado.', close: 'Cerrar' },
+  fr: { language: 'Langue', jobs: 'Trouver un emploi', sectors: 'Explorer les secteurs', employers: 'Pour les employeurs', space: 'Espace employeur', account: 'Mon espace', privacy: 'Confidentialité', help: 'Aide', helpText: 'Recherchez une offre, ouvrez ses détails ou consultez votre espace employeur. Pour suivre ou retirer une candidature, utilisez votre lien privé.', close: 'Fermer', homeAria: 'EMPLOIDIRECT.CA — accueil', navAria: 'Navigation principale', favoritesAria: 'Voir les favoris', menuAria: 'Ouvrir le menu', toastClose: 'Fermer la notification', safetyTitle: 'Sécurité emploi', safetyText: 'Ne payez jamais pour postuler. Ne transmettez pas de renseignements bancaires ou d’identifiants sensibles dans une candidature. Vérifiez l’entreprise si une offre paraît inhabituelle.' },
+  en: { language: 'Language', jobs: 'Find a job', sectors: 'Explore industries', employers: 'For employers', space: 'Employer portal', account: 'My account', privacy: 'Privacy', help: 'Help', helpText: 'Search for a job, open its details or visit the employer portal. To track or withdraw an application, use your private link.', close: 'Close', homeAria: 'EMPLOIDIRECT.CA — home', navAria: 'Main navigation', favoritesAria: 'View saved jobs', menuAria: 'Open menu', toastClose: 'Close notification', safetyTitle: 'Job safety', safetyText: 'Never pay to apply for a job. Do not include banking details or sensitive credentials in an application. Verify the company when an offer seems unusual.' },
+  es: { language: 'Idioma', jobs: 'Buscar empleo', sectors: 'Explorar sectores', employers: 'Para empleadores', space: 'Portal de empleadores', account: 'Mi cuenta', privacy: 'Privacidad', help: 'Ayuda', helpText: 'Busca una oferta, consulta sus detalles o visita el portal de empleadores. Para consultar o retirar una candidatura, usa tu enlace privado.', close: 'Cerrar', homeAria: 'EMPLOIDIRECT.CA — inicio', navAria: 'Navegación principal', favoritesAria: 'Ver ofertas guardadas', menuAria: 'Abrir menú', toastClose: 'Cerrar notificación', safetyTitle: 'Seguridad laboral', safetyText: 'Nunca pagues para postular a un empleo. No incluyas datos bancarios ni credenciales sensibles en una candidatura. Verifica la empresa si una oferta parece inusual.' },
 } as const;
 
 const signupDismissedKey = 'ed-signup-prompt-dismissed';
@@ -91,7 +92,7 @@ const homeCopy = {
     sort: 'Trier', sortLabel: 'Trier les offres', recent: 'Plus récentes', salaryDesc: 'Salaire décroissant', salaryAsc: 'Salaire croissant',
     loadFailed: 'Impossible de charger les offres.', retry: 'Réessayer',
     emptySaved: 'Aucune offre sauvegardée dans ces résultats', emptySavedText: 'Sauvegardez des offres avec l’icône de marque-page, puis retrouvez-les ici.',
-    emptyFirst: 'Les premières offres arrivent bientôt', emptyFirstText: 'Les entreprises préparent leurs annonces. Revenez consulter les nouvelles opportunités prochainement.',
+    emptyFirst: "Aucune offre publiée pour le moment", emptyFirstText: "Enregistrez vos critères sur cet appareil pour relancer votre recherche à votre prochaine visite.",
     emptyNone: 'Aucune offre ne correspond à ces critères', emptyNoneText: 'Essayez une autre ville, un autre secteur ou des critères moins précis.', resetFilters: 'Réinitialiser les filtres',
     previous: 'Précédent', next: 'Suivant', pageOf: (page: number, pages: number) => `Page ${page} de ${pages}`,
     ctaEyebrow: 'VOUS RECRUTEZ ?', ctaTitleA: 'Les meilleurs talents', ctaTitleB: 'n’attendent', ctaEm: 'pas.', ctaText: 'Diffusez vos offres et recevez les candidatures dans votre propre espace, sans intermédiaire inutile.', ctaButton: 'Je recrute des talents',
@@ -118,7 +119,7 @@ const homeCopy = {
     sort: 'Sort', sortLabel: 'Sort jobs', recent: 'Most recent', salaryDesc: 'Highest salary', salaryAsc: 'Lowest salary',
     loadFailed: 'Unable to load jobs.', retry: 'Try again',
     emptySaved: 'No saved jobs in these results', emptySavedText: 'Save jobs with the bookmark icon, then find them here.',
-    emptyFirst: 'The first jobs are coming soon', emptyFirstText: 'Companies are preparing their postings. Check back soon for new opportunities.',
+    emptyFirst: "No jobs are currently posted", emptyFirstText: "Save your filters on this device to repeat your search on your next visit.",
     emptyNone: 'No jobs match these criteria', emptyNoneText: 'Try another city, another industry or broader criteria.', resetFilters: 'Reset filters',
     previous: 'Previous', next: 'Next', pageOf: (page: number, pages: number) => `Page ${page} of ${pages}`,
     ctaEyebrow: 'HIRING?', ctaTitleA: 'Top talent', ctaTitleB: 'doesn’t', ctaEm: 'wait.', ctaText: 'Post your jobs and receive applications in your own space, without unnecessary intermediaries.', ctaButton: 'I’m hiring',
@@ -145,7 +146,7 @@ const homeCopy = {
     sort: 'Ordenar', sortLabel: 'Ordenar las ofertas', recent: 'Más recientes', salaryDesc: 'Salario más alto', salaryAsc: 'Salario más bajo',
     loadFailed: 'No se pudieron cargar las ofertas.', retry: 'Reintentar',
     emptySaved: 'No hay ofertas guardadas en estos resultados', emptySavedText: 'Guarda ofertas con el icono de marcador y encuéntralas aquí.',
-    emptyFirst: 'Las primeras ofertas llegarán pronto', emptyFirstText: 'Las empresas están preparando sus anuncios. Vuelve pronto para ver nuevas oportunidades.',
+    emptyFirst: "No hay ofertas publicadas", emptyFirstText: "Guarda los filtros en este dispositivo para repetir tu búsqueda en la próxima visita.",
     emptyNone: 'Ninguna oferta coincide con estos criterios', emptyNoneText: 'Prueba otra ciudad, otro sector o criterios menos precisos.', resetFilters: 'Restablecer los filtros',
     previous: 'Anterior', next: 'Siguiente', pageOf: (page: number, pages: number) => `Página ${page} de ${pages}`,
     ctaEyebrow: '¿ESTÁS CONTRATANDO?', ctaTitleA: 'El mejor talento', ctaTitleB: 'no', ctaEm: 'espera.', ctaText: 'Publica tus ofertas y recibe las candidaturas en tu propio espacio, sin intermediarios innecesarios.', ctaButton: 'Quiero contratar talento',
@@ -157,20 +158,44 @@ const homeCopy = {
 const categories = ['Tous les secteurs', 'Technologie', 'Administration', 'Santé', 'Construction', 'Vente', 'Transport', 'Restauration', 'Éducation', 'Autre'];
 const types = ['Tous les contrats', 'Temps plein', 'Temps partiel', 'Contrat', 'Stage', 'Temporaire'];
 const modes = ['Tous les modes', 'Sur place', 'Hybride', 'Télétravail'];
+type CatalogGroup = 'categories' | 'types' | 'modes';
+const catalogLabels: Record<Language, Record<CatalogGroup, Record<string, string>>> = {
+  fr: {
+    categories: { 'Tous les secteurs': 'Tous les secteurs', Technologie: 'Technologie', Administration: 'Administration', Santé: 'Santé', Construction: 'Construction', Vente: 'Vente', Transport: 'Transport', Restauration: 'Restauration', Éducation: 'Éducation', Autre: 'Autre' },
+    types: { 'Tous les contrats': 'Tous les contrats', 'Temps plein': 'Temps plein', 'Temps partiel': 'Temps partiel', Contrat: 'Contrat', Stage: 'Stage', Temporaire: 'Temporaire' },
+    modes: { 'Tous les modes': 'Tous les modes', 'Sur place': 'Sur place', Hybride: 'Hybride', Télétravail: 'Télétravail' }
+  },
+  en: {
+    categories: { 'Tous les secteurs': 'All industries', Technologie: 'Technology', Administration: 'Administration', Santé: 'Healthcare', Construction: 'Construction', Vente: 'Sales', Transport: 'Transportation', Restauration: 'Food service', Éducation: 'Education', Autre: 'Other' },
+    types: { 'Tous les contrats': 'All contract types', 'Temps plein': 'Full-time', 'Temps partiel': 'Part-time', Contrat: 'Contract', Stage: 'Internship', Temporaire: 'Temporary' },
+    modes: { 'Tous les modes': 'All work arrangements', 'Sur place': 'On-site', Hybride: 'Hybrid', Télétravail: 'Remote' }
+  },
+  es: {
+    categories: { 'Tous les secteurs': 'Todos los sectores', Technologie: 'Tecnología', Administration: 'Administración', Santé: 'Salud', Construction: 'Construcción', Vente: 'Ventas', Transport: 'Transporte', Restauration: 'Hostelería', Éducation: 'Educación', Autre: 'Otro' },
+    types: { 'Tous les contrats': 'Todos los contratos', 'Temps plein': 'Tiempo completo', 'Temps partiel': 'Tiempo parcial', Contrat: 'Contrato', Stage: 'Prácticas', Temporaire: 'Temporal' },
+    modes: { 'Tous les modes': 'Todas las modalidades', 'Sur place': 'Presencial', Hybride: 'Híbrido', Télétravail: 'A distancia' }
+  }
+};
+function catalogLabel(group: CatalogGroup, value: string, language: Language) {
+  const values = catalogLabels[language][group];
+  return Object.hasOwn(values, value) ? values[value] : value;
+}
+const sectorNotes: Record<string, Record<Language, string>> = {
+  Technologie: { fr: 'Numérique & innovation', en: 'Digital & innovation', es: 'Tecnología e innovación' },
+  Santé: { fr: 'Soins & services', en: 'Care & services', es: 'Salud y servicios' },
+  Administration: { fr: 'Bureaux & gestion', en: 'Office & operations', es: 'Oficinas y gestión' },
+  Construction: { fr: 'Métiers & chantiers', en: 'Trades & job sites', es: 'Oficios y obras' }
+};
+function label(value: string, language: Language) {
+  return catalogLabel(types.includes(value) ? 'types' : modes.includes(value) ? 'modes' : 'categories', value, language);
+}
 const categoryCards = [
-  { name: 'Technologie', icon: Laptop, note: 'Numérique & innovation' },
-  { name: 'Santé', icon: HeartHandshake, note: 'Soins & services' },
-  { name: 'Administration', icon: FileText, note: 'Bureaux & gestion' },
-  { name: 'Construction', icon: Building2, note: 'Métiers & chantiers' },
+  { name: 'Technologie', icon: Laptop },
+  { name: 'Santé', icon: HeartHandshake },
+  { name: 'Administration', icon: FileText },
+  { name: 'Construction', icon: Building2 },
 ];
 const initialForm: FormJob = { title: '', location: '', category: 'Technologie', type: 'Temps plein', mode: 'Sur place', description: '', salaryMin: null, salaryMax: null, salaryUnit: null, tags: [] };
-const money = (value: number, unit?: Job['salaryUnit']) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: unit === 'hour' ? 2 : 0, maximumFractionDigits: unit === 'hour' ? 2 : 0 }).format(value);
-const when = (date: string | null) => date ? new Intl.DateTimeFormat('fr-CA', { dateStyle: 'medium' }).format(new Date(date)) : '';
-const applicationStatusLabels: Record<ApplicationStatus, string> = { received: 'Reçue', reviewing: 'En cours d’étude', interview: 'Entrevue envisagée', declined: 'Non retenue' };
-const payUnitLabel = (job: Job) => job.salaryUnit === 'hour' ? ' / heure' : job.salaryUnit === 'year' ? ' / an' : ' (période non précisée)';
-const jobPay = (job: Job) => job.salaryMin != null
-  ? `${money(job.salaryMin, job.salaryUnit)}${job.salaryMax != null ? ` – ${money(job.salaryMax, job.salaryUnit)}` : ' et +'}${payUnitLabel(job)}`
-  : job.salaryMax != null ? `Jusqu’à ${money(job.salaryMax, job.salaryUnit)}${payUnitLabel(job)}` : 'Salaire à discuter';
 function IconBrand() {
   return <span className="brandmark"><span className="mark"><span /><span /><span /></span><span className="brandword">EMPLOI<span>DIRECT</span><small>.CA</small></span></span>;
 }
@@ -181,7 +206,7 @@ function Pill({ children }: { children: ReactNode }) { return <span className="p
 function Empty({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return <div className="empty"><div className="empty-icon"><Search size={30} /></div><h3>{title}</h3><p>{text}</p>{children}</div>;
 }
-function Modal({ children, onClose, title }: { children: ReactNode; onClose: () => void; title: string }) {
+function Modal({ children, onClose, title, language }: { language: Language; children: ReactNode; onClose: () => void; title: string }) {
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -191,7 +216,7 @@ function Modal({ children, onClose, title }: { children: ReactNode; onClose: () 
     document.body.style.overflow = 'hidden';
     const dialog = dialogRef.current;
     const focusable = () => Array.from(dialog?.querySelectorAll<HTMLElement>(
-      'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+      'summary,a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
     ) || []).filter(el => el.getClientRects().length > 0);
     const first = focusable()[0];
     (first || dialog)?.focus();
@@ -216,20 +241,20 @@ function Modal({ children, onClose, title }: { children: ReactNode; onClose: () 
   }, []);
   return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
     <section ref={dialogRef} tabIndex={-1} className="modal" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="modal-top"><strong>{title}</strong><button type="button" onClick={onClose} className="icon-button" aria-label="Fermer"><X size={20} /></button></div>
+      <div className="modal-top"><strong>{title}</strong><button type="button" onClick={onClose} className="icon-button" aria-label={navigationCopy[language].close}><X size={20} /></button></div>
       <div className="modal-body">{children}</div>
     </section>
   </div>;
 }
-function JobCard({ job, saved, toggleSave, open }: { job: Job; saved: boolean; toggleSave: () => void; open: () => void }) {
+function JobCard({ job, saved, toggleSave, open, language }: { language: Language; job: Job; saved: boolean; toggleSave: () => void; open: () => void }) {
   return <article className="job-card">
-    <div className="job-head"><div className="company-icon">{job.company.slice(0, 1).toLocaleUpperCase('fr-CA')}</div><div className="job-head-main"><span className="job-company">{job.company}</span><h3><button className="text-button" onClick={open}>{job.title}</button></h3></div><button type="button" className={`save-button ${saved ? 'selected' : ''}`} onClick={toggleSave} aria-label={saved ? 'Retirer des favoris' : 'Ajouter aux favoris'} title={saved ? 'Retirer des favoris' : 'Sauvegarder l’offre'}><Bookmark size={19} fill={saved ? 'currentColor' : 'none'} /></button></div>
-    <div className="job-metadata"><span><MapPin size={15} /> {job.location}</span><span><BriefcaseBusiness size={15} /> {job.type}</span><span><Globe2 size={15} /> {job.mode}</span></div>
-    <div className="job-tags"><Pill>{job.category}</Pill>{job.tags.slice(0, 2).map(tag => <Pill key={tag}>{tag}</Pill>)}</div>
-    <div className="job-footer"><div><strong>{jobPay(job)}</strong><span>Publié le {when(job.publishedAt)}</span></div><button className="job-arrow" type="button" aria-label={`Voir l’offre ${job.title}`} onClick={open}><ArrowUpRight size={22} /></button></div>
+    <div className="job-head"><div className="company-icon">{job.company.slice(0, 1).toLocaleUpperCase('fr-CA')}</div><div className="job-head-main"><span className="job-company">{job.company}</span><h3><button className="text-button" onClick={open}>{job.title}</button></h3></div><button type="button" className={`save-button ${saved ? 'selected' : ''}`} onClick={toggleSave} aria-pressed={saved} aria-label={message(language, saved ? 'unsave' : 'save')} title={message(language, saved ? 'unsave' : 'save')}><Bookmark size={19} fill={saved ? 'currentColor' : 'none'} /></button></div>
+    <div className="job-metadata"><span><MapPin size={15} /> {job.location}</span><span><BriefcaseBusiness size={15} /> {catalogLabel('types', job.type, language)}</span><span><Globe2 size={15} /> {catalogLabel('modes', job.mode, language)}</span></div>
+    <div className="job-tags"><Pill>{catalogLabel('categories', job.category, language)}</Pill>{job.tags.slice(0, 2).map(tag => <Pill key={tag}>{tag}</Pill>)}</div>
+    <div className="job-footer"><div><strong>{jobPay(job, language)}</strong><span>{flowCopy[language].detail.published} {when(job.publishedAt, language)}</span></div><button className="job-arrow" type="button" aria-label={`${message(language, 'view')} ${job.title}`} onClick={open}><ArrowUpRight size={22} /></button></div>
   </article>;
 }
-function ApplyModal({ job, close, toast, language, openPrivacy }: { job: Job; close: () => void; toast: (message: string) => void; language: Language; openPrivacy: () => void }) {
+function ApplyModal({ job, close, toast, language }: { job: Job; close: () => void; toast: (message: string) => void; language: Language }) {
   const c = flowCopy[language].apply;
   const [form, setForm] = useState({ name: '', email: '', message: '', resumeUrl: '', consent: false, website: '' });
   const [pending, setPending] = useState(false);
@@ -241,20 +266,21 @@ function ApplyModal({ job, close, toast, language, openPrivacy }: { job: Job; cl
       const response = await api.apply(job.id, form);
       if (response.withdrawal) setReceipt(response.withdrawal);
       else { toast(c.savedToast); close(); }
-    } catch (e) { setError(e instanceof Error ? e.message : c.unknown); }
+    } catch (e) { setError(errorText(e, language, c.unknown)); }
     finally { setPending(false); }
   }
   const link = receipt ? window.location.origin + '/#suivi=' + encodeURIComponent(receipt.id) + '.' + encodeURIComponent(receipt.token) : '';
-  return <Modal onClose={close} title={c.title}>
-    {receipt ? <div className="success-block"><CheckCircle2 size={48} /><h2>{c.saved}</h2><p>{c.savedText}</p><label>{c.privateLink}</label><input readOnly onFocus={e => e.target.select()} value={link} /><ActionButton onClick={close}>{c.done} <Check size={17} /></ActionButton></div> : <>
+  return <Modal language={language} onClose={close} title={c.title}>
+    {receipt ? <div className="success-block"><CheckCircle2 size={48} /><h2>{c.saved}</h2><p>{c.savedText}</p><label>{c.privateLink}<input readOnly onFocus={e => e.target.select()} value={link} /></label><ActionButton onClick={close}>{c.done} <Check size={17} /></ActionButton></div> : <>
       <div className="form-note"><strong>{job.title}</strong><span>{job.company} · {job.location}</span></div>
       <form className="form-stack" onSubmit={submit}>
         <label>{c.fullName}<input required minLength={2} maxLength={100} autoComplete="name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
-        <label>{c.email}<input required type="email" autoComplete="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="nom@example.ca" /></label>
-        <label>{c.resume} <span className="optional">{c.optional}</span><input type="url" maxLength={400} placeholder="https://..." value={form.resumeUrl} onChange={e => setForm({ ...form, resumeUrl: e.target.value })} /><small>{c.resumeHint}</small></label>
+        <label>{c.email}<input required type="email" autoComplete="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></label>
+        <label>{c.resume} <span className="optional">{c.optional}</span><input type="url" maxLength={400} value={form.resumeUrl} onChange={e => setForm({ ...form, resumeUrl: e.target.value })} /><small>{c.resumeHint}</small></label>
         <label>{c.message}<textarea required minLength={30} maxLength={3000} rows={5} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} /></label>
-        <label className="visually-hidden">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} /></label>
-        <label className="check-label"><input required type="checkbox" checked={form.consent} onChange={e => setForm({ ...form, consent: e.target.checked })} /><span>{c.consent} <button type="button" className="inline-link" onClick={() => { close(); openPrivacy(); }}>{c.privacy}</button></span></label>
+        <label className="visually-hidden" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} /></label>
+        <label className="check-label"><input required type="checkbox" checked={form.consent} onChange={e => setForm({ ...form, consent: e.target.checked })} /><span>{c.consent}</span></label>
+        <PolicyDetails title={c.privacy} language={language} />
         {error && <p className="error" role="alert">{error}</p>}
         <ActionButton type="submit" disabled={pending}>{pending ? c.sending : c.send} <Send size={17} /></ActionButton>
       </form>
@@ -263,18 +289,18 @@ function ApplyModal({ job, close, toast, language, openPrivacy }: { job: Job; cl
 }
 function JobDetail({ job, close, apply, canApply, language }: { job: Job; close: () => void; apply: () => void; canApply: boolean; language: Language }) {
   const c = flowCopy[language].detail;
-  return <Modal title={c.title} onClose={close}>
-    <div className="job-detail-head"><div className="company-icon large">{job.company.slice(0, 1).toLocaleUpperCase('fr-CA')}</div><Pill>{job.category}</Pill></div>
+  return <Modal language={language} title={c.title} onClose={close}>
+    <div className="job-detail-head"><div className="company-icon large">{job.company.slice(0, 1).toLocaleUpperCase('fr-CA')}</div><Pill>{catalogLabel('categories', job.category, language)}</Pill></div>
     <h2 className="detail-title">{job.title}</h2><p className="detail-company">{job.company}</p>
-    <div className="detail-facts"><span><MapPin size={16} />{job.location}</span><span><Clock3 size={16} />{job.type}</span><span><Globe2 size={16} />{job.mode}</span></div>
-    <div className="detail-pay">{jobPay(job)} <small>{c.pay}</small></div>
+    <div className="detail-facts"><span><MapPin size={16} />{job.location}</span><span><Clock3 size={16} />{catalogLabel('types', job.type, language)}</span><span><Globe2 size={16} />{catalogLabel('modes', job.mode, language)}</span></div>
+    <div className="detail-pay">{jobPay(job, language)} <small>{c.pay}</small></div>
     <h3>{c.about}</h3><p className="job-description">{job.description}</p>
     {job.tags.length > 0 && <div className="job-tags">{job.tags.map(tag => <Pill key={tag}>{tag}</Pill>)}</div>}
     <p><a href={'/offres/' + encodeURIComponent(job.id)} target="_blank" rel="noopener noreferrer">{c.publicPage} <ArrowUpRight size={14}/></a></p>
-    <div className="detail-action">{canApply ? <ActionButton onClick={apply}>{c.apply} <ArrowRight size={18} /></ActionButton> : <p role="status">{c.blocked}</p>}<span>{c.published} {when(job.publishedAt)}</span></div>
+    <div className="detail-action">{canApply ? <ActionButton onClick={apply}>{c.apply} <ArrowRight size={18} /></ActionButton> : <p role="status">{c.blocked}</p>}<span>{c.published} {when(job.publishedAt, language)}</span></div>
   </Modal>;
 }
-function AuthPanel({ onLogin, toast, language, initialRegister, onRegistered, openPrivacy }: { onLogin: (account: Account) => void; toast: (message: string) => void; language: Language; initialRegister: boolean; onRegistered: () => void; openPrivacy: () => void }) {
+function AuthPanel({ onLogin, toast, language, initialRegister, onRegistered }: { onLogin: (account: Account) => void; toast: (message: string) => void; language: Language; initialRegister: boolean; onRegistered: () => void }) {
   const c = flowCopy[language].auth;
   const [register, setRegister] = useState(initialRegister);
   const [credentials, setCredentials] = useState({ name: '', company: '', email: '', password: '', privacyConsent: false });
@@ -285,25 +311,26 @@ function AuthPanel({ onLogin, toast, language, initialRegister, onRegistered, op
     e.preventDefault(); setError(''); setPending(true);
     try {
       if (register) {
-        const response = await api.register(credentials);
+        await api.register(credentials);
         onRegistered();
-        toast(response.message + ' ' + c.createdSuffix);
+        toast(message(language, 'registered') + ' ' + c.createdSuffix);
         setRegister(false);
         setCredentials({ ...credentials, password: '', privacyConsent: false });
       } else {
         const response = await api.login(credentials.email, credentials.password);
         onLogin(response.user); toast(c.loginOk);
       }
-    } catch (err) { setError(err instanceof Error ? err.message : c.loginError); }
+    } catch (err) { setError(errorText(err, language, c.loginError)); }
     finally { setPending(false); }
   }
   return <div className="auth-layout"><div className="auth-story"><div className="eyebrow light">{c.employer}</div><h2>{c.headlineA}<br /><em>{c.headlineB}</em></h2><p>{c.story}</p><div className="auth-points">{c.points.map(point => <span key={point}><CheckCircle2 size={18} /> {point}</span>)}</div></div>
     <div className="auth-form-card"><span className="mini-label">{c.label}</span><h2>{register ? c.create : c.welcome}</h2><p>{register ? c.registerInfo : c.loginInfo}</p>
       <form className="form-stack" onSubmit={submit}>
         {register && <><label>{c.name}<input required minLength={2} maxLength={100} autoComplete="name" value={credentials.name} onChange={e => setCredentials({ ...credentials, name: e.target.value })} /></label><label>{c.company}<input required minLength={2} maxLength={130} autoComplete="organization" value={credentials.company} onChange={e => setCredentials({ ...credentials, company: e.target.value })} /></label></>}
-        <label>{c.email}<input required type="email" autoComplete="email" value={credentials.email} onChange={e => setCredentials({ ...credentials, email: e.target.value })} placeholder="you@company.ca" /></label>
+        <label>{c.email}<input required type="email" autoComplete="email" value={credentials.email} onChange={e => setCredentials({ ...credentials, email: e.target.value })} /></label>
         <label>{c.password}<input required type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={register ? 12 : undefined} maxLength={128} value={credentials.password} onChange={e => setCredentials({ ...credentials, password: e.target.value })} /></label>
-        {register && <label className="check-label"><input required type="checkbox" checked={credentials.privacyConsent} onChange={e => setCredentials({ ...credentials, privacyConsent: e.target.checked })} /><span>{c.consent} <button type="button" className="inline-link" onClick={openPrivacy}>{c.privacy}</button></span></label>}
+        {register && <><label className="check-label"><input required type="checkbox" checked={credentials.privacyConsent} onChange={e => setCredentials({ ...credentials, privacyConsent: e.target.checked })} /><span>{c.consent}</span></label>
+          <PolicyDetails title={c.privacy} language={language} /></>}
         {error && <p className="error" role="alert">{error}</p>}
         <ActionButton type="submit" disabled={pending}>{pending ? c.processing : register ? c.create : c.login} <ArrowRight size={17} /></ActionButton>
       </form>
@@ -312,111 +339,243 @@ function AuthPanel({ onLogin, toast, language, initialRegister, onRegistered, op
     </div>
   </div>;
 }
-function EmployerDashboard({ account, onLogout, toast }: { account: Account; onLogout: () => void; toast: (message: string) => void }) {
+function EmployerDashboard({ account, language, onLogout, toast }: {
+  account: Account; language: Language; onLogout: () => void; toast: (message: string) => void;
+}) {
+  const c = dashboardCopy[language];
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [tab, setTab] = useState<'jobs' | 'applications'>('jobs');
   const [editor, setEditor] = useState(false);
   const [form, setForm] = useState<FormJob>(initialForm);
+  const [skills, setSkills] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
-  const [statusBusy, setStatusBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const loadVersion = useRef(0);
+  const jobTitles = useMemo(() => new Map(jobs.map(job => [job.id, job.title])), [jobs]);
   async function refresh() {
-    try { const [j, a] = await Promise.all([api.employerJobs(), api.employerApplications()]); setJobs(j.jobs); setApplications(a.applications); }
-    catch (err) { setError(err instanceof Error ? err.message : 'Erreur de chargement.'); }
+    const version = ++loadVersion.current;
+    try {
+      const [j, a] = await Promise.all([api.employerJobs(), api.employerApplications()]);
+      if (version === loadVersion.current) {
+        setJobs(j.jobs); setApplications(a.applications); setLoadError(null);
+      }
+    } catch (err) {
+      if (version === loadVersion.current) setLoadError(err);
+    } finally {
+      if (version === loadVersion.current) setLoading(false);
+    }
   }
   useEffect(() => { void refresh(); }, []);
   function edit(job?: Job) {
     setEditing(job?.id || null);
-    setForm(job ? { title: job.title, location: job.location, category: job.category, type: job.type, mode: job.mode, description: job.description, salaryMin: job.salaryMin, salaryMax: job.salaryMax, salaryUnit: job.salaryUnit ?? null, tags: job.tags } : { ...initialForm });
+    setForm(job ? {
+      title: job.title, location: job.location, category: job.category, type: job.type, mode: job.mode,
+      description: job.description, salaryMin: job.salaryMin, salaryMax: job.salaryMax, salaryUnit: job.salaryUnit ?? null, tags: job.tags,
+    } : { ...initialForm });
+    setSkills(job?.tags.join(', ') ?? '');
     setError(''); setEditor(true);
   }
   async function save(e: FormEvent) {
-    e.preventDefault(); setPending(true); setError('');
-    try { if (editing) await api.updateJob(editing, form); else await api.createJob(form); await refresh(); setEditor(false); toast('Offre enregistrée en brouillon.'); }
-    catch (err) { setError(err instanceof Error ? err.message : 'Enregistrement impossible.'); }
+    e.preventDefault();
+    if (pending) return;
+    const tags = [...new Set(skills.split(',').map(skill => skill.trim()).filter(Boolean))];
+    if (tags.length > 6 || tags.some(tag => tag.length > 35)) { setError(c.skillHint); return; }
+    if (form.salaryMin != null && form.salaryMax != null && form.salaryMin > form.salaryMax) { setError(c.range); return; }
+    setPending(true); setError('');
+    try {
+      const draft = { ...form, tags };
+      if (editing) await api.updateJob(editing, draft);
+      else await api.createJob(draft);
+      setTab('jobs'); await refresh(); setEditor(false); toast(c.saved);
+    } catch (err) { setError(errorText(err, language, c.saveError)); }
     finally { setPending(false); }
   }
   async function toggle(job: Job) {
-    try { await api.setPublished(job.id, job.status !== 'published'); await refresh(); toast(job.status === 'published' ? 'Offre retirée.' : 'Offre publiée.'); }
-    catch (err) { toast(err instanceof Error ? err.message : 'Action impossible.'); }
+    setBusy(true);
+    try {
+      await api.setPublished(job.id, job.status !== 'published');
+      await refresh(); toast(job.status === 'published' ? c.removed : c.posted);
+    } catch (err) { toast(errorText(err, language, c.actionError)); }
+    finally { setBusy(false); }
   }
   async function reviewApplication(application: Application, status: ApplicationStatus) {
-    setStatusBusy(application.id);
+    setBusy(true);
     try {
       await api.updateApplicationStatus(application.id, status);
-      await refresh();
-      toast('Statut mis à jour dans l’espace privé. Aucun courriel envoyé.');
-    } catch (err) {
-      toast(err instanceof Error ? err.message : 'Statut indisponible.');
-    } finally { setStatusBusy(null); }
+      await refresh(); toast(c.updated);
+    } catch (err) { toast(errorText(err, language, c.statusError)); }
+    finally { setBusy(false); }
   }
-  const jobTitles = useMemo(() => new Map(jobs.map(job => [job.id, job.title])), [jobs]);
-  return <div className="dashboard page-width"><div className="dashboard-head"><div><div className="eyebrow">TABLEAU DE BORD ENTREPRISE</div><h1>Bonjour, {account.name.split(' ')[0]} <span className="wave">✳</span></h1><p>{account.company} · Gérez vos recrutements au même endroit.</p></div><button className="btn btn-line" type="button" onClick={onLogout}><LogOut size={17} /> Déconnexion</button></div>
-    {!account.approved && <div className="review-alert"><ShieldCheck size={22} /><div><strong>Vérification de votre entreprise en cours</strong><p>Vous pouvez préparer vos offres dès maintenant. La publication exige une vérification de l’entreprise et une validation du contenu de chaque annonce.</p></div></div>}
-    <div className="stats-grid"><div><span>Offres créées</span><strong>{jobs.length}</strong><BriefcaseBusiness size={24} /></div><div><span>Offres en ligne</span><strong>{jobs.filter(j => j.status === 'published').length}</strong><Globe2 size={24} /></div><div><span>Candidatures reçues</span><strong>{applications.length}</strong><Users size={24} /></div></div>
-    <div className="dashboard-toolbar"><div className="tab-bar"><button className={tab === 'jobs' ? 'active' : ''} onClick={() => setTab('jobs')} type="button">Mes offres</button><button className={tab === 'applications' ? 'active' : ''} onClick={() => setTab('applications')} type="button">Candidatures <span>{applications.length}</span></button></div><ActionButton onClick={() => edit()}>Créer une offre <ArrowRight size={17} /></ActionButton></div>
-    {error && !editor && <p className="error" role="alert">{error}</p>}
-    {tab === 'jobs' ? jobs.length === 0 ? <Empty title="Votre prochaine embauche commence ici" text="Créez votre première offre. Elle restera un brouillon jusqu’à sa publication."><ActionButton onClick={() => edit()}>Créer ma première offre <ArrowRight size={16} /></ActionButton></Empty> : <div className="dashboard-list">{jobs.map(job => <div className="dashboard-item" key={job.id}><div className="company-icon">{job.company.slice(0, 1)}</div><div className="dashboard-item-text"><h3>{job.title}</h3><p>{job.location} · {job.type} · {when(job.createdAt)}</p></div><span className={job.status === 'published' ? 'status live' : 'status'}>{job.status === 'published' ? 'En ligne' : job.reviewStatus === 'approved' ? 'Approuvée' : job.reviewStatus === 'rejected' ? 'À corriger' : 'En vérification'}</span><button className="text-link" onClick={() => edit(job)} type="button">Modifier</button><button className="btn btn-small" disabled={job.status === 'draft' && (!account.approved || job.reviewStatus !== 'approved')} onClick={() => toggle(job)} type="button">{job.status === 'published' ? 'Retirer' : 'Publier'}</button></div>)}</div> : applications.length === 0 ? <Empty title="Pas encore de candidatures" text="Les candidatures reçues pour vos offres publiées apparaîtront ici." /> : <div className="dashboard-list">{applications.map(a => <article className="application-row" key={a.id}><div className="application-symbol"><Mail size={20} /></div><div><h3>{a.name}</h3><p>{jobTitles.get(a.jobId) || 'Offre archivée'} · {when(a.createdAt)}</p><a href={`mailto:${encodeURIComponent(a.email)}`}>{a.email}</a><p className="application-message">{a.message}</p><label className="application-state">Suivi de candidature <select value={a.status || 'received'} disabled={statusBusy === a.id} onChange={e => { void reviewApplication(a, e.target.value as ApplicationStatus); }}><option value="received">Reçue</option><option value="reviewing">En cours d’étude</option><option value="interview">Entrevue envisagée</option><option value="declined">Non retenue</option></select></label>{a.resumeUrl && <a href={a.resumeUrl} target="_blank" rel="noopener noreferrer">Consulter le CV <ArrowUpRight size={13} /></a>}</div></article>)}</div>}
-    {editor && <Modal title={editing ? 'Modifier l’offre' : 'Nouvelle offre d’emploi'} onClose={() => setEditor(false)}><form className="form-stack" onSubmit={save}>
-      <label>Intitulé du poste<input required minLength={5} maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Ex. Coordonnateur marketing" /></label>
-      <label>Ville ou région<input required minLength={2} maxLength={100} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="Ex. Montréal, QC" /></label>
-      <div className="form-two"><label>Secteur<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{categories.slice(1).map(c => <option key={c}>{c}</option>)}</select></label><label>Type de contrat<select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>{types.slice(1).map(t => <option key={t}>{t}</option>)}</select></label></div>
-      <label>Mode de travail<select value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value })}>{modes.slice(1).map(m => <option key={m}>{m}</option>)}</select></label>
-      <label>Unité de rémunération (obligatoire si un salaire est indiqué)<select required={form.salaryMin != null || form.salaryMax != null} value={form.salaryUnit ?? ''} onChange={e => setForm({ ...form, salaryUnit: e.target.value === 'hour' || e.target.value === 'year' ? e.target.value : null })}><option value="">Aucune unité précisée</option><option value="hour">Dollar canadien par heure</option><option value="year">Dollar canadien par année</option></select></label>
-      <div className="form-two"><label>Salaire minimum (CAD)<input min={0} max={10000000} type="number" value={form.salaryMin ?? ''} onChange={e => setForm({ ...form, salaryMin: e.target.value === '' ? null : Number(e.target.value) })} /></label><label>Salaire maximum (CAD)<input min={0} max={10000000} type="number" value={form.salaryMax ?? ''} onChange={e => setForm({ ...form, salaryMax: e.target.value === '' ? null : Number(e.target.value) })} /></label></div>
-      <label>Description détaillée<textarea required minLength={50} maxLength={6000} rows={8} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Responsabilités, qualifications, avantages, horaires…" /></label>
-      <label>Compétences (séparées par des virgules)<input value={form.tags.join(', ')} onChange={e => setForm({ ...form, tags: e.target.value.split(',').map(s => s.trim()).slice(0, 6) })} placeholder="Gestion, Excel, Communication" /></label>
-      {editing && <p className="review-alert compact"><ShieldCheck size={18} /> Une modification remet l’offre à l’état brouillon et nécessite une nouvelle vérification de son contenu.</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-      <ActionButton type="submit" disabled={pending}>{pending ? 'Enregistrement…' : 'Enregistrer le brouillon'} <Check size={17} /></ActionButton>
-    </form></Modal>}
+  const states: ApplicationStatus[] = ['received', 'reviewing', 'interview', 'declined'];
+  const options = (items: string[]) => items.slice(1).map(value => <option key={value} value={value}>{label(value, language)}</option>);
+  const step = form.salaryUnit === 'hour' ? 0.01 : 1;
+  return <div className="dashboard page-width">
+    <div className="dashboard-head">
+      <div><div className="eyebrow">{c.heading}</div><h1>{c.hello} {account.name.split(' ')[0]} <span aria-hidden="true" className="wave">✳</span></h1><p>{account.company}</p></div>
+      <button className="btn btn-line" type="button" onClick={onLogout}><LogOut size={17} /> {c.signOut}</button>
+    </div>
+    {!account.approved && <div className="review-alert"><ShieldCheck size={22} /><div><strong>{c.verification}</strong><p>{c.verificationText}</p></div></div>}
+    {loading ? <p role="status">{c.loading}</p> : loadError != null ? <>
+      <p className="error" role="alert">{errorText(loadError, language, c.loadError)}</p>
+      <ActionButton onClick={() => { setLoading(true); void refresh(); }}>{c.retry}</ActionButton>
+    </> : <>
+      <div className="stats-grid">
+        <div><span>{c.created}</span><strong>{jobs.length}</strong><BriefcaseBusiness size={24} /></div>
+        <div><span>{c.published}</span><strong>{jobs.filter(j => j.status === 'published').length}</strong><Globe2 size={24} /></div>
+        <div><span>{c.received}</span><strong>{applications.length}</strong><Users size={24} /></div>
+      </div>
+      <div className="dashboard-toolbar">
+        <div className="tab-bar">
+          <button className={tab === 'jobs' ? 'active' : ''} aria-pressed={tab === 'jobs'} onClick={() => setTab('jobs')} type="button">{c.jobs}</button>
+          <button className={tab === 'applications' ? 'active' : ''} aria-pressed={tab === 'applications'} onClick={() => setTab('applications')} type="button">{c.applications} <span>{applications.length}</span></button>
+        </div>
+        <ActionButton disabled={busy} onClick={() => edit()}>{c.create} <ArrowRight size={17} /></ActionButton>
+      </div>
+      {tab === 'jobs' && (jobs.length === 0
+        ? <Empty title={c.noJobs} text={c.firstDraft}><ActionButton onClick={() => edit()}>{c.firstJob} <ArrowRight size={16} /></ActionButton></Empty>
+        : <div className="dashboard-list">{jobs.map(job => {
+          const published = job.status === 'published';
+          const action = published ? c.unpublish : c.publish;
+          return <div className="dashboard-item" key={job.id}>
+            <div className="company-icon" aria-hidden="true">{job.company.slice(0, 1)}</div>
+            <div className="dashboard-item-text"><h3>{job.title}</h3><p>{job.location} · {catalogLabel('types', job.type, language)} · {when(job.createdAt, language)}</p></div>
+            <span className={published ? 'status live' : 'status'}>{published ? c.live : job.reviewStatus === 'approved' ? c.approved : job.reviewStatus === 'rejected' ? c.rejected : c.pending}</span>
+            <button className="text-link" aria-label={c.edit + ' – ' + job.title} disabled={busy} onClick={() => edit(job)} type="button">{c.edit}</button>
+            <button className="btn btn-small" aria-label={action + ' – ' + job.title} disabled={busy || (!published && (!account.approved || job.reviewStatus !== 'approved'))} onClick={() => void toggle(job)} type="button">{action}</button>
+          </div>;
+        })}</div>)}
+      {tab === 'applications' && (applications.length === 0
+        ? <Empty title={c.noApplications} text={c.applicationHint} />
+        : <div className="dashboard-list">{applications.map(a => <article className="application-row" key={a.id}>
+          <div className="application-symbol"><Mail size={20} /></div>
+          <div>
+            <h3>{a.name}</h3>
+            <p>{jobTitles.get(a.jobId) || c.archived} · {when(a.createdAt, language)}</p>
+            <a href={'mailto:' + encodeURIComponent(a.email).replace('%40', '@')}>{a.email}</a>
+            <p className="application-message">{a.message}</p>
+            <label className="application-state">{c.status}
+              <select aria-label={c.status + ' – ' + a.name} value={a.status || 'received'} disabled={busy} onChange={e => void reviewApplication(a, e.target.value as ApplicationStatus)}>
+                {states.map(status => <option key={status} value={status}>{statusLabel(status, language)}</option>)}
+              </select>
+            </label>
+            {a.resumeUrl && <a href={a.resumeUrl} target="_blank" rel="noopener noreferrer" aria-label={c.resume + ' – ' + a.name + ' (' + c.newTab + ')'}>{c.resume} <ArrowUpRight size={13} /></a>}
+          </div>
+        </article>)}</div>)}
+    </>}
+    {editor && <Modal language={language} title={editing ? c.editTitle : c.newTitle} onClose={() => { if (!pending) setEditor(false); }}>
+      <form className="form-stack" onSubmit={save} aria-busy={pending}>
+        <label>{c.title}<input required minLength={5} maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></label>
+        <label>{c.location}<input required minLength={2} maxLength={100} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} /></label>
+        <div className="form-two">
+          <label>{c.sector}<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{options(categories)}</select></label>
+          <label>{c.contract}<select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>{options(types)}</select></label>
+        </div>
+        <label>{c.mode}<select value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value })}>{options(modes)}</select></label>
+        <label>{c.pay}
+          <select required={form.salaryMin != null || form.salaryMax != null} value={form.salaryUnit ?? ''} aria-describedby="pay-hint" onChange={e => setForm({ ...form, salaryUnit: e.target.value === 'hour' || e.target.value === 'year' ? e.target.value : null })}>
+            <option value="">{c.noUnit}</option><option value="hour">{c.hour}</option><option value="year">{c.year}</option>
+          </select>
+          <small id="pay-hint">{c.payHint}</small>
+        </label>
+        <div className="form-two">
+          <label>{c.min}<input min={0} max={10000000} type="number" step={step} value={form.salaryMin ?? ''} onChange={e => setForm({ ...form, salaryMin: e.target.value === '' ? null : Number(e.target.value) })} /></label>
+          <label>{c.max}<input min={0} max={10000000} type="number" step={step} value={form.salaryMax ?? ''} onChange={e => setForm({ ...form, salaryMax: e.target.value === '' ? null : Number(e.target.value) })} /></label>
+        </div>
+        <label>{c.description}
+          <textarea required minLength={50} maxLength={6000} rows={8} aria-describedby="job-hint" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+          <small id="job-hint">{c.descriptionHint}</small>
+        </label>
+        <label>{c.skills}
+          <input value={skills} aria-describedby="skills-hint" onChange={e => setSkills(e.target.value)} />
+          <small id="skills-hint">{c.skillHint}</small>
+        </label>
+        {editing && <p className="review-alert compact"><ShieldCheck size={18} /> {c.review}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        <ActionButton type="submit" disabled={pending}>{pending ? c.saving : c.save} <Check size={17} /></ActionButton>
+      </form>
+    </Modal>}
   </div>;
 }
+
 function Privacy({ back, language }: { back: () => void; language: Language }) {
   const c = flowCopy[language].privacy;
-  return <main className="policy page-width"><button className="text-link" onClick={back} type="button"><ArrowLeft size={16} /> {c.back}</button><div className="eyebrow">{c.eyebrow}</div><h1>{c.title}</h1><p>{c.intro}</p>
+  return <main className="policy page-width"><button className="text-link" onClick={back} type="button"><ArrowLeft size={16} /> {c.back}</button><div className="eyebrow">{c.eyebrow}</div><h1>{c.title}</h1>
+    <PolicyBody language={language} />
+  </main>;
+}
+function PolicyDetails({ title, language }: { title: string; language: Language }) {
+  return <details className="inline-policy"><summary>{title}</summary><PolicyBody language={language} /></details>;
+}
+function PolicyBody({ language }: { language: Language }) {
+  const c = flowCopy[language].privacy;
+  return <><p>{c.intro}</p>
     <h2>{c.responsibleTitle}</h2><p>{c.responsible}</p>
     <h2>{c.collectTitle}</h2><p>{c.collect}</p>
     <h2>{c.whyTitle}</h2><p>{c.why}</p>
     <h2>{c.retentionTitle}</h2><p>{c.retention}</p>
     <h2>{c.rightsTitle}</h2><ul className="policy-rights">{c.rights.map(right => <li key={right}>{right}</li>)}</ul><p>{c.rightsNote}</p>
     <h2>{c.securityTitle}</h2><p>{c.security}</p>
-  </main>;
+  </>;
 }
-function Withdraw({ value, back }: { value: string; back: () => void }) {
+function Withdraw({ value, back, language, readOnly }: { language: Language; readOnly: boolean; value: string; back: () => void }) {
+  const t = (key: Parameters<typeof message>[1]) => message(language, key);
   const [working, setWorking] = useState(false);
-  const [result, setResult] = useState('');
+  const [removed, setRemoved] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [statusInfo, setStatusInfo] = useState<{ status: ApplicationStatus; statusUpdatedAt: string } | null>(null);
-  const [statusError, setStatusError] = useState('');
+  const [statusError, setStatusError] = useState<'invalid' | 'expired' | ''>('');
   useEffect(() => {
     const separator = value.indexOf('.');
-    if (separator < 0) { setStatusError('Lien de suivi invalide.'); return; }
+    if (separator <= 0 || separator === value.length - 1) { setStatusError('invalid'); return; }
     let active = true;
     api.applicationStatus(value.slice(0, separator), value.slice(separator + 1))
       .then(data => { if (active) setStatusInfo(data); })
-      .catch(() => { if (active) setStatusError('Statut indisponible ou lien expiré.'); });
+      .catch(() => { if (active) setStatusError('expired'); });
     return () => { active = false; };
   }, [value]);
   async function withdraw() {
     const separator = value.indexOf('.');
-    if (separator < 0) return setResult('Lien invalide.');
+    if (separator <= 0 || readOnly || !statusInfo) return;
     const id = value.slice(0, separator), secret = value.slice(separator + 1);
-    setWorking(true);
-    try { await api.withdraw(id, secret); setStatusInfo(null); setResult('Votre candidature a été retirée de la plateforme.'); }
-    catch (err) { setResult(err instanceof Error ? err.message : 'Retrait impossible.'); }
+    setWorking(true); setFailed(false);
+    try { await api.withdraw(id, secret); setStatusInfo(null); setRemoved(true); }
+    catch { setFailed(true); }
     finally { setWorking(false); }
   }
-  return <main className="withdraw page-width"><div className="form-note"><LockKeyhole size={26} /><h1>Suivre ou retirer ma candidature</h1><p>Seul votre lien privé permet de consulter le statut de votre dossier. Le nouveau lien conserve son jeton après le symbole #, sans l'envoyer au serveur pendant la navigation. Aucun courriel automatique n’est envoyé.</p>{statusInfo && !result && <p className="candidate-status" role="status"><strong>{applicationStatusLabels[statusInfo.status]}</strong><span>Dernière mise à jour : {when(statusInfo.statusUpdatedAt)}</span></p>}{statusError && !result && <p role="status">{statusError}</p>}<p>Le retrait supprime les renseignements de votre candidature stockés sur EMPLOIDIRECT.CA. Il ne peut pas annuler une copie déjà consultée ou conservée par l’employeur.</p>{result ? <p role="status">{result}</p> : <ActionButton disabled={working} onClick={withdraw}>{working ? 'Retrait en cours…' : 'Confirmer le retrait'} <ArrowRight size={17} /></ActionButton>}<button type="button" className="text-link" onClick={back}>Retour aux offres</button></div></main>;
+  return <main className="withdraw page-width"><div className="form-note">
+    <LockKeyhole size={26} /><h1>{t('track')}</h1><p>{t('private')}</p>
+    {statusInfo && <p className="candidate-status" role="status"><strong>{statusLabel(statusInfo.status, language)}</strong>
+      <span>{t('updated')} {when(statusInfo.statusUpdatedAt, language)}</span></p>}
+    {statusError && <p role="status">{t(statusError)}</p>}
+    {failed && <p role="alert">{t('failed')}</p>}
+    {removed && <p role="status">{t('removed')}</p>}
+    {statusInfo && (readOnly ? <p>{t('inactive')}</p> : <>
+      <p>{t('warning')}</p>
+      <ActionButton disabled={working} onClick={withdraw}>{working ? t('working') : t('withdraw')} <ArrowRight size={17} /></ActionButton>
+    </>)}
+    <button type="button" className="text-link" onClick={back}>{flowCopy[language].privacy.back}</button>
+  </div></main>;
 }
 export default function App() {
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const [helpOpen, setHelpOpen] = useState(false);
   const copy = navigationCopy[language];
   const home = homeCopy[language];
+  const t = (key: Parameters<typeof message>[1]) => message(language, key);
+  const [copyUrl, setCopyUrl] = useState('');
+  useEffect(() => { document.title = 'EMPLOIDIRECT.CA — ' + home.footerA; }, [home]);
   useEffect(() => { document.documentElement.lang = language === 'fr' ? 'fr-CA' : language; try { localStorage.setItem(languageKey, language); } catch { /* unavailable */ } }, [language]);
-  const [view, setView] = useState<'jobs' | 'employer' | 'privacy' | 'withdraw'>(() => location.hash === '#confidentialite' ? 'privacy' : location.hash.startsWith('#suivi=') || new URLSearchParams(location.search).has('retrait') ? 'withdraw' : 'jobs');
+  const [view, setView] = useState<'jobs' | 'employer' | 'privacy' | 'withdraw'>(() => {
+    if (location.hash.startsWith('#suivi=') || new URLSearchParams(location.search).has('retrait')) return 'withdraw';
+    const route = location.pathname.replace(/\/$/, '');
+    if (location.hash === '#confidentialite' || route === '/confidentialite') return 'privacy';
+    return route === '/employeur' ? 'employer' : 'jobs';
+  });
   const [menu, setMenu] = useState(false);
   const [initialSearch] = useState(() => parseSearchCriteria(window.location.search));
   const [query, setQuery] = useState(initialSearch.q);
@@ -434,7 +593,7 @@ export default function App() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [saved, setSaved] = useState<string[]>(() => {
     try {
       const values = JSON.parse(localStorage.getItem('ed-saved') || '[]') as unknown;
@@ -461,13 +620,13 @@ export default function App() {
     } catch { /* storage unavailable */ }
   }, [account]);
   useEffect(() => {
-    if (previewOnly || account || view !== 'jobs') { setSignupOpen(false); return; }
+    if (previewOnly || account || view !== 'jobs' || detail || apply || helpOpen || menu || copyUrl) { setSignupOpen(false); return; }
     try {
       if (localStorage.getItem(registeredEmployerKey) === 'true' || localStorage.getItem(signupDismissedKey) === 'true') return;
     } catch { /* storage unavailable */ }
     const timer = window.setTimeout(() => setSignupOpen(true), 1200);
     return () => window.clearTimeout(timer);
-  }, [previewOnly, account, view]);
+  }, [previewOnly, account, view, detail, apply, helpOpen, menu, copyUrl]);
   useEffect(() => {
     let active = true;
     api.meta().then(({ previewReadOnly }) => {
@@ -478,9 +637,9 @@ export default function App() {
   useEffect(() => { api.me().then(({ user }) => setAccount(user)).catch(() => setConnected(false)); }, []);
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('offre');
-    if (!id || !/^[a-zA-Z0-9-]{1,64}$/.test(id)) return;
+    if (view !== 'jobs' || !id || !/^[a-zA-Z0-9-]{1,64}$/.test(id)) return;
     let active = true;
-    api.job(id).then(({ job }) => { if (active) setDetail(job); }).catch(() => {});
+    api.job(id).then(({ job }) => { if (active) { setHelpOpen(false); setCopyUrl(''); setDetail(job); } }).catch(() => { if (active) setToast(t('unavailable')); });
     return () => { active = false; };
   }, []);
   useEffect(() => {
@@ -493,11 +652,11 @@ export default function App() {
     if (salaryUnit) params.set('salaryUnit', salaryUnit);
     if (salaryUnit && minSalary) params.set('minSalary', minSalary);
     if (postedWithin) params.set('postedWithin', postedWithin);
-    if (sort !== 'recent' && salaryUnit) params.set('sort', sort);
+    if (sort === 'relevance' || (sort !== 'recent' && salaryUnit)) params.set('sort', sort);
     if (favoritesOnly) params.set('savedIds', saved.join(','));
     let active = true;
-    setLoading(true); setLoadError('');
-    api.jobs(params).then(response => { if (active) { setJobs(response.jobs); setTotal(response.total); setConnected(true); } }).catch(e => { if (active) { setLoadError(e instanceof Error ? e.message : 'Erreur de chargement.'); setConnected(false); } }).finally(() => { if (active) setLoading(false); });
+    setLoading(true); setLoadError(null);
+    api.jobs(params).then(response => { if (active) { setJobs(response.jobs); setTotal(response.total); setConnected(true); } }).catch(e => { if (active) { setLoadError(e); setConnected(false); } }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [searched, category, type, mode, salaryUnit, minSalary, postedWithin, sort, favoritesOnly, saved, page]);
   useEffect(() => { try { localStorage.setItem('ed-saved', JSON.stringify(saved)); } catch { /* storage unavailable */ } }, [saved]);
@@ -509,7 +668,15 @@ export default function App() {
   }, [toast]);
   const matchingJobs = jobs; // The API applies savedIds BEFORE pagination.
   const filtersSet = Boolean(category || type || mode || salaryUnit || minSalary || postedWithin || sort !== 'recent' || searched.q || searched.location || favoritesOnly);
-  function navigate(to: typeof view) { setView(to); setMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function navigate(to: typeof view, anchor?: 'secteurs' | 'offres') {
+    if (to !== 'withdraw') {
+      const route = to === 'employer' ? '/employeur' : to === 'privacy' ? '/confidentialite' : '/';
+      history.replaceState({}, '', route);
+    }
+    setView(to); setMenu(false);
+    if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView());
+    else window.scrollTo({ top: 0 });
+  }
   function search(e: FormEvent) { e.preventDefault(); setPage(1); setSearched({ q: query.trim(), location: locationInput.trim() }); document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' }); }
   function reset() {
     setQuery(''); setLocationInput(''); setSearched({ q: '', location: '' });
@@ -517,20 +684,27 @@ export default function App() {
     setPostedWithin(''); setSort('recent'); setFavoritesOnly(false); setPage(1);
   }
   function toggleSave(id: string) {
-    if (!saved.includes(id) && saved.length >= 100) return setToast('Maximum de 100 offres sauvegardées sur cet appareil.');
+    if (!saved.includes(id) && saved.length >= 100) return setToast(t('maxSaved'));
     setSaved(old => old.includes(id) ? old.filter(item => item !== id) : [...old, id]);
     setPage(1);
   }
   function activeSearch(): SearchCriteria {
     return { q: searched.q, location: searched.location, category, type, mode, salaryUnit, minSalary, postedWithin, sort };
   }
+  function searchName(c: SearchCriteria) {
+    return [c.q, c.location, label(c.category, language), label(c.type, language), label(c.mode, language),
+      c.salaryUnit === 'year' ? home.yearly : c.salaryUnit === 'hour' ? home.hourly : '', c.minSalary,
+      c.postedWithin === '7' ? home.last7 : c.postedWithin === '30' ? home.last30 : '',
+      c.sort === 'relevance' ? t('relevance') : c.sort === 'salary-desc' ? home.salaryDesc : c.sort === 'salary-asc' ? home.salaryAsc : ''
+    ].filter(Boolean).join(' · ').slice(0, 70) || t('custom');
+  }
   function saveSearch() {
-    if (!filtersSet || favoritesOnly) return setToast('Sélectionnez des critères de recherche pour les enregistrer.');
+    if (!filtersSet || favoritesOnly) return setToast(t('criteria'));
     const criteria = activeSearch();
-    const label = [criteria.q, criteria.location, criteria.category, criteria.salaryUnit === 'year' ? 'Salaire annuel' : criteria.salaryUnit === 'hour' ? 'Salaire horaire' : ''].filter(Boolean).join(' · ').slice(0, 70) || 'Recherche personnalisée';
+    const label = searchName(criteria);
     const key = serializeSearchCriteria(criteria).toString();
     setSavedSearches(old => [{ id: crypto.randomUUID(), label, criteria }, ...old.filter(item => serializeSearchCriteria(item.criteria).toString() !== key)].slice(0, 5));
-    setToast('Recherche sauvegardée sur cet appareil, sans courriel.');
+    setToast(t('saved'));
   }
   function restoreSearch(item: SavedSearch) {
     const c = item.criteria;
@@ -543,10 +717,10 @@ export default function App() {
   async function copySearchLink() {
     const url = new URL('/', window.location.origin);
     url.search = serializeSearchCriteria(activeSearch()).toString();
-    try { await navigator.clipboard.writeText(url.toString()); setToast('Lien de recherche copié dans le presse-papiers.'); }
-    catch { setToast('Copie indisponible. Utilisez le partage du navigateur.'); }
+    try { await navigator.clipboard.writeText(url.toString()); setToast(t('copied')); }
+    catch { setCopyUrl(url.toString()); }
   }
-  async function logout() { try { await api.logout(); setAccount(null); setToast('Vous êtes déconnecté.'); } catch { setToast('Déconnexion impossible.'); } }
+  async function logout() { try { await api.logout(); setAccount(null); setToast(t('logout')); } catch { setToast(t('logoutFailed')); } }
   function dismissSignup() {
     setSignupOpen(false);
     try { localStorage.setItem(signupDismissedKey, 'true'); } catch { /* storage unavailable */ }
@@ -564,21 +738,22 @@ export default function App() {
     setSignupOpen(false);
     setRegisterIntent(false);
   }
-  return <div className="app-shell">{previewOnly && <div className="preview-banner"><ShieldCheck size={16}/> Prévisualisation technique — aucune candidature ni inscription acceptée. <a href="https://github.com/takatakca/EMPLOIDIRECT.CA" target="_blank" rel="noopener noreferrer">Code source <ArrowUpRight size={14}/></a></div>}<header className="site-header"><div className="page-width header-inner"><button className="logo-button" onClick={() => navigate('jobs')} type="button" aria-label="EMPLOIDIRECT.CA — accueil"><IconBrand /></button><nav aria-label="Navigation principale" className={menu ? 'open' : ''}><button type="button" className={view === 'jobs' ? 'nav-active' : ''} onClick={() => navigate('jobs')}>{copy.jobs}</button><button type="button" onClick={() => { navigate('jobs'); document.querySelector('#secteurs')?.scrollIntoView({ behavior: 'smooth' }); }}>{copy.sectors}</button><button type="button" className={view === 'employer' ? 'nav-active' : ''} onClick={() => navigate('employer')}>{copy.employers}</button></nav><div className="header-actions"><button className="favorites-trigger" aria-label="Voir les favoris" type="button" onClick={() => { navigate('jobs'); setFavoritesOnly(true); document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' }); }}><Bookmark size={19} /> <span>{saved.length}</span></button><button className="header-employer" type="button" onClick={() => navigate('employer')}>{account ? copy.account : copy.space} <ArrowUpRight size={16} /></button></div><select className="ed-language" aria-label={copy.language} value={language} onChange={e => setLanguage(e.target.value as Language)}><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select><button type="button" className="mobile-menu" aria-label="Ouvrir le menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={23} /> : <Menu size={23} />}</button></div></header>
-    {view === 'employer' ? previewOnly ? <main className="preview-portal page-width"><ShieldCheck size={44}/><div className="eyebrow">MODE APERÇU</div><h1>Votre espace employeur arrive.</h1><p>Cette prévisualisation permet de découvrir la plateforme. Les comptes, publications et candidatures seront activés uniquement sur un hébergement de production avec stockage persistant et configuration de sécurité validée.</p><ActionButton variant="secondary" onClick={() => navigate('jobs')}>Explorer la plateforme <ArrowRight size={18}/></ActionButton></main> : account ? <EmployerDashboard account={account} onLogout={logout} toast={setToast} /> : <main className="page-width employer-view"><AuthPanel onLogin={setAccount} toast={setToast} language={language} initialRegister={registerIntent} onRegistered={markRegistered} openPrivacy={() => navigate('privacy')} /></main> : view === 'privacy' ? <Privacy back={() => navigate('jobs')} language={language} /> : view === 'withdraw' ? <Withdraw value={location.hash.startsWith('#suivi=') ? location.hash.slice('#suivi='.length) : new URLSearchParams(location.search).get('retrait') || ''} back={() => { history.replaceState({}, '', '/'); navigate('jobs'); }} /> : <main>
-      <section className="hero"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="page-width hero-inner"><div className="hero-left"><div className="hero-kicker"><span className="kicker-light" /> {home.kicker}</div><h1>{home.titleA}<br />{home.titleB} <span>{home.titleC}<span className="title-period">.</span></span></h1><p>{home.intro}</p><form className="hero-search" onSubmit={search}><label className="search-keyword"><Search size={22} /><span><small>{home.what}</small><input value={query} onChange={e => setQuery(e.target.value)} placeholder={home.whatHint} /></span></label><div className="field-separator"/><label className="search-location"><MapPin size={21} /><span><small>{home.where}</small><input value={locationInput} onChange={e => setLocationInput(e.target.value)} placeholder={home.whereHint} /></span></label><button className="search-submit" type="submit">{home.search} <ArrowRight size={18} /></button></form><div className="hero-extras">{home.extras.map(extra => <span key={extra}><CheckCircle2 size={16} /> {extra}</span>)}</div></div><div className="hero-art" aria-hidden="true"><div className="hero-float float-top"><span className="floating-icon"><Sparkles size={22}/></span><span><strong>{home.floatA}</strong><small>{home.floatAText}</small></span></div><div className="hero-main-art"><div className="art-grid"/><div className="art-circle outer"/><div className="art-circle middle"/><div className="art-circle inner"/><div className="art-center"><BriefcaseBusiness size={94} strokeWidth={1.2}/></div><span className="art-star star-one">✦</span><span className="art-star star-two">✳</span><span className="art-line"/></div><div className="hero-float float-bottom"><span className="floating-icon blue"><ShieldCheck size={22}/></span><span><strong>{home.floatB}</strong><small>{home.floatBText}</small></span></div></div></div></section>
+  return <div className="app-shell">{previewOnly && <div className="preview-banner"><ShieldCheck size={16}/> {t('preview')} <a href="https://github.com/takatakca/EMPLOIDIRECT.CA" target="_blank" rel="noopener noreferrer">{t('source')} <ArrowUpRight size={14}/></a></div>}<header className="site-header"><div className="page-width header-inner"><button className="logo-button" onClick={() => navigate('jobs')} type="button" aria-label={copy.homeAria}><IconBrand /></button><nav aria-label={copy.navAria} className={menu ? 'open' : ''}><button type="button" className={view === 'jobs' ? 'nav-active' : ''} onClick={() => navigate('jobs')}>{copy.jobs}</button><button type="button" onClick={() => { navigate('jobs', 'secteurs'); }}>{copy.sectors}</button><button type="button" className={view === 'employer' ? 'nav-active' : ''} onClick={() => navigate('employer')}>{copy.employers}</button></nav><div className="header-actions"><button className="favorites-trigger" aria-label={copy.favoritesAria} type="button" onClick={() => { setPage(1); setFavoritesOnly(true); navigate('jobs', 'offres'); }}><Bookmark size={19} /> <span>{saved.length}</span></button><button className="header-employer" type="button" onClick={() => navigate('employer')}>{account ? copy.account : copy.space} <ArrowUpRight size={16} /></button></div><select className="ed-language" aria-label={copy.language} value={language} onChange={e => setLanguage(e.target.value as Language)}><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select><button type="button" className="mobile-menu" aria-label={menu ? copy.close : copy.menuAria} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={23} /> : <Menu size={23} />}</button></div></header>
+    {view === 'employer' ? previewOnly ? <main className="preview-portal page-width"><ShieldCheck size={44}/><h1>{t('portal')}</h1><p>{t('portalText')}</p><ActionButton variant="secondary" onClick={() => navigate('jobs', 'offres')}>{home.browse} <ArrowRight size={18}/></ActionButton></main> : account ? <EmployerDashboard language={language} account={account} onLogout={logout} toast={setToast} /> : <main className="page-width employer-view"><AuthPanel onLogin={setAccount} toast={setToast} language={language} initialRegister={registerIntent} onRegistered={markRegistered} /></main> : view === 'privacy' ? <Privacy back={() => navigate('jobs')} language={language} /> : view === 'withdraw' ? <Withdraw language={language} readOnly={previewOnly} value={location.hash.startsWith('#suivi=') ? location.hash.slice('#suivi='.length) : new URLSearchParams(location.search).get('retrait') || ''} back={() => { history.replaceState({}, '', '/'); navigate('jobs'); }} /> : <main>
+      <section className="hero"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="page-width hero-inner"><div className="hero-left"><div className="hero-kicker"><span className="kicker-light" /> {home.kicker}</div><h1>{home.titleA}<br />{home.titleB} <span>{home.titleC}<span className="title-period">.</span></span></h1><p>{home.intro}</p><form className="hero-search" onSubmit={search}><label className="search-keyword"><Search size={22} /><span><small>{home.what}</small><input maxLength={80} value={query} onChange={e => setQuery(e.target.value)} placeholder={home.whatHint} /></span></label><div className="field-separator"/><label className="search-location"><MapPin size={21} /><span><small>{home.where}</small><input maxLength={80} value={locationInput} onChange={e => setLocationInput(e.target.value)} placeholder={home.whereHint} /></span></label><button className="search-submit" type="submit">{home.search} <ArrowRight size={18} /></button></form><div className="hero-extras">{home.extras.map(extra => <span key={extra}><CheckCircle2 size={16} /> {extra}</span>)}</div></div><div className="hero-art" aria-hidden="true"><div className="hero-float float-top"><span className="floating-icon"><Sparkles size={22}/></span><span><strong>{home.floatA}</strong><small>{home.floatAText}</small></span></div><div className="hero-main-art"><div className="art-grid"/><div className="art-circle outer"/><div className="art-circle middle"/><div className="art-circle inner"/><div className="art-center"><BriefcaseBusiness size={94} strokeWidth={1.2}/></div><span className="art-star star-one">✦</span><span className="art-star star-two">✳</span><span className="art-line"/></div><div className="hero-float float-bottom"><span className="floating-icon blue"><ShieldCheck size={22}/></span><span><strong>{home.floatB}</strong><small>{home.floatBText}</small></span></div></div></div></section>
       <section className="quick-strip"><div className="page-width quick-inner"><span><Sparkles size={19}/> {home.strip}</span><span className="quick-divider"/><p>{home.stripText}</p><button type="button" onClick={() => document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' })}>{home.browse} <ArrowDown size={16} /></button></div></section>
-      <section id="secteurs" className="sectors-section page-width"><div className="section-header"><div><div className="eyebrow">{home.sectorsEyebrow}</div><h2>{home.sectorsTitle} <em>{home.sectorsEm}</em></h2></div><p>{home.sectorsText}</p></div><div className="sector-grid">{categoryCards.map(({ name, note, icon: Icon }, index) => <button className={`sector-card sector-${index}`} type="button" key={name} onClick={() => { setCategory(name); setPage(1); document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' }); }}><div className="sector-icon"><Icon size={29} strokeWidth={1.6}/></div><div><strong>{name}</strong><span>{note}</span></div><ArrowUpRight size={19}/></button>)}</div></section>
-      <section className="jobs-section" id="offres"><div className="page-width"><div className="section-header listing-header"><div><div className="eyebrow">{home.jobsEyebrow}</div><h2>{home.jobsTitle} <em>{home.jobsEm}</em></h2></div><p>{home.jobsText}</p></div><div className="list-layout"><aside className="filter-pane"><div className="filter-heading"><strong><SlidersHorizontal size={19}/> {home.refine}</strong>{filtersSet && <button type="button" onClick={reset}>{home.clear}</button>}</div><label>{home.sector}<div className="select-wrap"><select value={category} onChange={e => { setCategory(e.target.value); setPage(1); }}>{categories.map((c, i) => <option key={c} value={i === 0 ? '' : c}>{i === 0 ? home.allSectors : c}</option>)}</select><ChevronDown size={17}/></div></label><label>{home.contract}<div className="select-wrap"><select value={type} onChange={e => { setType(e.target.value); setPage(1); }}>{types.map((t, i) => <option key={t} value={i === 0 ? '' : t}>{i === 0 ? home.allContracts : t}</option>)}</select><ChevronDown size={17}/></div></label><label>{home.workMode}<div className="select-wrap"><select value={mode} onChange={e => { setMode(e.target.value); setPage(1); }}>{modes.map((m, i) => <option key={m} value={i === 0 ? '' : m}>{i === 0 ? home.allModes : m}</option>)}</select><ChevronDown size={17}/></div></label><label>{home.pay}<div className="select-wrap"><select aria-label={home.payUnit} value={salaryUnit} onChange={e => { const unit = e.target.value === 'hour' || e.target.value === 'year' ? e.target.value : ''; setSalaryUnit(unit); setMinSalary(''); setSort('recent'); setPage(1); }}><option value="">{home.allPay}</option><option value="year">{home.yearly}</option><option value="hour">{home.hourly}</option></select><ChevronDown size={17}/></div></label><label>{home.minimum}<input className="salary-filter-input" type="number" min={0} max={10000000} step={salaryUnit === 'hour' ? '0.01' : '1'} disabled={!salaryUnit} value={minSalary} placeholder={salaryUnit === 'hour' ? 'Ex. 29.50' : 'Ex. 65000'} onChange={e => { setMinSalary(e.target.value); setPage(1); }} /><small className="filter-hint">{home.minimumHint}</small></label><label>{home.posted}<div className="select-wrap"><select value={postedWithin} onChange={e => { setPostedWithin(e.target.value === '7' || e.target.value === '30' ? e.target.value : ''); setPage(1); }}><option value="">{home.allDates}</option><option value="7">{home.last7}</option><option value="30">{home.last30}</option></select><ChevronDown size={17}/></div></label><button className={`saved-filter ${favoritesOnly ? 'active' : ''}`} type="button" onClick={() => { setFavoritesOnly(!favoritesOnly); setPage(1); }}><Bookmark size={18} /> {home.savedJobs} <span>{saved.length}</span></button><div className="search-presets"><strong>{home.mySearches}</strong><button type="button" onClick={saveSearch}>{home.saveCriteria}</button><button type="button" onClick={() => { void copySearchLink(); }}>{home.copyLink}</button>{savedSearches.length > 0 && <ul>{savedSearches.map(item => <li key={item.id}><button type="button" onClick={() => restoreSearch(item)} title={item.label}>{item.label}</button><button type="button" className="remove-preset" aria-label={`${home.removeSearch} ${item.label}`} onClick={() => setSavedSearches(old => old.filter(row => row.id !== item.id))}><X size={15} /></button></li>)}</ul>}<small>{home.localOnly}</small></div><div className="aside-callout"><div><Sparkles size={23}/></div><strong>{home.calloutTitle}</strong><p>{home.calloutText}</p><button type="button" onClick={reset}>{home.allJobs} <ArrowRight size={15}/></button></div></aside><div className="results-pane"><div className="results-toolbar"><div><Filter size={18}/><strong>{loading ? home.loading : home.count(total)}</strong> <span>{home.matching}</span></div><label className="results-sort">{home.sort} <select aria-label={home.sortLabel} value={sort} onChange={e => { setSort(e.target.value as SearchSort); setPage(1); }}><option value="recent">{home.recent}</option><option value="salary-desc" disabled={!salaryUnit}>{home.salaryDesc}</option><option value="salary-asc" disabled={!salaryUnit}>{home.salaryAsc}</option></select></label></div>{loadError && <div className="error-panel" role="alert"><strong>{home.loadFailed}</strong><p>{loadError}</p><button type="button" onClick={() => setSearched({ ...searched })}>{home.retry}</button></div>}{!loadError && (loading ? <div className="loading-list"><div/><div/><div/></div> : matchingJobs.length === 0 ? <Empty title={favoritesOnly ? home.emptySaved : total === 0 && !filtersSet ? home.emptyFirst : home.emptyNone} text={favoritesOnly ? home.emptySavedText : total === 0 && !filtersSet ? home.emptyFirstText : home.emptyNoneText}>{filtersSet && <ActionButton variant="secondary" onClick={reset}>{home.resetFilters} <ArrowRight size={16}/></ActionButton>}</Empty> : <><div className="job-grid">{matchingJobs.map(job => <JobCard key={job.id} job={job} saved={saved.includes(job.id)} toggleSave={() => toggleSave(job.id)} open={() => setDetail(job)} />)}</div>{total > 12 && <div className="pagination"><button type="button" disabled={page <= 1} onClick={() => { setPage(page - 1); document.querySelector('#offres')?.scrollIntoView(); }}>{home.previous}</button><span>{home.pageOf(page, Math.ceil(total / 12))}</span><button type="button" disabled={page >= Math.ceil(total / 12)} onClick={() => { setPage(page + 1); document.querySelector('#offres')?.scrollIntoView(); }}>{home.next}</button></div>}</>)}</div></div></div></section>
+      <section id="secteurs" className="sectors-section page-width"><div className="section-header"><div><div className="eyebrow">{home.sectorsEyebrow}</div><h2>{home.sectorsTitle} <em>{home.sectorsEm}</em></h2></div><p>{home.sectorsText}</p></div><div className="sector-grid">{categoryCards.map(({ name, icon: Icon }, index) => <button className={`sector-card sector-${index}`} type="button" key={name} onClick={() => { setCategory(name); setPage(1); document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' }); }}><div className="sector-icon"><Icon size={29} strokeWidth={1.6}/></div><div><strong>{label(name, language)}</strong><span>{sectorNotes[name][language]}</span></div><ArrowUpRight size={19}/></button>)}</div></section>
+      <section className="jobs-section" id="offres"><div className="page-width"><div className="section-header listing-header"><div><div className="eyebrow">{home.jobsEyebrow}</div><h2>{home.jobsTitle} <em>{home.jobsEm}</em></h2></div><p>{home.jobsText}</p></div><div className="list-layout"><aside className="filter-pane"><div className="filter-heading"><strong><SlidersHorizontal size={19}/> {home.refine}</strong>{filtersSet && <button type="button" onClick={reset}>{home.clear}</button>}</div><label>{home.sector}<div className="select-wrap"><select value={category} onChange={e => { setCategory(e.target.value); setPage(1); }}>{categories.map((c, i) => <option key={c} value={i === 0 ? '' : c}>{i === 0 ? home.allSectors : label(c, language)}</option>)}</select><ChevronDown size={17}/></div></label><label>{home.contract}<div className="select-wrap"><select value={type} onChange={e => { setType(e.target.value); setPage(1); }}>{types.map((t, i) => <option key={t} value={i === 0 ? '' : t}>{i === 0 ? home.allContracts : label(t, language)}</option>)}</select><ChevronDown size={17}/></div></label><label>{home.workMode}<div className="select-wrap"><select value={mode} onChange={e => { setMode(e.target.value); setPage(1); }}>{modes.map((m, i) => <option key={m} value={i === 0 ? '' : m}>{i === 0 ? home.allModes : label(m, language)}</option>)}</select><ChevronDown size={17}/></div></label><label>{home.pay}<div className="select-wrap"><select aria-label={home.payUnit} value={salaryUnit} onChange={e => { const unit = e.target.value === 'hour' || e.target.value === 'year' ? e.target.value : ''; setSalaryUnit(unit); setMinSalary(''); setSort(current => current === 'relevance' ? current : 'recent'); setPage(1); }}><option value="">{home.allPay}</option><option value="year">{home.yearly}</option><option value="hour">{home.hourly}</option></select><ChevronDown size={17}/></div></label><label>{home.minimum}<input className="salary-filter-input" type="number" min={0} max={10000000} step={salaryUnit === 'hour' ? '0.01' : '1'} disabled={!salaryUnit} value={minSalary} onChange={e => { setMinSalary(e.target.value); setPage(1); }} /><small className="filter-hint">{home.minimumHint}</small></label><label>{home.posted}<div className="select-wrap"><select value={postedWithin} onChange={e => { setPostedWithin(e.target.value === '7' || e.target.value === '30' ? e.target.value : ''); setPage(1); }}><option value="">{home.allDates}</option><option value="7">{home.last7}</option><option value="30">{home.last30}</option></select><ChevronDown size={17}/></div></label><button className={`saved-filter ${favoritesOnly ? 'active' : ''}`} type="button" onClick={() => { setFavoritesOnly(!favoritesOnly); setPage(1); }}><Bookmark size={18} /> {home.savedJobs} <span>{saved.length}</span></button><div className="search-presets"><strong>{home.mySearches}</strong><button type="button" onClick={saveSearch}>{home.saveCriteria}</button><button type="button" onClick={() => { void copySearchLink(); }}>{home.copyLink}</button>{savedSearches.length > 0 && <ul>{savedSearches.map(item => <li key={item.id}><button type="button" onClick={() => restoreSearch(item)} title={searchName(item.criteria)}>{searchName(item.criteria)}</button><button type="button" className="remove-preset" aria-label={`${home.removeSearch} ${searchName(item.criteria)}`} onClick={() => setSavedSearches(old => old.filter(row => row.id !== item.id))}><X size={15} /></button></li>)}</ul>}<small>{home.localOnly}</small></div><div className="aside-callout"><div><Sparkles size={23}/></div><strong>{home.calloutTitle}</strong><p>{home.calloutText}</p><button type="button" onClick={reset}>{home.allJobs} <ArrowRight size={15}/></button></div></aside><div className="results-pane"><div className="results-toolbar"><div role="status"><Filter size={18}/><strong>{loading ? home.loading : home.count(total)}</strong> <span>{home.matching}</span></div><label className="results-sort">{home.sort} <select aria-label={home.sortLabel} value={sort} onChange={e => { setSort(e.target.value as SearchSort); setPage(1); }}><option value="recent">{home.recent}</option><option value="relevance">{t('relevance')}</option><option value="salary-desc" disabled={!salaryUnit}>{home.salaryDesc}</option><option value="salary-asc" disabled={!salaryUnit}>{home.salaryAsc}</option></select></label></div>{Boolean(loadError) && <div className="error-panel" role="alert"><strong>{home.loadFailed}</strong><p>{errorText(loadError, language, home.offline)}</p><button type="button" onClick={() => setSearched({ ...searched })}>{home.retry}</button></div>}{!loadError && (loading ? <div className="loading-list"><div/><div/><div/></div> : matchingJobs.length === 0 ? <Empty title={favoritesOnly ? home.emptySaved : total === 0 && !filtersSet ? home.emptyFirst : home.emptyNone} text={favoritesOnly ? home.emptySavedText : total === 0 && !filtersSet ? home.emptyFirstText : home.emptyNoneText}>{filtersSet && <ActionButton variant="secondary" onClick={reset}>{home.resetFilters} <ArrowRight size={16}/></ActionButton>}</Empty> : <><div className="job-grid">{matchingJobs.map(job => <JobCard language={language} key={job.id} job={job} saved={saved.includes(job.id)} toggleSave={() => toggleSave(job.id)} open={() => setDetail(job)} />)}</div>{total > 12 && <div className="pagination"><button type="button" disabled={page <= 1} onClick={() => { setPage(page - 1); document.querySelector('#offres')?.scrollIntoView(); }}>{home.previous}</button><span>{home.pageOf(page, Math.ceil(total / 12))}</span><button type="button" disabled={page >= Math.ceil(total / 12)} onClick={() => { setPage(page + 1); document.querySelector('#offres')?.scrollIntoView(); }}>{home.next}</button></div>}</>)}</div></div></div></section>
       <section className="employer-cta"><div className="page-width cta-inner"><div className="cta-decoration" aria-hidden="true">✳</div><div><div className="eyebrow light">{home.ctaEyebrow}</div><h2>{home.ctaTitleA}<br />{home.ctaTitleB} <em>{home.ctaEm}</em></h2><p>{home.ctaText}</p></div><button className="cta-button" type="button" onClick={() => navigate('employer')}>{home.ctaButton} <ArrowUpRight size={19}/></button></div></section>
     </main>}
     <footer className="site-footer"><div className="page-width footer-main"><div className="footer-about"><IconBrand /><p>{home.footerA}<br />{home.footerB}</p></div><div className="footer-links"><strong>{home.explore}</strong><button type="button" onClick={() => navigate('jobs')}>{home.jobOffers}</button><button type="button" onClick={() => navigate('employer')}>{copy.space}</button></div><div className="footer-links"><strong>{home.information}</strong><button type="button" onClick={() => navigate('privacy')}>{copy.privacy}</button><a href="https://takatak.ca" target="_blank" rel="noopener noreferrer">GROUPE TAKATAK <ArrowUpRight size={13}/></a></div><div className="footer-badge"><ShieldCheck size={21}/><div><strong>{home.badge}</strong><p>{home.badgeText}</p></div></div></div><div className="page-width footer-bottom"><span>© {new Date().getFullYear()} EMPLOIDIRECT.CA. {home.rights}</span><span>{home.initiative}</span></div></footer>
-    {signupOpen && !previewOnly && !account && <Modal title={flowCopy[language].signup.title} onClose={dismissSignup}><div className="signup-prompt"><Building2 size={38}/><p>{flowCopy[language].signup.text}</p><div className="signup-actions"><ActionButton onClick={beginSignup}>{flowCopy[language].signup.cta} <ArrowRight size={17}/></ActionButton><button type="button" className="text-link" onClick={dismissSignup}>{flowCopy[language].signup.later}</button></div></div></Modal>}
-    {!detail && !apply && !helpOpen && !signupOpen && <button type="button" className="ed-help" onClick={() => setHelpOpen(true)}>{copy.help}</button>}
-    {helpOpen && <Modal title={copy.help} onClose={() => setHelpOpen(false)}><p>{copy.helpText}</p><ActionButton onClick={() => setHelpOpen(false)}>{copy.close}</ActionButton></Modal>}
+    {copyUrl && <Modal language={language} title={t('manualCopy')} onClose={() => setCopyUrl('')}><input className="manual-link" aria-label={t('manualCopy')} readOnly value={copyUrl} onFocus={e => e.target.select()} /></Modal>}
+    {signupOpen && !previewOnly && !account && !detail && !apply && !helpOpen && !copyUrl && view === 'jobs' && <Modal language={language} title={flowCopy[language].signup.title} onClose={dismissSignup}><div className="signup-prompt"><Building2 size={38}/><p>{flowCopy[language].signup.text}</p><div className="signup-actions"><ActionButton onClick={beginSignup}>{flowCopy[language].signup.cta} <ArrowRight size={17}/></ActionButton><button type="button" className="text-link" onClick={dismissSignup}>{flowCopy[language].signup.later}</button></div></div></Modal>}
+    {!detail && !apply && !helpOpen && !signupOpen && !copyUrl && <button type="button" className="ed-help" onClick={() => setHelpOpen(true)}>{copy.help}</button>}
+    {helpOpen && <Modal language={language} title={copy.help} onClose={() => setHelpOpen(false)}><p>{copy.helpText}</p><div className="help-safety"><ShieldCheck size={20}/><div><strong>{copy.safetyTitle}</strong><p>{copy.safetyText}</p></div></div><ActionButton onClick={() => setHelpOpen(false)}>{copy.close}</ActionButton></Modal>}
     {detail && <JobDetail job={detail} canApply={!previewOnly} language={language} close={() => setDetail(null)} apply={() => { if (!previewOnly) { setApply(detail); setDetail(null); } }} />}
-    {apply && !previewOnly && <ApplyModal job={apply} close={() => setApply(null)} toast={setToast} language={language} openPrivacy={() => navigate('privacy')} />}
-    {toast && <div className="toast" role="status"><CheckCircle2 size={18}/>{toast}<button type="button" aria-label="Fermer la notification" onClick={() => setToast('')}><X size={15}/></button></div>}
+    {apply && !previewOnly && <ApplyModal job={apply} close={() => setApply(null)} toast={setToast} language={language} />}
+    {toast && <div className="toast" role="status"><CheckCircle2 size={18}/>{toast}<button type="button" aria-label={copy.toastClose} onClick={() => setToast('')}><X size={15}/></button></div>}
     {!connected && <div className="offline-notice" role="status">{home.offline}</div>}
   </div>;
 }
