@@ -1,0 +1,28 @@
+# EMPLOIDIRECT — Task queue
+
+Dernière réconciliation : 2026-12-10 17:23 EST (America/Toronto)
+Dépôt : https://github.com/takatakca/EMPLOIDIRECT.CA — branche `main`.
+
+## Terminé et prouvé
+- PR #20 et #22 fusionnées; commits `017b477dd47d5e3ce8269fa888456d86eb28b48c` et `a6616e782d11a67a61a64b9fd0c9b0bbb68b13c5`.
+- Dernier commit documentaire observé : `ce9d35f56301210605c6e6964785b980c2745483`.
+- CI #48659234355 : validate/npm check, Docker, PostgreSQL integration + restore synthétique SUCCESS.
+- Preview guard #48658397224 SUCCESS sur PR #22; preview lecture seule.
+
+## Travaux réalisables sans accès de production
+- [ ] Compléter les libellés FR/EN/ES des taxonomies/cartes de secteurs, cartes d'offres, dates et labels UI.
+- [ ] Ajouter tests UI/localisation FR/EN/ES pour la page d'accueil et le dashboard employeur sans créer de données réelles.
+- [ ] Exécuter un nouveau preview guard sur la tête documentaire courante et consigner le SHA réellement déployé.
+- [ ] Réauditer le bundle public après le dernier merge depuis un runner réseau fonctionnel; ne pas activer les écritures.
+
+## Bloqué par accès/décision externe
+- [ ] Accès Coolify autorisé : application/service, branche, variables présentes (noms seulement), domaine, certificat et rollback.
+- [ ] PostgreSQL persistant déjà autorisé, sauvegarde chiffrée et restauration réelle isolée.
+- [ ] Contrat TAKATAK Auth maître versionné : discovery/client/audience/scopes/tenant/roles/révocation.
+- [ ] Dossier Loi 25 : identité légale, coordonnées vérifiées et canal effectif du responsable, EFVP, registre, ententes et approbations.
+- [ ] SMTP existant autorisé et approbation par envoi avant toute notification externe.
+- [ ] E2E commercial, DNS/TLS et GO propriétaire distinct avant toute collecte.
+- [ ] Synchroniser Drive lorsque le connecteur et le droit d'édition seront disponibles.
+
+## Garde-fous
+Aucun achat, paiement, service payant, secret, donnée réelle, candidature réelle, email externe, modification DNS ou ouverture de `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` sans autorisation explicite. Ne pas annoncer 100 %/LIVE commercial avant preuves.
