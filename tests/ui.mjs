@@ -19,7 +19,7 @@ const languages = [
   ['es', 'Buscar empleo', 'Tecnología', 'PANEL DEL EMPLEADOR', 'En revisión'],
 ];
 
-for (const width of [360, 1280]) test(`FR/EN/ES, relevance, consent and private draft at ${width}px`, async t => {
+for (const width of [320, 360, 1280]) test(`FR/EN/ES, relevance, consent and private draft at ${width}px`, async t => {
   const dir = await mkdtemp(join(tmpdir(), 'emploidirect-ui-'));
   const store = createStore(dir);
   const server = createApp({ store, production: false, previewReadOnly: false, origin: '' }).listen(0, '127.0.0.1');
@@ -44,12 +44,17 @@ for (const width of [360, 1280]) test(`FR/EN/ES, relevance, consent and private 
   await page.goto(origin + '/?q=marketing');
   for (const [locale, nav, sector] of languages) {
     await language.selectOption(locale);
-    if (width === 360) await page.locator('.mobile-menu').click();
+    if (width <= 360) await page.locator('.mobile-menu').click();
     await page.locator('nav').getByRole('button', { name: nav, exact: true }).waitFor();
-    if (width === 360) await page.locator('.mobile-menu').click();
+    if (width <= 360) await page.locator('.mobile-menu').click();
     assert.equal(await page.locator('.filter-pane option[value="Technologie"]').textContent(), sector);
     await page.locator('.sector-card').getByText(sector, { exact: true }).waitFor();
     await fits('home ' + locale);
+    const clipped = await page.locator('.header-inner button, .footer-links button, .footer-links a').evaluateAll(
+      controls => controls.filter(el => el.clientWidth > 0 && el.getBoundingClientRect().right > innerWidth + 1)
+        .map(el => el.textContent)
+    );
+    assert.deepEqual(clipped, [], 'offscreen controls in ' + locale);
   }
   const [response] = await Promise.all([
     page.waitForResponse(r => r.url().startsWith(origin + '/api/jobs?') && new URL(r.url()).searchParams.get('sort') === 'relevance'),

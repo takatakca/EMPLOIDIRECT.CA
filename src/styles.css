@@ -60,3 +60,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 @media(max-width:960px) and (min-width:841px){.site-header nav button{font-size:11px;white-space:normal}.site-header nav{gap:7px}}
 @media(max-width:480px){.header-inner{gap:6px;padding:0 12px}.header-actions{gap:5px}.mobile-menu{padding:5px}.header-inner .brandmark{gap:5px}.header-inner .brandword{font-size:16px}.header-inner .mark{width:29px;height:31px}.header-inner .brandword small{font-size:9px}.ed-language{width:48px}.hero-search input,.form-stack input,.form-stack select,.form-stack textarea{font-size:16px}.dashboard-toolbar .tab-bar{gap:5px}.dashboard-toolbar .tab-bar button{padding:10px 6px}.site-footer{padding-bottom:60px}}
 @media(max-width:360px){.header-inner{gap:3px;padding:0 7px}.favorites-trigger{padding:3px}.header-inner .brandword{font-size:15px}}
+
+/* Preserve the amber accents with enough contrast on each background. */
+.logo-button .brandword>span,.section-header h2 em,.eyebrow,.mini-label,.quick-inner>span:first-child,.saved-filter.active,.filter-heading button,.text-link{color:#835400}
+.logo-button .brandword small,.quick-inner p,.section-header>p,.sector-card div:nth-child(2)>span,.search-presets>small,.results-toolbar>div,.results-sort,.empty p,.preview-portal p,.hero-float small,.job-metadata,.job-footer span,.login-notice,.job-company,.detail-company,.detail-pay small,.detail-action>span{color:#4b6075}
+.auth-story .eyebrow.light{color:#ffcf76}
+.employer-cta .eyebrow.light,.employer-cta h2 em,.employer-cta p{color:#453313}
+.employer-cta h2 em{text-decoration:underline;text-underline-offset:.12em;text-decoration-thickness:.065em}
+.cta-button:hover,.cta-button:focus-visible{color:#fff;background:#253f5d}
+@media(max-width:360px){.quick-inner{flex-wrap:wrap}.quick-inner button{max-width:100%;white-space:normal;gap:6px}.footer-main{grid-template-columns:minmax(0,1fr);gap:24px}.footer-links,.footer-bottom{min-width:0;overflow-wrap:anywhere}.footer-links button,.footer-links a{min-height:32px;max-width:100%;overflow-wrap:anywhere}}
