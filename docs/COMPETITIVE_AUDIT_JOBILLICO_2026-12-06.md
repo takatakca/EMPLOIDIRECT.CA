@@ -59,3 +59,17 @@ Amélioration retenue pour EMPLOIDIRECT dans la PR #20, sans nouveau fournisseur
 - maintenir la différence de produit : aucune alerte, aucun matching IA, aucun envoi automatique et aucun téléversement CV ne sont revendiqués tant que SMTP, conformité et infrastructure ne sont pas autorisés.
 
 Cette revalidation ne vaut pas preuve de production EMPLOIDIRECT. Le verrou commercial reste fermé.
+
+## Audit complémentaire — 10 décembre 2026 (consultation publique)
+
+### Constat concurrent actuel
+- Accueil Jobillico : https://www.jobillico.com/fr/ — le site met en avant son parcours CV, jumelage IA, offres recommandées, alertes et répertoire d'employeurs. Les chiffres de 10 000 employeurs, 4,5 millions d'utilisateurs et 100 000 emplois/jour sont des affirmations marketing du site, pas des données indépendamment auditées.
+- Recherche : https://www.jobillico.com/recherche-emploi — page de recherche affichant 75 983 offres au moment de la consultation (nombre volatil), recherches par mot-clé/lieu, filtres, tri, distance et création d'alertes avec fréquence quotidienne/hebdomadaire/bihebdomadaire/mensuelle.
+- FAQ : https://www.jobillico.com/fr/faq/my-jobillico — profil candidat, CV et visibilité contrôlée; https://www.jobillico.com/fr/faq/pref-alerte-emploi — sauvegarde d'alertes et courriels quotidiens/hebdomadaires; https://www.jobillico.com/fr/faq/inscription — comptes candidat et possibilité de désactivation.
+- **UX/conversion observable** : Jobillico réduit les étapes via téléversement CV → profil → matchs; boutons/CTA d'inscription et d'alerte sont présents sur l'accueil et la recherche. Aucune donnée de conversion ou de taux d'inscription n'est publiée/vérifiée.
+- **SEO observable** : les pages publiques de recherche et FAQ apparaissent dans l'index de recherche consulté. Pas de mesure Search Console ou de visibilité organique comparative disponible pour EMPLOIDIRECT.
+- **Performance** : aucun chiffre comparable Lighthouse/CrUX/Core Web Vitals obtenu. Le site EMPLOIDIRECT commercial était inaccessible depuis les outils de cette session; ne pas interpréter cela comme un incident DNS mondial ni inventer un score concurrent.
+
+### Position d'EMPLOIDIRECT après PR #20
+EMPLOIDIRECT dispose de filtres de recherche, tri salaire/date, favoris et recherches enregistrées/partageables localement, page SSR par offre avec données structurées JobPosting, sitemap dynamique et robots conditionnels, parcours employeur/candidature essentiels FR/EN/ES, pop-up local et consentement employeur horodaté. Le preview reste noindex/lecture seule tant que le verrou commercial reste fermé.
+Restent des écarts assumés : téléversement et gouvernance de CV, profils/répertoire candidats et employeurs, matching explicable/équitable, alertes email opt-in et messagerie. Aucun faux équivalent n'est revendiqué. Toute fonction traitant les CV, créant des profils ou envoyant des alertes doit attendre infrastructure persistante, conformité, SMTP autorisé et approbation explicite.
