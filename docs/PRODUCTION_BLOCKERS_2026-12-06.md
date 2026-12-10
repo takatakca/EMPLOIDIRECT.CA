@@ -63,3 +63,11 @@ La PR #20 est désormais fusionnée dans `main` : `017b477dd47d5e3ce8269fa888456
 
 ### Prochaine action exacte de Matt
 Fournir un accès autorisé au panneau Coolify ou faire confirmer par l'administrateur le service existant et son rollback; confirmer une base PostgreSQL permanente existante avec preuve backup/restore; fournir le contrat TAKATAK Auth et les coordonnées/canal officiel de Pierre Lévesque; approuver les pièces Loi 25/EFVP et le fournisseur SMTP existant. Une fois les contrôles vérifiés, autoriser séparément le déploiement commercial et l'ouverture des écritures. Aucun achat ni service payant ne sera créé.
+
+
+## Revalidation complémentaire — 10 décembre 2026
+
+- PR #22 a été fusionnée dans main à 17:03:50 EST (commit `a6616e782d11a67a61a64b9fd0c9b0bbb68b13c5`), CI #48658286190 SUCCESS et preview guard #48658397224 SUCCESS. Cela ne constitue pas un déploiement du domaine commercial.
+- Un checkpoint d'une autre session à 21:59 UTC (avant PR #22) a rapporté `emploidirect.ca` résolu vers `209.145.49.63`, health HTTP 200, mais `previewReadOnly:true`, `X-Robots-Tag: noindex, nofollow`, `robots.txt Disallow: /`, sitemap 404, zéro offre API et bundle jusque PR #19. Ce snapshot historique signale un service en mode aperçu, pas un site de recrutement commercial. Il faut recontrôler le bundle et les endpoints après le dernier commit.
+- Les outils Web de la session actuelle n'accèdent pas au domaine; les erreurs locales ne prouvent pas une panne mondiale. Aucun accès Coolify et aucun déploiement commercial/documenté à exécuter.
+- Le blocage demeure : obtenir preuve de service Coolify autorisé + rollback, base persistante et restauration réelle, Auth maître/tenant, canal et approbations Loi 25, SMTP existant autorisé, E2E, DNS/TLS et GO distinct de Matt; laisser le verrou commercial fermé.
