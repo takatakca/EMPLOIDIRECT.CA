@@ -71,3 +71,18 @@ Fournir un accès autorisé au panneau Coolify ou faire confirmer par l'administ
 - Un checkpoint d'une autre session à 21:59 UTC (avant PR #22) a rapporté `emploidirect.ca` résolu vers `209.145.49.63`, health HTTP 200, mais `previewReadOnly:true`, `X-Robots-Tag: noindex, nofollow`, `robots.txt Disallow: /`, sitemap 404, zéro offre API et bundle jusque PR #19. Ce snapshot historique signale un service en mode aperçu, pas un site de recrutement commercial. Il faut recontrôler le bundle et les endpoints après le dernier commit.
 - Les outils Web de la session actuelle n'accèdent pas au domaine; les erreurs locales ne prouvent pas une panne mondiale. Aucun accès Coolify et aucun déploiement commercial/documenté à exécuter.
 - Le blocage demeure : obtenir preuve de service Coolify autorisé + rollback, base persistante et restauration réelle, Auth maître/tenant, canal et approbations Loi 25, SMTP existant autorisé, E2E, DNS/TLS et GO distinct de Matt; laisser le verrou commercial fermé.
+
+## Revalidation de la session — 2026-12-10 17:23 EST
+
+- Dernier SHA documentaire inspecté : `ce9d35f56301210605c6e6964785b980c2745483`.
+- CI #48659234355 SUCCESS : validate/npm check, Docker et PostgreSQL integration (backup/restore synthétique inclus). Le restore synthétique CI ne prouve pas une restauration de la base commerciale.
+- Preview guard #48658397224 SUCCESS sur PR #22; contrôle ancien par rapport au commit documentaire actuel. Aucun contrôle preview postérieur au SHA #48659234355 n'a été trouvé dans les runs push inspectés.
+- PR #22 : accueil/recherche/filtres/résultats/CTA/footer FR/EN/ES; localisation encore partielle dans les taxonomies, cartes d'offres et le dashboard employeur.
+- **Blocage d'accès externe inchangé :** aucun panneau Coolify, UUID/service/rollback, instance PostgreSQL commerciale, ni preuve de déploiement accessible. Aucun secret ou paramètre sensible n'a été consulté.
+- **Blocage conformité/identité inchangé :** contrat TAKATAK Auth maître, tenants/rôles, responsable et canal Loi 25 effectifs, EFVP/registre/ententes et approbation requise manquent.
+- **Blocage exploitation inchangé :** SMTP autorisé, E2E commercial, DNS/TLS et bundle post-merge non vérifiés; GO propriétaire absent. Le verrou `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` reste fermé.
+- Le snapshot public historique avec health 200 est antérieur à PR #22 et indiquait `previewReadOnly:true`, noindex, robots disallow, sitemap 404 et zéro offre. Ne pas le présenter comme LIVE commercial ni comme validation post-merge.
+- Google Drive : connecteur absent de cette session, donc mise à jour impossible ici; consigner ce point comme blocage d'accès, pas comme synchronisation réussie.
+- Aucun achat, dépense, nouveau service, email, transfert tiers, donnée réelle, changement DNS ou ouverture du verrou.
+
+**Statut : BLOQUÉ POUR LE LANCEMENT COMMERCIAL.** CI code verte; preview en lecture seule précédemment vérifiée; aucun LIVE commercial vérifié.
