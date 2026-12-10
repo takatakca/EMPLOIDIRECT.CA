@@ -1,3 +1,4 @@
+import { checkPublicBundle } from './check-public-bundle.mjs';
 // Probe only read-only endpoints and malformed JSON forms. Never send personal data.
 const base = 'https://emploidirect-preview.onrender.com';
 const probes = [
@@ -38,9 +39,7 @@ async function verifyPublicSurface() {
   const bundle = await fetch(assetUrl, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
   if (bundle.status !== 200) throw new Error('Homepage bundle: expected HTTP 200, got ' + bundle.status);
   const code = await bundle.text();
-  for (const expected of ['Healthcare', 'Full-time', 'Tiempo completo', 'All work arrangements', 'PANEL DEL EMPLEADOR']) {
-    if (!code.includes(expected)) throw new Error('Preview bundle is missing localization string: ' + expected);
-  }
+  checkPublicBundle(code);
   const robots = await fetch(base + '/robots.txt', { redirect: 'manual', signal: AbortSignal.timeout(20000) });
   const robotsText = await robots.text();
   if (robots.status !== 200 || !robotsText.includes('Disallow: /\n')) {
@@ -53,7 +52,7 @@ for (let attempt = 1; attempt <= 15; attempt += 1) {
   try {
     for (const [method, route, status] of probes) await probe(method, route, status);
     await verifyPublicSurface();
-    console.log('PASS: read-only preview is healthy; localized bundle is current; robots/sitemap stay private; all tested writes return HTTP 503.');
+    console.log('PASS: read-only preview is healthy; public translations are present; robots/sitemap stay private; all tested writes return HTTP 503.');
     process.exit(0);
   } catch (error) {
     console.error('Preview check ' + attempt + '/15: ' + error.message);
