@@ -12,9 +12,9 @@ function initialLanguage(): Language {
   return browser === 'en' || browser === 'es' ? browser : 'fr';
 }
 const navigationCopy = {
-  fr: { language: 'Langue', jobs: 'Trouver un emploi', sectors: 'Explorer les secteurs', employers: 'Pour les employeurs', space: 'Espace employeur', account: 'Mon espace', privacy: 'Confidentialité', help: 'Aide', helpText: 'Recherchez une offre, ouvrez ses détails ou consultez votre espace employeur. Pour suivre ou retirer une candidature, utilisez votre lien privé.', close: 'Fermer' },
-  en: { language: 'Language', jobs: 'Find a job', sectors: 'Explore industries', employers: 'For employers', space: 'Employer portal', account: 'My account', privacy: 'Privacy', help: 'Help', helpText: 'Search for a job, open its details or visit the employer portal. To track or withdraw an application, use your private link.', close: 'Close' },
-  es: { language: 'Idioma', jobs: 'Buscar empleo', sectors: 'Explorar sectores', employers: 'Para empleadores', space: 'Portal de empleadores', account: 'Mi cuenta', privacy: 'Privacidad', help: 'Ayuda', helpText: 'Busca una oferta, consulta sus detalles o visita el portal de empleadores. Para consultar o retirar una candidatura, usa tu enlace privado.', close: 'Cerrar' },
+  fr: { language: 'Langue', jobs: 'Trouver un emploi', sectors: 'Explorer les secteurs', employers: 'Pour les employeurs', space: 'Espace employeur', account: 'Mon espace', privacy: 'Confidentialité', help: 'Aide', helpText: 'Recherchez une offre, ouvrez ses détails ou consultez votre espace employeur. Pour suivre ou retirer une candidature, utilisez votre lien privé.', close: 'Fermer', homeAria: 'EMPLOIDIRECT.CA — accueil', navAria: 'Navigation principale', favoritesAria: 'Voir les favoris', menuAria: 'Ouvrir le menu', toastClose: 'Fermer la notification' },
+  en: { language: 'Language', jobs: 'Find a job', sectors: 'Explore industries', employers: 'For employers', space: 'Employer portal', account: 'My account', privacy: 'Privacy', help: 'Help', helpText: 'Search for a job, open its details or visit the employer portal. To track or withdraw an application, use your private link.', close: 'Close', homeAria: 'EMPLOIDIRECT.CA — home', navAria: 'Main navigation', favoritesAria: 'View saved jobs', menuAria: 'Open menu', toastClose: 'Close notification' },
+  es: { language: 'Idioma', jobs: 'Buscar empleo', sectors: 'Explorar sectores', employers: 'Para empleadores', space: 'Portal de empleadores', account: 'Mi cuenta', privacy: 'Privacidad', help: 'Ayuda', helpText: 'Busca una oferta, consulta sus detalles o visita el portal de empleadores. Para consultar o retirar una candidatura, usa tu enlace privado.', close: 'Cerrar', homeAria: 'EMPLOIDIRECT.CA — inicio', navAria: 'Navegación principal', favoritesAria: 'Ver ofertas guardadas', menuAria: 'Abrir menú', toastClose: 'Cerrar notificación' },
 } as const;
 
 const signupDismissedKey = 'ed-signup-prompt-dismissed';
@@ -97,7 +97,7 @@ const homeCopy = {
     ctaEyebrow: 'VOUS RECRUTEZ ?', ctaTitleA: 'Les meilleurs talents', ctaTitleB: 'n’attendent', ctaEm: 'pas.', ctaText: 'Diffusez vos offres et recevez les candidatures dans votre propre espace, sans intermédiaire inutile.', ctaButton: 'Je recrute des talents',
     footerA: 'L’emploi, sans détour.', footerB: 'Une connexion plus directe entre les talents et les entreprises.', explore: 'Explorer', jobOffers: 'Offres d’emploi', information: 'Informations',
     badge: 'Des échanges directs', badgeText: 'Vos données restent propres à chaque entreprise.', rights: 'Tous droits réservés.', initiative: 'Une initiative de GROUPE TAKATAK.',
-    offline: 'Le serveur n’est pas disponible. Les inscriptions et candidatures sont temporairement désactivées.'
+    offline: 'Le serveur n’est pas disponible. Les inscriptions et candidatures sont temporairement désactivées.', maxSaved: 'Maximum de 100 offres sauvegardées sur cet appareil.', chooseCriteria: 'Sélectionnez des critères de recherche pour les enregistrer.', annualShort: 'Salaire annuel', hourlyShort: 'Salaire horaire', customSearch: 'Recherche personnalisée', savedSearchToast: 'Recherche sauvegardée sur cet appareil, sans courriel.', copiedLink: 'Lien de recherche copié dans le presse-papiers.', copyUnavailable: 'Copie indisponible. Utilisez le partage du navigateur.', loggedOut: 'Vous êtes déconnecté.', logoutFailed: 'Déconnexion impossible.'
   },
   en: {
     kicker: 'THE RIGHT JOB, AT THE RIGHT TIME', titleA: 'Your next', titleB: 'opportunity', titleC: 'starts here',
@@ -124,7 +124,7 @@ const homeCopy = {
     ctaEyebrow: 'HIRING?', ctaTitleA: 'Top talent', ctaTitleB: 'doesn’t', ctaEm: 'wait.', ctaText: 'Post your jobs and receive applications in your own space, without unnecessary intermediaries.', ctaButton: 'I’m hiring',
     footerA: 'Jobs, directly.', footerB: 'A more direct connection between talent and employers.', explore: 'Explore', jobOffers: 'Jobs', information: 'Information',
     badge: 'Direct exchanges', badgeText: 'Your data stays specific to each company.', rights: 'All rights reserved.', initiative: 'An initiative of GROUPE TAKATAK.',
-    offline: 'The server is unavailable. Registrations and applications are temporarily disabled.'
+    offline: 'The server is unavailable. Registrations and applications are temporarily disabled.', maxSaved: 'A maximum of 100 jobs can be saved on this device.', chooseCriteria: 'Select search criteria before saving them.', annualShort: 'Annual salary', hourlyShort: 'Hourly wage', customSearch: 'Custom search', savedSearchToast: 'Search saved on this device, with no email sent.', copiedLink: 'Search link copied to the clipboard.', copyUnavailable: 'Copy unavailable. Use your browser sharing controls.', loggedOut: 'You are signed out.', logoutFailed: 'Unable to sign out.'
   },
   es: {
     kicker: 'EL EMPLEO ADECUADO, EN EL MOMENTO ADECUADO', titleA: 'Tu próxima', titleB: 'oportunidad', titleC: 'empieza aquí',
@@ -151,7 +151,7 @@ const homeCopy = {
     ctaEyebrow: '¿ESTÁS CONTRATANDO?', ctaTitleA: 'El mejor talento', ctaTitleB: 'no', ctaEm: 'espera.', ctaText: 'Publica tus ofertas y recibe las candidaturas en tu propio espacio, sin intermediarios innecesarios.', ctaButton: 'Quiero contratar talento',
     footerA: 'El empleo, sin rodeos.', footerB: 'Una conexión más directa entre talentos y empresas.', explore: 'Explorar', jobOffers: 'Ofertas de empleo', information: 'Información',
     badge: 'Intercambios directos', badgeText: 'Tus datos se mantienen propios de cada empresa.', rights: 'Todos los derechos reservados.', initiative: 'Una iniciativa de GROUPE TAKATAK.',
-    offline: 'El servidor no está disponible. Los registros y las candidaturas están desactivados temporalmente.'
+    offline: 'El servidor no está disponible. Los registros y las candidaturas están desactivados temporalmente.', maxSaved: 'Se pueden guardar como máximo 100 ofertas en este dispositivo.', chooseCriteria: 'Selecciona criterios de búsqueda antes de guardarlos.', annualShort: 'Salario anual', hourlyShort: 'Salario por hora', customSearch: 'Búsqueda personalizada', savedSearchToast: 'Búsqueda guardada en este dispositivo, sin enviar correo.', copiedLink: 'Enlace de búsqueda copiado al portapapeles.', copyUnavailable: 'No se pudo copiar. Usa las opciones de compartir del navegador.', loggedOut: 'Has cerrado sesión.', logoutFailed: 'No se pudo cerrar la sesión.'
   }
 } as const;
 
@@ -264,7 +264,7 @@ function Pill({ children }: { children: ReactNode }) { return <span className="p
 function Empty({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return <div className="empty"><div className="empty-icon"><Search size={30} /></div><h3>{title}</h3><p>{text}</p>{children}</div>;
 }
-function Modal({ children, onClose, title }: { children: ReactNode; onClose: () => void; title: string }) {
+function Modal({ children, onClose, title, closeLabel = 'Close' }: { children: ReactNode; onClose: () => void; title: string; closeLabel?: string }) {
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -299,7 +299,7 @@ function Modal({ children, onClose, title }: { children: ReactNode; onClose: () 
   }, []);
   return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
     <section ref={dialogRef} tabIndex={-1} className="modal" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="modal-top"><strong>{title}</strong><button type="button" onClick={onClose} className="icon-button" aria-label="Fermer"><X size={20} /></button></div>
+      <div className="modal-top"><strong>{title}</strong><button type="button" onClick={onClose} className="icon-button" aria-label={closeLabel}><X size={20} /></button></div>
       <div className="modal-body">{children}</div>
     </section>
   </div>;
@@ -329,7 +329,7 @@ function ApplyModal({ job, close, toast, language, openPrivacy }: { job: Job; cl
     finally { setPending(false); }
   }
   const link = receipt ? window.location.origin + '/#suivi=' + encodeURIComponent(receipt.id) + '.' + encodeURIComponent(receipt.token) : '';
-  return <Modal onClose={close} title={c.title}>
+  return <Modal onClose={close} title={c.title} closeLabel={navigationCopy[language].close}>
     {receipt ? <div className="success-block"><CheckCircle2 size={48} /><h2>{c.saved}</h2><p>{c.savedText}</p><label>{c.privateLink}</label><input readOnly onFocus={e => e.target.select()} value={link} /><ActionButton onClick={close}>{c.done} <Check size={17} /></ActionButton></div> : <>
       <div className="form-note"><strong>{job.title}</strong><span>{job.company} · {job.location}</span></div>
       <form className="form-stack" onSubmit={submit}>
@@ -347,7 +347,7 @@ function ApplyModal({ job, close, toast, language, openPrivacy }: { job: Job; cl
 }
 function JobDetail({ job, close, apply, canApply, language }: { job: Job; close: () => void; apply: () => void; canApply: boolean; language: Language }) {
   const c = flowCopy[language].detail;
-  return <Modal title={c.title} onClose={close}>
+  return <Modal title={c.title} onClose={close} closeLabel={navigationCopy[language].close}>
     <div className="job-detail-head"><div className="company-icon large">{job.company.slice(0, 1).toLocaleUpperCase('fr-CA')}</div><Pill>{taxonomyLabel('categories', job.category, language)}</Pill></div>
     <h2 className="detail-title">{job.title}</h2><p className="detail-company">{job.company}</p>
     <div className="detail-facts"><span><MapPin size={16} />{job.location}</span><span><Clock3 size={16} />{taxonomyLabel('types', job.type, language)}</span><span><Globe2 size={16} />{taxonomyLabel('modes', job.mode, language)}</span></div>
@@ -440,7 +440,7 @@ function EmployerDashboard({ account, onLogout, toast, language }: { account: Ac
     <div className="dashboard-toolbar"><div className="tab-bar"><button className={tab === 'jobs' ? 'active' : ''} onClick={() => setTab('jobs')} type="button">{c.myJobs}</button><button className={tab === 'applications' ? 'active' : ''} onClick={() => setTab('applications')} type="button">{c.applicationsTab} <span>{applications.length}</span></button></div><ActionButton onClick={() => edit()}>{c.createJob} <ArrowRight size={17} /></ActionButton></div>
     {error && !editor && <p className="error" role="alert">{error}</p>}
     {tab === 'jobs' ? jobs.length === 0 ? <Empty title={c.emptyJobs} text={c.emptyJobsText}><ActionButton onClick={() => edit()}>{c.firstJob} <ArrowRight size={16} /></ActionButton></Empty> : <div className="dashboard-list">{jobs.map(job => <div className="dashboard-item" key={job.id}><div className="company-icon">{job.company.slice(0, 1)}</div><div className="dashboard-item-text"><h3>{job.title}</h3><p>{job.location} · {taxonomyLabel('types', job.type, language)} · {when(job.createdAt, language)}</p></div><span className={job.status === 'published' ? 'status live' : 'status'}>{job.status === 'published' ? c.live : job.reviewStatus === 'approved' ? c.approved : job.reviewStatus === 'rejected' ? c.fix : c.checking}</span><button className="text-link" onClick={() => edit(job)} type="button">{c.edit}</button><button className="btn btn-small" disabled={job.status === 'draft' && (!account.approved || job.reviewStatus !== 'approved')} onClick={() => toggle(job)} type="button">{job.status === 'published' ? c.unpublish : c.publish}</button></div>)}</div> : applications.length === 0 ? <Empty title={c.noApplications} text={c.noApplicationsText} /> : <div className="dashboard-list">{applications.map(a => <article className="application-row" key={a.id}><div className="application-symbol"><Mail size={20} /></div><div><h3>{a.name}</h3><p>{jobTitles.get(a.jobId) || c.archived} · {when(a.createdAt, language)}</p><a href={`mailto:${encodeURIComponent(a.email)}`}>{a.email}</a><p className="application-message">{a.message}</p><label className="application-state">{c.tracking} <select value={a.status || 'received'} disabled={statusBusy === a.id} onChange={e => { void reviewApplication(a, e.target.value as ApplicationStatus); }}><option value="received">{statusLabel('received', language)}</option><option value="reviewing">{statusLabel('reviewing', language)}</option><option value="interview">{statusLabel('interview', language)}</option><option value="declined">{statusLabel('declined', language)}</option></select></label>{a.resumeUrl && <a href={a.resumeUrl} target="_blank" rel="noopener noreferrer">{c.viewResume} <ArrowUpRight size={13} /></a>}</div></article>)}</div>}
-    {editor && <Modal title={editing ? c.editJob : c.newJob} onClose={() => setEditor(false)}><form className="form-stack" onSubmit={save}>
+    {editor && <Modal title={editing ? c.editJob : c.newJob} onClose={() => setEditor(false)} closeLabel={navigationCopy[language].close}><form className="form-stack" onSubmit={save}>
       <label>{c.title}<input required minLength={5} maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder={c.titleHint} /></label>
       <label>{c.location}<input required minLength={2} maxLength={100} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder={c.locationHint} /></label>
       <div className="form-two"><label>{c.sector}<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{categories.slice(1).map(value => <option key={value} value={value}>{taxonomyLabel('categories', value, language)}</option>)}</select></label><label>{c.contract}<select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>{types.slice(1).map(value => <option key={value} value={value}>{taxonomyLabel('types', value, language)}</option>)}</select></label></div>
@@ -579,7 +579,7 @@ export default function App() {
     if (favoritesOnly) params.set('savedIds', saved.join(','));
     let active = true;
     setLoading(true); setLoadError('');
-    api.jobs(params).then(response => { if (active) { setJobs(response.jobs); setTotal(response.total); setConnected(true); } }).catch(e => { if (active) { setLoadError(e instanceof Error ? e.message : 'Erreur de chargement.'); setConnected(false); } }).finally(() => { if (active) setLoading(false); });
+    api.jobs(params).then(response => { if (active) { setJobs(response.jobs); setTotal(response.total); setConnected(true); } }).catch(e => { if (active) { setLoadError(e instanceof Error ? e.message : home.loadFailed); setConnected(false); } }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [searched, category, type, mode, salaryUnit, minSalary, postedWithin, sort, favoritesOnly, saved, page]);
   useEffect(() => { try { localStorage.setItem('ed-saved', JSON.stringify(saved)); } catch { /* storage unavailable */ } }, [saved]);
@@ -599,7 +599,7 @@ export default function App() {
     setPostedWithin(''); setSort('recent'); setFavoritesOnly(false); setPage(1);
   }
   function toggleSave(id: string) {
-    if (!saved.includes(id) && saved.length >= 100) return setToast('Maximum de 100 offres sauvegardées sur cet appareil.');
+    if (!saved.includes(id) && saved.length >= 100) return setToast(home.maxSaved);
     setSaved(old => old.includes(id) ? old.filter(item => item !== id) : [...old, id]);
     setPage(1);
   }
@@ -607,12 +607,12 @@ export default function App() {
     return { q: searched.q, location: searched.location, category, type, mode, salaryUnit, minSalary, postedWithin, sort };
   }
   function saveSearch() {
-    if (!filtersSet || favoritesOnly) return setToast('Sélectionnez des critères de recherche pour les enregistrer.');
+    if (!filtersSet || favoritesOnly) return setToast(home.chooseCriteria);
     const criteria = activeSearch();
-    const label = [criteria.q, criteria.location, criteria.category, criteria.salaryUnit === 'year' ? 'Salaire annuel' : criteria.salaryUnit === 'hour' ? 'Salaire horaire' : ''].filter(Boolean).join(' · ').slice(0, 70) || 'Recherche personnalisée';
+    const label = [criteria.q, criteria.location, taxonomyLabel('categories', criteria.category, language), criteria.salaryUnit === 'year' ? home.annualShort : criteria.salaryUnit === 'hour' ? home.hourlyShort : ''].filter(Boolean).join(' · ').slice(0, 70) || home.customSearch;
     const key = serializeSearchCriteria(criteria).toString();
     setSavedSearches(old => [{ id: crypto.randomUUID(), label, criteria }, ...old.filter(item => serializeSearchCriteria(item.criteria).toString() !== key)].slice(0, 5));
-    setToast('Recherche sauvegardée sur cet appareil, sans courriel.');
+    setToast(home.savedSearchToast);
   }
   function restoreSearch(item: SavedSearch) {
     const c = item.criteria;
@@ -625,10 +625,10 @@ export default function App() {
   async function copySearchLink() {
     const url = new URL('/', window.location.origin);
     url.search = serializeSearchCriteria(activeSearch()).toString();
-    try { await navigator.clipboard.writeText(url.toString()); setToast('Lien de recherche copié dans le presse-papiers.'); }
-    catch { setToast('Copie indisponible. Utilisez le partage du navigateur.'); }
+    try { await navigator.clipboard.writeText(url.toString()); setToast(home.copiedLink); }
+    catch { setToast(home.copyUnavailable); }
   }
-  async function logout() { try { await api.logout(); setAccount(null); setToast('Vous êtes déconnecté.'); } catch { setToast('Déconnexion impossible.'); } }
+  async function logout() { try { await api.logout(); setAccount(null); setToast(home.loggedOut); } catch { setToast(home.logoutFailed); } }
   function dismissSignup() {
     setSignupOpen(false);
     try { localStorage.setItem(signupDismissedKey, 'true'); } catch { /* storage unavailable */ }
@@ -646,7 +646,7 @@ export default function App() {
     setSignupOpen(false);
     setRegisterIntent(false);
   }
-  return <div className="app-shell">{previewOnly && <div className="preview-banner"><ShieldCheck size={16}/> {localeCopy[language].preview.banner} <a href="https://github.com/takatakca/EMPLOIDIRECT.CA" target="_blank" rel="noopener noreferrer">{localeCopy[language].preview.source} <ArrowUpRight size={14}/></a></div>}<header className="site-header"><div className="page-width header-inner"><button className="logo-button" onClick={() => navigate('jobs')} type="button" aria-label="EMPLOIDIRECT.CA — accueil"><IconBrand /></button><nav aria-label="Navigation principale" className={menu ? 'open' : ''}><button type="button" className={view === 'jobs' ? 'nav-active' : ''} onClick={() => navigate('jobs')}>{copy.jobs}</button><button type="button" onClick={() => { navigate('jobs'); document.querySelector('#secteurs')?.scrollIntoView({ behavior: 'smooth' }); }}>{copy.sectors}</button><button type="button" className={view === 'employer' ? 'nav-active' : ''} onClick={() => navigate('employer')}>{copy.employers}</button></nav><div className="header-actions"><button className="favorites-trigger" aria-label="Voir les favoris" type="button" onClick={() => { navigate('jobs'); setFavoritesOnly(true); document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' }); }}><Bookmark size={19} /> <span>{saved.length}</span></button><button className="header-employer" type="button" onClick={() => navigate('employer')}>{account ? copy.account : copy.space} <ArrowUpRight size={16} /></button></div><select className="ed-language" aria-label={copy.language} value={language} onChange={e => setLanguage(e.target.value as Language)}><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select><button type="button" className="mobile-menu" aria-label="Ouvrir le menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={23} /> : <Menu size={23} />}</button></div></header>
+  return <div className="app-shell">{previewOnly && <div className="preview-banner"><ShieldCheck size={16}/> {localeCopy[language].preview.banner} <a href="https://github.com/takatakca/EMPLOIDIRECT.CA" target="_blank" rel="noopener noreferrer">{localeCopy[language].preview.source} <ArrowUpRight size={14}/></a></div>}<header className="site-header"><div className="page-width header-inner"><button className="logo-button" onClick={() => navigate('jobs')} type="button" aria-label={copy.homeAria}><IconBrand /></button><nav aria-label={copy.navAria} className={menu ? 'open' : ''}><button type="button" className={view === 'jobs' ? 'nav-active' : ''} onClick={() => navigate('jobs')}>{copy.jobs}</button><button type="button" onClick={() => { navigate('jobs'); document.querySelector('#secteurs')?.scrollIntoView({ behavior: 'smooth' }); }}>{copy.sectors}</button><button type="button" className={view === 'employer' ? 'nav-active' : ''} onClick={() => navigate('employer')}>{copy.employers}</button></nav><div className="header-actions"><button className="favorites-trigger" aria-label={copy.favoritesAria} type="button" onClick={() => { navigate('jobs'); setFavoritesOnly(true); document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' }); }}><Bookmark size={19} /> <span>{saved.length}</span></button><button className="header-employer" type="button" onClick={() => navigate('employer')}>{account ? copy.account : copy.space} <ArrowUpRight size={16} /></button></div><select className="ed-language" aria-label={copy.language} value={language} onChange={e => setLanguage(e.target.value as Language)}><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select><button type="button" className="mobile-menu" aria-label={copy.menuAria} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={23} /> : <Menu size={23} />}</button></div></header>
     {view === 'employer' ? previewOnly ? <main className="preview-portal page-width"><ShieldCheck size={44}/><div className="eyebrow">{localeCopy[language].preview.mode}</div><h1>{localeCopy[language].preview.title}</h1><p>{localeCopy[language].preview.text}</p><ActionButton variant="secondary" onClick={() => navigate('jobs')}>{localeCopy[language].preview.explore} <ArrowRight size={18}/></ActionButton></main> : account ? <EmployerDashboard account={account} onLogout={logout} toast={setToast} language={language} /> : <main className="page-width employer-view"><AuthPanel onLogin={setAccount} toast={setToast} language={language} initialRegister={registerIntent} onRegistered={markRegistered} openPrivacy={() => navigate('privacy')} /></main> : view === 'privacy' ? <Privacy back={() => navigate('jobs')} language={language} /> : view === 'withdraw' ? <Withdraw value={location.hash.startsWith('#suivi=') ? location.hash.slice('#suivi='.length) : new URLSearchParams(location.search).get('retrait') || ''} back={() => { history.replaceState({}, '', '/'); navigate('jobs'); }} language={language} /> : <main>
       <section className="hero"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="page-width hero-inner"><div className="hero-left"><div className="hero-kicker"><span className="kicker-light" /> {home.kicker}</div><h1>{home.titleA}<br />{home.titleB} <span>{home.titleC}<span className="title-period">.</span></span></h1><p>{home.intro}</p><form className="hero-search" onSubmit={search}><label className="search-keyword"><Search size={22} /><span><small>{home.what}</small><input value={query} onChange={e => setQuery(e.target.value)} placeholder={home.whatHint} /></span></label><div className="field-separator"/><label className="search-location"><MapPin size={21} /><span><small>{home.where}</small><input value={locationInput} onChange={e => setLocationInput(e.target.value)} placeholder={home.whereHint} /></span></label><button className="search-submit" type="submit">{home.search} <ArrowRight size={18} /></button></form><div className="hero-extras">{home.extras.map(extra => <span key={extra}><CheckCircle2 size={16} /> {extra}</span>)}</div></div><div className="hero-art" aria-hidden="true"><div className="hero-float float-top"><span className="floating-icon"><Sparkles size={22}/></span><span><strong>{home.floatA}</strong><small>{home.floatAText}</small></span></div><div className="hero-main-art"><div className="art-grid"/><div className="art-circle outer"/><div className="art-circle middle"/><div className="art-circle inner"/><div className="art-center"><BriefcaseBusiness size={94} strokeWidth={1.2}/></div><span className="art-star star-one">✦</span><span className="art-star star-two">✳</span><span className="art-line"/></div><div className="hero-float float-bottom"><span className="floating-icon blue"><ShieldCheck size={22}/></span><span><strong>{home.floatB}</strong><small>{home.floatBText}</small></span></div></div></div></section>
       <section className="quick-strip"><div className="page-width quick-inner"><span><Sparkles size={19}/> {home.strip}</span><span className="quick-divider"/><p>{home.stripText}</p><button type="button" onClick={() => document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' })}>{home.browse} <ArrowDown size={16} /></button></div></section>
@@ -655,12 +655,12 @@ export default function App() {
       <section className="employer-cta"><div className="page-width cta-inner"><div className="cta-decoration" aria-hidden="true">✳</div><div><div className="eyebrow light">{home.ctaEyebrow}</div><h2>{home.ctaTitleA}<br />{home.ctaTitleB} <em>{home.ctaEm}</em></h2><p>{home.ctaText}</p></div><button className="cta-button" type="button" onClick={() => navigate('employer')}>{home.ctaButton} <ArrowUpRight size={19}/></button></div></section>
     </main>}
     <footer className="site-footer"><div className="page-width footer-main"><div className="footer-about"><IconBrand /><p>{home.footerA}<br />{home.footerB}</p></div><div className="footer-links"><strong>{home.explore}</strong><button type="button" onClick={() => navigate('jobs')}>{home.jobOffers}</button><button type="button" onClick={() => navigate('employer')}>{copy.space}</button></div><div className="footer-links"><strong>{home.information}</strong><button type="button" onClick={() => navigate('privacy')}>{copy.privacy}</button><a href="https://takatak.ca" target="_blank" rel="noopener noreferrer">GROUPE TAKATAK <ArrowUpRight size={13}/></a></div><div className="footer-badge"><ShieldCheck size={21}/><div><strong>{home.badge}</strong><p>{home.badgeText}</p></div></div></div><div className="page-width footer-bottom"><span>© {new Date().getFullYear()} EMPLOIDIRECT.CA. {home.rights}</span><span>{home.initiative}</span></div></footer>
-    {signupOpen && !previewOnly && !account && <Modal title={flowCopy[language].signup.title} onClose={dismissSignup}><div className="signup-prompt"><Building2 size={38}/><p>{flowCopy[language].signup.text}</p><div className="signup-actions"><ActionButton onClick={beginSignup}>{flowCopy[language].signup.cta} <ArrowRight size={17}/></ActionButton><button type="button" className="text-link" onClick={dismissSignup}>{flowCopy[language].signup.later}</button></div></div></Modal>}
+    {signupOpen && !previewOnly && !account && <Modal title={flowCopy[language].signup.title} onClose={dismissSignup} closeLabel={copy.close}><div className="signup-prompt"><Building2 size={38}/><p>{flowCopy[language].signup.text}</p><div className="signup-actions"><ActionButton onClick={beginSignup}>{flowCopy[language].signup.cta} <ArrowRight size={17}/></ActionButton><button type="button" className="text-link" onClick={dismissSignup}>{flowCopy[language].signup.later}</button></div></div></Modal>}
     {!detail && !apply && !helpOpen && !signupOpen && <button type="button" className="ed-help" onClick={() => setHelpOpen(true)}>{copy.help}</button>}
-    {helpOpen && <Modal title={copy.help} onClose={() => setHelpOpen(false)}><p>{copy.helpText}</p><ActionButton onClick={() => setHelpOpen(false)}>{copy.close}</ActionButton></Modal>}
+    {helpOpen && <Modal title={copy.help} onClose={() => setHelpOpen(false)} closeLabel={copy.close}><p>{copy.helpText}</p><ActionButton onClick={() => setHelpOpen(false)}>{copy.close}</ActionButton></Modal>}
     {detail && <JobDetail job={detail} canApply={!previewOnly} language={language} close={() => setDetail(null)} apply={() => { if (!previewOnly) { setApply(detail); setDetail(null); } }} />}
     {apply && !previewOnly && <ApplyModal job={apply} close={() => setApply(null)} toast={setToast} language={language} openPrivacy={() => navigate('privacy')} />}
-    {toast && <div className="toast" role="status"><CheckCircle2 size={18}/>{toast}<button type="button" aria-label="Fermer la notification" onClick={() => setToast('')}><X size={15}/></button></div>}
+    {toast && <div className="toast" role="status"><CheckCircle2 size={18}/>{toast}<button type="button" aria-label={copy.toastClose} onClick={() => setToast('')}><X size={15}/></button></div>}
     {!connected && <div className="offline-notice" role="status">{home.offline}</div>}
   </div>;
 }
