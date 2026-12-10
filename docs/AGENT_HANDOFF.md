@@ -243,6 +243,8 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 
 ## Reprise EMPLOIDIRECT — 2026-12-10 17:23 EST — GPT-6
 
+- Chaîne de commits documentaires de cette passe : handoff `7828f457d03101e6773832d9aaeea5898d2a6b7a`; ROADMAP `fe6c3f040f845467f50d23dfbc8863fa9fb77675`; finalization status `0c7564b05184314b50c63f9f91f3de14bd5872fd`; production blockers `78316b564ac19baf7727f9bc367b0a51bf556231`; task queue `fee90578749c687f8e69dfe953797bac4c6b726b`; worklog/head après cette séquence `b7aaf62c42ad3196db2901e6777c7e9f7dddd4e7`.
+
 - Dépôt confirmé via l'installation GitHub du compte `takatakca`: `takatakca/EMPLOIDIRECT.CA`, branche `main`.
 - Tête documentaire observée avant cette note : `ce9d35f56301210605c6e6964785b980c2745483`. PR #20 et #22 sont fusionnées; PR #22 est `a6616e782d11a67a61a64b9fd0c9b0bbb68b13c5`.
 - CI du dernier commit observé : run [48659234355](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/48659234355) SUCCESS. Jobs vérifiés : `validate` SUCCESS (`npm run check`), `docker` SUCCESS, `postgres-integration` SUCCESS (transactions/rétention et sauvegarde/restauration synthétiques). Ce run ne prouve pas une base commerciale persistante ni un déploiement.
