@@ -189,6 +189,39 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Main après le rapport concurrent : `086ca77ea82e69cabfba5b6d30419c31bc80dadb`. CI `47668668998` SUCCESS ; preview `47668720495` SUCCESS.
 - Aucun accès Coolify utilisable vérifié dans cette session ; aucune base persistante de production, restauration commerciale, identité TAKATAK maître, conformité juridique approuvée ni domaine HTTPS commercial prouvés. Ne pas activer `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED`.
 - Signé : Taktak.
+
+## Reprise finale — 10 décembre 2026 (America/Toronto, EST)
+
+### Dépôt, décisions et preuves vérifiables
+- Dépôt confirmé : `takatakca/EMPLOIDIRECT.CA`, branche par défaut `main`. Les anciennes notes nommaient le SHA `80b39208134ecc8de3ac7b235bc0d968c3fb94fc` comme base.
+- PR #20 fusionnée par squash le 10 décembre à 16:56:46 EST : https://github.com/takatakca/EMPLOIDIRECT.CA/pull/20 ; commit `017b477dd47d5e3ce8269fa888456d86eb28b48c`.
+- CI de la tête de PR `ee0e93a59ab1ab1701d8c9a75f335c47c5570566`, run #48656739760 : SUCCESS pour `npm run check`, Docker et PostgreSQL 16 (transactions, rétention, sauvegarde/restauration synthétique).
+- CI post-fusion sur `main`, run #48656997900 : SUCCESS, trois jobs `validate`, `docker`, `postgres-integration`.
+- Vérification Render en lecture seule, run #48657102791 : SUCCESS. Le script `scripts/verify-preview.mjs` vérifie GET `/api/health`=200 avec `ok:true`, GET `/api/meta`=200 avec `previewReadOnly:true`, GET `/api/jobs`=200 avec un tableau, et confirme HTTP 503 pour les essais d'écriture d'inscription, candidature, retrait et édition d'offre. Aucun renseignement personnel n'est envoyé.
+- PR #20 livre le sélecteur persistant FR/EN/ES (langue navigateur par défaut), les traductions essentielles des parcours employeur/candidature, l'aide locale et le pop-up d'inscription sans rabais ni montant inventé, ainsi que la politique trilingue. Le serveur exige `privacyConsent:true` et enregistre `privacyConsentAt`. Un correctif supplémentaire mémorise sur chaque appareil qu'un compte employeur connecté est déjà inscrit; le test API vérifie l'horodatage stocké et son absence des réponses `publicUser`.
+- PR #20 est fusionnée; l'aperçu Render est contrôlé et en lecture seule. Cela ne prouve PAS le site commercial.
+
+### État LIVE et infrastructure
+- `https://emploidirect.ca/` et `/api/health` n'ont pas pu être chargés par l'outil Web. Le réseau du conteneur de cette session n'a pas résolu `emploidirect.ca` ni `emploidirect-preview.onrender.com`. Cela prouve uniquement l'échec de résolution depuis cet environnement, pas une panne DNS mondiale.
+- Le preview Render est, lui, vérifié depuis le runner GitHub par le run #48657102791. Il reste explicitement lecture seule.
+- Aucun connecteur Coolify/Render n'est disponible dans cette session; aucun workflow GitHub Coolify n'existe. `.github/workflows/deploy.yml` est l'ancien déploiement MochaHost manuel, protégé par une entrée explicite et une variable désactivée par défaut. Aucun déploiement commercial n'a été déclenché.
+- PostgreSQL CI est éphémère; sauvegarde/restauration CI synthétique uniquement. Aucune preuve d'une base persistante de production ni d'une restauration réelle.
+- Le verrou `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` n'a pas été ouvert. Aucun SMTP, courriel, achat, carte, secret, DNS, compte, données ou annonce réelle n'a été touché.
+
+### Concurrent et limites de mesure
+- Revalidation publique de Jobillico le 10 décembre : recherche avancée et création d'alertes sur https://www.jobillico.com/recherche-emploi ; accueil et parcours CV/matching sur https://www.jobillico.com/fr/ ; FAQ profils, CV et préférences sur https://www.jobillico.com/fr/faq/my-jobillico et https://www.jobillico.com/fr/faq/pref-alerte-emploi. La page de recherche affichait 75 795 offres lors de la consultation; nombre volatil et non audité.
+- EMPLOIDIRECT dispose de filtres, favoris/recherches locales, pages d'offres SSR, données structurées JobPosting, sitemap/robots conditionnels. Il ne revendique ni matching IA, CV téléversé, répertoire candidat/employeur, ni alertes email.
+- Aucune mesure comparable Lighthouse/CrUX, Core Web Vitals, taux de conversion ou Search Console n'a été obtenue : le domaine commercial n'était pas accessible et aucun accès analytique n'est disponible. Ne pas inventer de scores ni d'indexation.
+
+### Blocage propriétaire — non finalisé / non LIVE commercial
+1. Matt doit fournir ou faire rétablir un accès autorisé au panneau Coolify et confirmer l'application/service, sa branche et le rollback, sans partager de secret dans GitHub.
+2. Matt doit confirmer l'existence d'un PostgreSQL persistant déjà autorisé, les sauvegardes chiffrées et une vraie restauration, sans création de service payant.
+3. Matt doit confirmer la dénomination légale, les coordonnées officielles vérifiées du responsable Pierre Lévesque et un canal fonctionnel d'accès/rectification/portabilité; les autres droits ne sont pas encore un parcours opérationnel.
+4. Matt doit fournir le contrat d'intégration TAKATAK Auth/tenant/permissions et autoriser un fournisseur SMTP existant ainsi que les envois au cas par cas.
+5. Après preuves DNS/TLS, `/api/health`=200, base restaurée et tests E2E synthétiques, Matt doit donner séparément son GO commercial avant toute collecte réelle.
+- Issue P0 #9 reste ouverte : https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9 .
+- La conclusion demeure : code PR #20 fusionné, CI main/preview verts, aperçu lecture seule sain; EMPLOIDIRECT commercial LIVE et Loi 25 non certifiés. Aucun email de fin n'a été envoyé.
+
 ## 10 décembre 2026 — reprise Claude (écran 3), checkpoint de début
 
 - État vérifié avant modification : `main` = `017b477dd47d5e3ce8269fa888456d86eb28b48c` (PR #20 fusionnée à 21:56:46 UTC par le compte `takatakca`, pendant ma vérification ; arbre identique à la tête PR `ee0e93a59ab1ab1701d8c9a75f335c47c5570566`). CI main [48656997900](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/48656997900) `success` ; garde de l'aperçu [48657102791](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/48657102791) `success` ; Render `emploidirect-preview` `live` sur `017b477`.

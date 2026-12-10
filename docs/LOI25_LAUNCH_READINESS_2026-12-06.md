@@ -35,3 +35,11 @@
 ## Règle de fermeture
 
 Ne cocher aucun élément propriétaire en l'absence d'un document d'approbation vérifiable. Sans les contrôles ci-dessus et sans TAKATAK Auth/tenant, PostgreSQL restauré sur infrastructure permanente et domaine HTTPS live, laisser les candidatures **fermées**. Les alertes et notifications nécessitent toujours le oui explicite de Matt **par item**.
+
+## État post-PR #20 — 10 décembre 2026
+
+- La politique de confidentialité est maintenant disponible en français, anglais et espagnol dans l'application. Elle indique Pierre Lévesque comme responsable désigné, décrit les données/clauses de rétention et les droits pertinents, et précise que les coordonnées officielles ainsi que le canal de demande doivent être publiés et vérifiés avant ouverture commerciale.
+- Pour le compte employeur, la case de consentement n'est pas précochée; l'API refuse une inscription sans `privacyConsent:true`, enregistre `privacyConsentAt` et ne renvoie pas cet horodatage dans `publicUser`. Le run CI #48656739760 passe le test du stockage interne et de la non-exposition.
+- Le retrait d'une candidature par lien privé est fonctionnel dans le code; les autres droits (accès, correction, portabilité) ne disposent toujours pas d'un canal et d'un parcours opérationnel vérifiés. Ne pas affirmer que tous les droits sont « effectifs » ou que l'entreprise est conforme.
+- Il manque toujours : dénomination légale de l'exploitant; coordonnées officielles vérifiées de Pierre Lévesque; canal de demande fonctionnel; procédure et délais d'accès/correction/portabilité; EFVP et approbations; registre réel d'incidents; ententes/localisation des fournisseurs; vérification des sauvegardes et suppression; revue juridique/GO.
+- État demeure **NON APPROUVÉ POUR LA COLLECTE COMMERCIALE**. Le verrou commercial est fermé. Aucun envoi/candidature réelle, publicité, SMTP ou ouverture n'a été effectué.

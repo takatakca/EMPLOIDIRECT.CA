@@ -70,3 +70,17 @@ Jobillico reste l'unique concurrent étudié. Consultation directe du site, FAQ 
 
 **Bilan inchangé : améliorations applicatives livrées et vérifiées ; lancement commercial non complété à 100 %.**
 — Taktak
+
+## Mise à jour post-fusion — 10 décembre 2026 (America/Toronto)
+
+- **PR #20 fusionnée** par squash à 16:56:46 EST : commit main `017b477dd47d5e3ce8269fa888456d86eb28b48c`. Contenu : sélecteur FR/EN/ES, langue navigateur et préférence persistante, parcours essentiels traduits, pop-up employeur et aide locale, politique trilingue, consentement employeur exigé et horodaté côté serveur. Aucun montant/rabais inventé; aucune alerte, IA, CV téléversé, SMTP ou envoi ajouté.
+- Correctif de finalisation dans la PR : les comptes existants sont mémorisés par appareil lors de leur connexion, ce qui conserve la suppression du pop-up après déconnexion. Test ajouté : horodatage de consentement enregistré côté serveur et absent des réponses inscription/connexion.
+- **CI tête PR #20** #48656739760 : SUCCESS (validation TypeScript/tests, Docker, PostgreSQL 16 transactions/rétention et sauvegarde/restauration synthétique).
+- **CI main post-merge** #48656997900 : SUCCESS, trois jobs.
+- **Preview guard** #48657102791 : SUCCESS. Contrôles sur `emploidirect-preview.onrender.com` : health/meta/jobs HTTP 200, `previewReadOnly:true`, et essais d'écriture testés HTTP 503. Aucune donnée personnelle réelle.
+- **État commercial** : non prouvé LIVE. Accès Web de cette session à `https://emploidirect.ca/` et `/api/health` en erreur interne; résolution DNS impossible depuis le conteneur courant. Il ne s'agit pas d'une preuve de panne DNS mondiale. Aucun Coolify connector/panneau ou workflow Coolify disponible; pas de déploiement commercial déclenché. Le workflow MochaHost demeure manuel et désactivé par défaut.
+- **Données / infrastructure** : aucun PostgreSQL commercial persistant ni restore réel vérifié; les tests CI ne sont qu'éphémères/synthétiques. Pas de preuve Auth maître TAKATAK, de SMTP, de sauvegardes de production ni de tests E2E commercial. `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` fermé.
+- **Loi 25** : texte trilingue et consentement employeur en place, mais coordonnées officielles de Pierre Lévesque et canal de demande inconnus/non vérifiés; accès/rectification/portabilité et approbations/EFVP/registre restent à opérationnaliser. Non certifié.
+- **Concurrent** : revalidation directe Jobillico du 10 décembre confirme recherche à filtres, alertes, CV/matching et parcours candidat. Voir `docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`. Les performances, taux de conversion et indexation des deux sites ne sont pas comparés faute de mesures réelles.
+- **Drive** : connecteur Google Drive absent dans cette session; les notes sont conservées dans GitHub uniquement.
+- Issue P0 #9 reste ouverte. **Conclusion : PR #20 en main, CI et aperçu lecture seule verts; pas 100 % ni LIVE commercial.** Aucun email TERMINÉ envoyé.

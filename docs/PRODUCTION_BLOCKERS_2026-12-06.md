@@ -46,3 +46,20 @@ La future production `NODE_ENV=production` sera désormais fermée aux écriture
 - [PR #12](https://github.com/takatakca/EMPLOIDIRECT.CA/pull/12) : fusion `ee6bc00d1f5271a37f105a5746166ba96c2e1091`, CI [47662039029](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47662039029) et smoke de l'aperçu [47662104168](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/47662104168), tous `success`.
 - La production applicative est maintenant **fermée aux écritures sans `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true`**. Le flag `PREVIEW_READ_ONLY=true` conserve toujours priorité ; aucune variable d'activation n'est listée sur le service Render de prévisualisation.
 - Les exigences d'infrastructure et de conformité de la section 2 ne sont **pas levées**. Ces preuves concernent les codes testés et la preview, pas `emploidirect.ca`.
+
+## Revalidation — 10 décembre 2026 (America/Toronto)
+
+La PR #20 est désormais fusionnée dans `main` : `017b477dd47d5e3ce8269fa888456d86eb28b48c`. CI PR #48656739760 et CI main #48656997900 sont SUCCESS. Le contrôle Render en lecture seule #48657102791 est SUCCESS : health/meta/jobs HTTP 200, aperçu explicitement `previewReadOnly:true`, essais d'écriture HTTP 503. Cela n'établit pas la santé du domaine commercial.
+
+### Blocages toujours ouverts
+- Coolify : aucun connecteur/panneau accessible ici; aucune preuve de service/app, variables, domaine, certificat, stratégie de rollback ou déploiement.
+- Domaine commercial : l'outil Web ne charge pas `https://emploidirect.ca/` ni `/api/health`; le conteneur courant n'a pas résolu le domaine. Ce résultat est limité à cet environnement et ne permet pas d'affirmer une panne DNS globale.
+- Base : PostgreSQL 16 CI éphémère et sauvegarde/restauration synthétique uniquement; aucune instance persistante commerciale ni restauration depuis sauvegarde de production démontrée.
+- Auth : contrat maître TAKATAK, tenants, habilitations et récupération de compte non livrés/vérifiés.
+- Loi 25 : responsable nommé Pierre Lévesque dans la politique, mais coordonnées et canal fonctionnel de demande non fournis/vérifiés; processus d'accès, correction et portabilité non effectifs; EFVP, registre, ententes et approbation juridique/owner manquants.
+- SMTP : aucun transport ni notifications email; aucun envoi externe.
+- E2E/SEO/performance : aucun test E2E sur domaine commercial, aucune preuve Search Console/indexation, Core Web Vitals, Lighthouse ou conversion. Le code SEO (pages SSR, JobPosting, sitemap/robots conditionnels) ne prouve pas l'indexation.
+- Autorisation : verrou `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` demeure fermé; aucun GO commercial reçu.
+
+### Prochaine action exacte de Matt
+Fournir un accès autorisé au panneau Coolify ou faire confirmer par l'administrateur le service existant et son rollback; confirmer une base PostgreSQL permanente existante avec preuve backup/restore; fournir le contrat TAKATAK Auth et les coordonnées/canal officiel de Pierre Lévesque; approuver les pièces Loi 25/EFVP et le fournisseur SMTP existant. Une fois les contrôles vérifiés, autoriser séparément le déploiement commercial et l'ouverture des écritures. Aucun achat ni service payant ne sera créé.
