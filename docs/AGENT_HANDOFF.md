@@ -209,7 +209,7 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Le verrou `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` n'a pas été ouvert. Aucun SMTP, courriel, achat, carte, secret, DNS, compte, données ou annonce réelle n'a été touché.
 
 ### Concurrent et limites de mesure
-- Revalidation publique de Jobillico le 10 décembre : recherche avancée et création d'alertes sur https://www.jobillico.com/recherche-emploi ; accueil et parcours CV/matching sur https://www.jobillico.com/fr/ ; FAQ profils, CV et préférences sur https://www.jobillico.com/fr/faq/my-jobillico et https://www.jobillico.com/fr/faq/pref-alerte-emploi. La page de recherche affichait 75 983 offres lors de la consultation; nombre volatil et non audité.
+- Revalidation publique de Jobillico le 10 décembre : recherche avancée et création d'alertes sur https://www.jobillico.com/recherche-emploi ; accueil et parcours CV/matching sur https://www.jobillico.com/fr/ ; FAQ profils, CV et préférences sur https://www.jobillico.com/fr/faq/my-jobillico et https://www.jobillico.com/fr/faq/pref-alerte-emploi. La page de recherche affichait 75 795 offres lors de la consultation; nombre volatil et non audité.
 - EMPLOIDIRECT dispose de filtres, favoris/recherches locales, pages d'offres SSR, données structurées JobPosting, sitemap/robots conditionnels. Il ne revendique ni matching IA, CV téléversé, répertoire candidat/employeur, ni alertes email.
 - Aucune mesure comparable Lighthouse/CrUX, Core Web Vitals, taux de conversion ou Search Console n'a été obtenue : le domaine commercial n'était pas accessible et aucun accès analytique n'est disponible. Ne pas inventer de scores ni d'indexation.
 
