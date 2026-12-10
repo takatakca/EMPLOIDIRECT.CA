@@ -198,3 +198,22 @@ Aucun secret, achat, carte, compte, donnée, DNS, SMTP, message externe ou annon
 - [ ] Localisation encore partielle : taxonomies/carte sectorielle, labels des cartes d'offres et tableau de bord/employeur gardent des textes français. Valeurs API FR conservées volontairement; labels UI devraient rester localisés.
 - [ ] Domaine public : un checkpoint de session à 21:59 UTC avant PR #22 a rapporté health 200 mais `previewReadOnly:true`, `X-Robots-Tag: noindex`, `robots.txt Disallow: /`, sitemap 404, 0 offre et bundle antérieur à PR #20. Non revalidé après PR #22; aucun lancement commercial prouvé.
 - [x] Audit direct élargi : Jobillico, Indeed Canada et Guichet-Emplois/Job Bank; voir le rapport concurrent.
+
+## Reprise finale EMPLOIDIRECT — 2026-12-10 17:23 EST
+
+- [x] Repo confirmé : `takatakca/EMPLOIDIRECT.CA`, `main`.
+- [x] PR #20 et #22 fusionnées; dernier commit documentaire observé `ce9d35f56301210605c6e6964785b980c2745483`.
+- [x] CI #48659234355 : validate/npm check, Docker et PostgreSQL integration (transactions, rétention, restore synthétique) SUCCESS.
+- [x] Preview guard #48658397224 SUCCESS sur PR #22, en lecture seule.
+- [ ] Traduction complète des taxonomies/cartes d'offres, dates/labels et du dashboard employeur FR/EN/ES.
+- [ ] Contrôle preview après le commit documentaire #48659234355; le contrôle #48658397224 est antérieur.
+- [ ] Vérification Coolify/service/rollback et déploiement réel autorisé.
+- [ ] PostgreSQL commercial persistant, sauvegarde chiffrée et restauration réelle prouvée.
+- [ ] Contrat TAKATAK Auth maître, tenants, rôles et permissions.
+- [ ] Loi 25 opérationnelle : identité légale, coordonnées et canal effectif du responsable, accès/rectification/portabilité, EFVP, registre et ententes.
+- [ ] SMTP existant autorisé, vérification/récupération de compte et notifications conformes.
+- [ ] E2E, DNS/TLS, bundle actuel, healthcheck et contrôle d'indexation sur le domaine final.
+- [ ] GO explicite du propriétaire avant toute collecte commerciale ou ouverture du verrou.
+- [ ] Synchronisation Google Drive : bloquée dans cette session, connecteur absent.
+
+Ne pas annoncer 100 %, LIVE commercial ou conformité certifiée avant fermeture documentée de toutes les portes ci-dessus.
