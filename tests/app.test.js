@@ -131,7 +131,7 @@ test('API preview mode is visible to the frontend and all writes are blocked', a
   assert.equal((await response.json()).previewReadOnly, true);
   const robots = await fetch(base + '/robots.txt');
   assert.equal(robots.status, 200);
-  assert.match(await robots.text(), /Disallow: \/\\n/);
+  assert.ok((await robots.text()).includes('Disallow: /\\n'));
   const sitemap = await fetch(base + '/sitemap.xml');
   assert.equal(sitemap.status, 404);
   for (const [route, method] of [
