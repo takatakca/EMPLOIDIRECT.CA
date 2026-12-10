@@ -43,3 +43,9 @@ Ne cocher aucun élément propriétaire en l'absence d'un document d'approbation
 - Le retrait d'une candidature par lien privé est fonctionnel dans le code; les autres droits (accès, correction, portabilité) ne disposent toujours pas d'un canal et d'un parcours opérationnel vérifiés. Ne pas affirmer que tous les droits sont « effectifs » ou que l'entreprise est conforme.
 - Il manque toujours : dénomination légale de l'exploitant; coordonnées officielles vérifiées de Pierre Lévesque; canal de demande fonctionnel; procédure et délais d'accès/correction/portabilité; EFVP et approbations; registre réel d'incidents; ententes/localisation des fournisseurs; vérification des sauvegardes et suppression; revue juridique/GO.
 - État demeure **NON APPROUVÉ POUR LA COLLECTE COMMERCIALE**. Le verrou commercial est fermé. Aucun envoi/candidature réelle, publicité, SMTP ou ouverture n'a été effectué.
+
+
+## Mise à jour après PR #22 — 10 décembre 2026
+
+PR #22 ne change que les libellés visibles de l'accueil, des filtres/résultats, du CTA employeur et du pied de page en FR/EN/ES. Aucun nouveau formulaire de collecte, CV, profil candidat, courriel, alerte ou flux de données n'est ajouté. La politique et le consentement de PR #20 demeurent en place, mais ne constituent pas une approbation juridique ni une preuve de conformité.
+Le statut reste **NON APPROUVÉ POUR LA COLLECTE COMMERCIALE** : coordonnées vérifiées du responsable, canal d'exercice des droits, procédure accès/correction/portabilité, EFVP, registre d'incidents, ententes fournisseurs, restauration réelle et GO propriétaire sont toujours manquants. Le verrou commercial reste fermé.
