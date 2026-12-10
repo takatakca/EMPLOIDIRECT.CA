@@ -49,7 +49,7 @@ La future production `NODE_ENV=production` sera désormais fermée aux écriture
 
 ## Revalidation — 10 décembre 2026 (America/Toronto)
 
-La PR #20 est désormais fusionnée dans `main` : `017b477dd47d5e3ce8269fa888456d86eb28b48c`. CI PR #48656739760 et CI main #48656997900 sont SUCCESS. Le contrôle Render en lecture seule #48657102791 est SUCCESS : health/meta/jobs HTTP 200, aperçu explicitement `previewReadOnly:true), essais d'écriture HTTP 503. Cela n'établit pas la santé du domaine commercial.
+La PR #20 est désormais fusionnée dans `main` : `017b477dd47d5e3ce8269fa888456d86eb28b48c`. CI PR #48656739760 et CI main #48656997900 sont SUCCESS. Le contrôle Render en lecture seule #48657102791 est SUCCESS : health/meta/jobs HTTP 200, aperçu explicitement `previewReadOnly:true`, essais d'écriture HTTP 503. Cela n'établit pas la santé du domaine commercial.
 
 ### Blocages toujours ouverts
 - Coolify : aucun connecteur/panneau accessible ici; aucune preuve de service/app, variables, domaine, certificat, stratégie de rollback ou déploiement.
