@@ -127,9 +127,16 @@ test('API preview mode is visible to the frontend and all writes are blocked', a
   const response = await fetch(base + '/api/meta');
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.equal((await response.json()).previewReadOnly, true);
+  const robots = await fetch(base + '/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.match(await robots.text(), /Disallow: \/\\n/);
+  const sitemap = await fetch(base + '/sitemap.xml');
+  assert.equal(sitemap.status, 404);
   for (const [route, method] of [
     ['/api/auth/register', 'POST'],
+    ['/api/employer/jobs', 'POST'],
     ['/api/jobs/invalid-preview-probe/applications', 'POST'],
     ['/api/applications/withdraw', 'POST'],
     ['/api/employer/jobs/invalid-preview-probe', 'PUT']
