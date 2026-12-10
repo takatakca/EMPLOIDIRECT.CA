@@ -73,3 +73,34 @@ Cette revalidation ne vaut pas preuve de production EMPLOIDIRECT. Le verrou comm
 ### Position d'EMPLOIDIRECT après PR #20
 EMPLOIDIRECT dispose de filtres de recherche, tri salaire/date, favoris et recherches enregistrées/partageables localement, page SSR par offre avec données structurées JobPosting, sitemap dynamique et robots conditionnels, parcours employeur/candidature essentiels FR/EN/ES, pop-up local et consentement employeur horodaté. Le preview reste noindex/lecture seule tant que le verrou commercial reste fermé.
 Restent des écarts assumés : téléversement et gouvernance de CV, profils/répertoire candidats et employeurs, matching explicable/équitable, alertes email opt-in et messagerie. Aucun faux équivalent n'est revendiqué. Toute fonction traitant les CV, créant des profils ou envoyant des alertes doit attendre infrastructure persistante, conformité, SMTP autorisé et approbation explicite.
+
+
+## Benchmark comparatif élargi — 10 décembre 2026 (America/Toronto)
+
+### Résultats observables
+
+| Plateforme | Candidats : recherche et conversion | Employeurs : produit et conversion |
+| --- | --- | --- |
+| **Jobillico** | Recherche par ville/profession/mot-clé; filtres de distance, statut, catégorie, diplôme, horaire, quart et expérience; alertes quotidiennes, hebdomadaires, aux deux semaines ou mensuelles. La page a affiché **72 826 offres** lors du dernier contrôle direct du 10 décembre (instantané volatil). Parcours de téléversement CV, profil et « matching IA » mis en avant par le site. | CTA de publication, pages/répertoire d'employeurs et visibilité du profil candidat. Les revendications de matching et d'accès à 10 000 entreprises sont des affirmations du fournisseur, non une validation indépendante. |
+| **Indeed Canada** | Accueil avec recherche poste/mot-clé/entreprise + ville/province/télétravail et requêtes/emplois/lieux tendances. Compte et profil candidat, CV construit ou téléversé, préférences et contrôle de visibilité, candidatures avec CV, alertes quotidiennes ou hebdomadaires. | Tableau de bord : gestion/édition des annonces, tags, budget/sponsorisation, rapports de performance, filtres de candidats, statuts du pipeline, messagerie, planification d'entretiens et collaboration d'équipe. Des fonctions de matching/screening avancé sont liées à des produits payants; aucune inscription/achat n'a été fait pour cet audit. |
+| **Guichet-Emplois / Job Bank** | Compte Standard : filtres, modèles de CV et alertes courriel quotidiennes. Compte Plus : profil/compétences, téléversement CV avec extraction des compétences, correspondance aux exigences et candidature directe. Le site offre une application mobile. | Publication annoncée gratuite; inscription d'entreprise avec vérification administrative (compte de paie CRA et pièces d'identité/autorisation), annonces marquées « Verified job » après approbation, sélection à partir de listes prédéfinies de titres/compétences et annonces disponibles dans les deux langues officielles. Ressources de bassin de travailleurs disponibles. |
+
+### Écart de produit et actions raisonnables pour EMPLOIDIRECT
+
+EMPLOIDIRECT a déjà une recherche structurée (ville, catégorie, mode, type, unité et minimum salarial, date, tri), favoris, recherches sauvegardées/partageables localement, suivi/retrait privé des candidatures, modération d'annonces, pages d'offres SSR avec `JobPosting`, sitemap et règles robots conditionnelles, ainsi que les parcours essentiels FR/EN/ES livrés dans PR #20.
+
+Les lacunes concurrentielles prioritaires sont : alertes courriel configurables et désabonnement; profil/CV candidat avec consentement, durée de conservation et effacement des copies; correspondance explicable et non discriminatoire; vérification/présentation publique des employeurs; outils de tri/rapports et collaboration employeur. Ces éléments ne doivent pas être activés avant une base persistante restaurable, un canal d'exercice des droits Loi 25, les contrôles anti-discrimination, un SMTP existant approuvé et le GO distinct de Matt. Le produit ne revendique donc pas une parité fonctionnelle artificielle.
+
+### SEO, performance et conversion — limites de preuve
+
+- **SEO technique :** EMPLOIDIRECT utilise des pages SSR publiques par offre et des données structurées `JobPosting`, plus sitemap/robots conditionnels. Google indique que `JobPosting` rend les pages admissibles à une expérience dédiée dans Search, sans garantir affichage, classement ni indexation. La prévisualisation demeure `noindex` et le sitemap fermé.
+- **Découvrabilité concurrente :** Indeed expose une large architecture de recherches, de lieux, de professions et de ressources employeurs; Jobillico expose des pages par ville, profession et employeur; Job Bank publie des recherches filtrées et des ressources gouvernementales. Cela crée davantage de surfaces indexables, mais les positions SERP et le trafic ne sont pas comparés.
+- **Performance :** aucun jeu de mesures Lighthouse/CrUX/Core Web Vitals comparable n'a pu être obtenu pour les trois concurrents et le domaine EMPLOIDIRECT. Ne pas attribuer de score ou de vitesse sans mesure reproduisible.
+- **Conversion :** les parcours et CTA (profil/CV/alerte, dashboard employeur, publication) sont observables. Les taux d'inscription, candidature, réponse et embauche sont propriétaires/non publiés; aucun chiffre de conversion n'est inféré.
+- **Comparabilité :** les volumes publiés sont des instantanés de sources différentes et ne représentent ni une mesure dédupliquée de marché ni une part de marché.
+
+### Sources publiques consultées le 10 décembre 2026
+- Jobillico : https://www.jobillico.com/recherche-emploi ; https://www.jobillico.com/fr/faq/my-jobillico ; https://www.jobillico.com/fr/faq/pref-alerte-emploi
+- Indeed Canada : https://ca.indeed.com/ ; https://ca.indeed.com/help/job-seekers/guides/getting-started-with-your-job-search ; https://ca.indeed.com/hire/resources/howtohub/employer-dashboard-faqs
+- Guichet-Emplois : https://www.jobbank.gc.ca/landing-job-seekers.xhtml ; https://www.jobbank.gc.ca/employers ; https://www.jobbank.gc.ca/termsofuse-employer.xhtml
+- Google Search Central : https://developers.google.com/search/docs/appearance/structured-data/job-posting
