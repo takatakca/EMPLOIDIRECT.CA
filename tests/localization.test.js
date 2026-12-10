@@ -19,7 +19,7 @@ test('FR EN ES catalogs localize display labels without changing API taxonomy va
     "'Sur place': 'On-site'", "'Sur place': 'Presencial'",
     "dashboard: 'EMPLOYER DASHBOARD'", "dashboard: 'PANEL DEL EMPLEADOR'",
     "title: 'Track or withdraw my application'", "title: 'Consultar o retirar mi candidatura'",
-    "banner: 'Technical preview", "banner: 'Vista previa técnica"
+    "banner: 'Technical preview", "banner: 'Vista previa técnica'", "safetyTitle: 'Job safety'", "safetyTitle: 'Seguridad laboral'", "safetyText: 'Ne payez jamais pour postuler.", "safetyText: 'Never pay to apply for a job.", "safetyText: 'Nunca pagues para postular a un empleo."
   ]) assert.ok(source.includes(phrase), phrase);
 
   assert.match(source, /function catalogLabel\(/);
