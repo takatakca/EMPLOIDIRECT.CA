@@ -56,3 +56,7 @@ package.json déclare build TypeScript/Vite et tests Node; aucun runner Playwrig
 - `tests/localization.test.js` vérifie les libellés FR/EN/ES des taxonomies, tableaux employeur, suivi de candidature et bandeau preview; il vérifie aussi que les valeurs canoniques françaises sont utilisées pour les paramètres API (`category`, `type`, `mode`).
 - `tests/app.test.js` confirme `X-Robots-Tag: noindex, nofollow`, `robots.txt` interdisant l'indexation, `sitemap.xml` non publié en preview (404), et HTTP 503 pour les POST d'inscription/création d'offre/candidature/retrait et PUT d'édition.
 - `scripts/verify-preview.mjs` vérifie les réponses API, la page d'accueil et son bundle traduit, le bandeau noindex, robots, sitemap, et les refus d'écriture. Ces assertions devront être confirmées par une exécution CI/preview verte sur le SHA effectivement déployé.
+
+## Aide antifraude
+- Le panneau d'aide affiche un rappel FR/EN/ES : aucun paiement pour postuler, aucune donnée bancaire/identifiant sensible dans une candidature, et vérification de l'entreprise lorsqu'une offre semble inhabituelle.
+- Vérifier la cohérence linguistique dans les trois langues et la présence du rappel sans appel externe ni collecte de données.
