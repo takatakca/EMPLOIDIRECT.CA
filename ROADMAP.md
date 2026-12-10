@@ -190,3 +190,11 @@ Les pages d'offres SSR avec `JobPosting`, le sitemap dynamique et les règles ro
 
 ### Sécurité / non-actions
 Aucun secret, achat, carte, compte, donnée, DNS, SMTP, message externe ou annonce réelle modifié. `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` reste fermé. Le site commercial n'est pas déclaré LIVE.
+
+
+## Mise à jour supplémentaire — 10 décembre 2026 (America/Toronto)
+- [x] PR #22 fusionnée : accueil, recherche, contrôles de filtre, résultats, CTA employeur et pied de page FR/EN/ES, commit `a6616e782d11a67a61a64b9fd0c9b0bbb68b13c5`.
+- [x] CI main #48658286190 et preview guard #48658397224 SUCCESS.
+- [ ] Localisation encore partielle : taxonomies/carte sectorielle, labels des cartes d'offres et tableau de bord/employeur gardent des textes français. Valeurs API FR conservées volontairement; labels UI devraient rester localisés.
+- [ ] Domaine public : un checkpoint de session à 21:59 UTC avant PR #22 a rapporté health 200 mais `previewReadOnly:true`, `X-Robots-Tag: noindex`, `robots.txt Disallow: /`, sitemap 404, 0 offre et bundle antérieur à PR #20. Non revalidé après PR #22; aucun lancement commercial prouvé.
+- [x] Audit direct élargi : Jobillico, Indeed Canada et Guichet-Emplois/Job Bank; voir le rapport concurrent.
