@@ -84,3 +84,7 @@ Jobillico reste l'unique concurrent étudié. Consultation directe du site, FAQ 
 - **Concurrent** : revalidation directe Jobillico du 10 décembre confirme recherche à filtres, alertes, CV/matching et parcours candidat. Voir `docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`. Les performances, taux de conversion et indexation des deux sites ne sont pas comparés faute de mesures réelles.
 - **Drive** : connecteur Google Drive absent dans cette session; les notes sont conservées dans GitHub uniquement.
 - Issue P0 #9 reste ouverte. **Conclusion : PR #20 en main, CI et aperçu lecture seule verts; pas 100 % ni LIVE commercial.** Aucun email TERMINÉ envoyé.
+
+
+## Benchmark concurrentiel étendu — 10 décembre 2026
+L'audit ne se limite plus à Jobillico : comparaison directe ajoutée avec Indeed Canada et le Guichet-Emplois. Points saillants : Indeed combine CV/profil/alertes et tableau employeur avec métriques, pipeline, messaging et entretiens; Job Bank propose alertes quotidiennes, profils compétences et validation employeur CRA/annonces vérifiées; Jobillico propose recherche à filtres/rayon, alertes multi-fréquence et parcours CV/matching. Le dernier contrôle direct Jobillico affichait 72 826 annonces (instantané volatil). L'analyse de détail et les sources sont dans `docs/COMPETITIVE_AUDIT_JOBILLICO_2026-12-06.md`. Aucun benchmark chiffré de performance, classement SEO ou conversion n'a pu être validé. Aucune parité fictive n'est revendiquée pour EMPLOIDIRECT.
