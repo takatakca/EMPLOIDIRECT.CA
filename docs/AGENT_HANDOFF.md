@@ -263,3 +263,15 @@ Source de suivi : [issue #9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues
 - Plan E2E sécurisé consigné à docs/E2E_PREVIEW_PLAN_2026-12-10.md. La prévisualisation doit rester en lecture seule. CI PR à venir; après fusion, le workflow preview-guard se déclenche automatiquement à la suite d'une CI push main verte.
 - Aucun test visuel navigateur complet exécuté dans cette passe; package.json ne déclare pas Playwright/Cypress. Aucun staging connecté avec données synthétiques n'est disponible.
 - Blocages de production de l'issue #9 inchangés : Coolify/rollback, PostgreSQL persistant et restore réel, Auth maître, Loi 25 opérationnelle, SMTP autorisé, DNS/TLS commercial et GO propriétaire. Ne jamais ouvrir le verrou commercial pour valider des traductions.
+
+## Reprise localization / CI / coordination — 10 décembre 2026
+
+- PR #25 ouverte : `https://github.com/takatakca/EMPLOIDIRECT.CA/pull/25`, branche `feat/complete-employer-localization-20261210`, base `a2550e54e1a27999c7dcce57847218f1fa21f87e`; tête courante connue `fbfa810da01935c9e764ba94dc0ce0aec2008d0e`.
+- Fichiers modifiés : `src/App.tsx`, `scripts/verify-preview.mjs`, `tests/app.test.js`, nouveau `tests/localization.test.js`, plan `docs/E2E_PREVIEW_PLAN_2026-12-10.md`, handoff/task queue/worklog.
+- Localisation FR/EN/ES : taxonomies, notes secteurs, filtres, cartes et détails d'offres, dates/montants CAD, suivi/retrait, dashboard employeur, éditeur, interactions/labels accessibles et preview. Les valeurs de recherche envoyées à l'API restent les chaînes françaises canoniques.
+- Plan E2E sans PII enregistré. Le script de garde preview vérifie maintenant l'accueil, le bundle (chaînes FR/EN/ES), noindex, robots, sitemap et refus HTTP 503 des écritures testées. La suite test app couvre également ces conditions.
+- CI [run #48664532058](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/48664532058) : le job `postgres-integration` est SUCCESS; job `docker` encore en cours au dernier contrôle; job `validate` en file d'attente. Aucun succès global n'est confirmé. Aucun run CI associé à la tête la plus récente `fbfa810` retrouvé dans cette lecture.
+- Une PR concurrente #26 (`feat/complete-locale-20261210`, tête `6f007199e44bbb08c28525ad748d8b39ec4b8149`) couvre la même portée de traduction. Les deux branches sont basées sur `main a2550e5`. Ne pas fusionner les deux sans consolidation; PR #25 apporte aussi E2E plan et contrôle preview bundle/indexation. PR #26 ajoute un test de localisation statique distinct.
+- Dernier contrôle HTTPS partagé au checkpoint issue #7602804847 (22:36 UTC) : site et health HTTP 200, mais `previewReadOnly:true`, aucun job public, robots fermé, sitemap 404. Il faut revalider après merge; ceci n'est pas LIVE commercial.
+- Google Drive plugin est `DISABLED_BY_ADMIN`, installation non disponible; Drive non synchronisé.
+- Les portes propriétaire restent Coolify/rollback, PostgreSQL persistant + vraie restauration, Auth maître, Loi 25 opérationnelle, SMTP autorisé, E2E staging, DNS/TLS et GO commercial; verrou écritures fermé. Aucun email TERMINÉ.
