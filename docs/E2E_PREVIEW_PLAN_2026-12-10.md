@@ -51,3 +51,8 @@ Avec un compte synthétique approuvé et un environnement de staging expliciteme
 
 ## État des outils
 package.json déclare build TypeScript/Vite et tests Node; aucun runner Playwright/Cypress n'est déclaré. Le contrôle visuel et les parcours authentifiés doivent être effectués dans un navigateur ou un runner E2E autorisé. Ne pas prétendre qu'ils ont été exécutés sans rapport contenant SHA, environnement et résultats.
+
+## Tests de non-régression ajoutés — PR #25
+- `tests/localization.test.js` vérifie les libellés FR/EN/ES des taxonomies, tableaux employeur, suivi de candidature et bandeau preview; il vérifie aussi que les valeurs canoniques françaises sont utilisées pour les paramètres API (`category`, `type`, `mode`).
+- `tests/app.test.js` confirme `X-Robots-Tag: noindex, nofollow`, `robots.txt` interdisant l'indexation, `sitemap.xml` non publié en preview (404), et HTTP 503 pour les POST d'inscription/création d'offre/candidature/retrait et PUT d'édition.
+- `scripts/verify-preview.mjs` vérifie les réponses API, la page d'accueil et son bundle traduit, le bandeau noindex, robots, sitemap, et les refus d'écriture. Ces assertions devront être confirmées par une exécution CI/preview verte sur le SHA effectivement déployé.
