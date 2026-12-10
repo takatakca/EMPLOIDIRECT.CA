@@ -24,7 +24,7 @@ test('registration, moderation, publication, applications, withdrawal and tenant
   const { store, call } = await setup(t);
   assert.equal((await call('/api/health')).data.ok, true);
   assert.equal((await call('/api/jobs')).data.total, 0);
-  const employer = { name: 'Alice Martin', company: 'Exemple Québec', email: 'alice@example.ca', password: 'verystrongpassword123' };
+  const employer = { name: 'Alice Martin', company: 'Exemple Québec', email: 'alice@example.ca', password: 'verystrongpassword123', privacyConsent: true };
   assert.equal((await call('/api/auth/register', { method: 'POST', body: employer })).status, 201);
   assert.equal((await call('/api/auth/register', { method: 'POST', body: employer })).status, 409);
   assert.equal((await call('/api/auth/login', { method: 'POST', body: { email: employer.email, password: 'badpassword' } })).status, 401);
@@ -70,6 +70,7 @@ test('registration, moderation, publication, applications, withdrawal and tenant
 test('input validation and origin restrictions', async t => {
   const { call } = await setup(t);
   assert.equal((await call('/api/auth/register', { method: 'POST', body: { email: 'bad', password: 'bad' } })).status, 400);
+  assert.equal((await call('/api/auth/register', { method: 'POST', body: { name: 'No Consent', company: 'Synthetic', email: 'noconsent@example.invalid', password: 'synthetic-password-123' } })).status, 400);
   assert.equal((await call('/api/jobs?category=Invalid')).data.total, 0);
   assert.equal((await call('/api/no-such-route')).status, 404);
   assert.equal((await call('/api/jobs/nope')).status, 404);
@@ -172,7 +173,7 @@ test('commercial production remains read-only until an explicit write approval',
   }
   const fakeEmployer = {
     name: 'Test Employer', company: 'Synthetic Employer',
-    email: 'ci-employer@example.invalid', password: 'long-synthetic-test-password'
+    email: 'ci-employer@example.invalid', password: 'long-synthetic-test-password', privacyConsent: true
   };
   const register = base => fetch(base + '/api/auth/register', {
     method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' },
@@ -229,7 +230,7 @@ test('advanced search filters pay units, dates, salary order and favorites acros
 
 test('publishing paid offers requires a declared hourly or annual salary unit', async t => {
   const { store, call } = await setup(t);
-  const employer = { name: 'Synthetic Account', company: 'Synthetic Enterprise', email: 'synthetic@example.invalid', password: 'synthetic-test-password-123' };
+  const employer = { name: 'Synthetic Account', company: 'Synthetic Enterprise', email: 'synthetic@example.invalid', password: 'synthetic-test-password-123', privacyConsent: true };
   assert.equal((await call('/api/auth/register', { method: 'POST', body: employer })).status, 201);
   const session = await call('/api/auth/login', { method: 'POST', body: employer });
   assert.equal((await call('/api/employer/jobs', { method: 'POST', cookie: session.cookie, body: { ...offer, salaryUnit: null } })).status, 400);
@@ -243,7 +244,7 @@ test('publishing paid offers requires a declared hourly or annual salary unit', 
 
 test('hourly wages preserve cents and reject fractional annual salaries', async t => {
   const { call } = await setup(t);
-  const employer = { name: 'Hourly Employer', company: 'Hourly Workshop', email: 'hourly@example.invalid', password: 'hourly-synthetic-password123' };
+  const employer = { name: 'Hourly Employer', company: 'Hourly Workshop', email: 'hourly@example.invalid', password: 'hourly-synthetic-password123', privacyConsent: true };
   assert.equal((await call('/api/auth/register', { method: 'POST', body: employer })).status, 201);
   const session = await call('/api/auth/login', { method: 'POST', body: employer });
   const validHourly = { ...offer, salaryUnit: 'hour', salaryMin: 29.61, salaryMax: 47.48 };
@@ -278,8 +279,8 @@ test('production security policy blocks third-party resources and script injecti
 
 test('candidate private status and employer-controlled state are tenant-isolated', async t => {
   const { store, call } = await setup(t);
-  const first = { name: 'First Owner', company: 'First Synthetic', email: 'first-status@example.invalid', password: 'synthetic-first-password1234' };
-  const second = { name: 'Other Owner', company: 'Other Synthetic', email: 'other-status@example.invalid', password: 'synthetic-other-password1234' };
+  const first = { name: 'First Owner', company: 'First Synthetic', email: 'first-status@example.invalid', password: 'synthetic-first-password1234', privacyConsent: true };
+  const second = { name: 'Other Owner', company: 'Other Synthetic', email: 'other-status@example.invalid', password: 'synthetic-other-password1234', privacyConsent: true };
   assert.equal((await call('/api/auth/register', { method: 'POST', body: first })).status, 201);
   assert.equal((await call('/api/auth/register', { method: 'POST', body: second })).status, 201);
   const owner = await call('/api/auth/login', { method: 'POST', body: first });
@@ -327,7 +328,7 @@ test('candidate private status and employer-controlled state are tenant-isolated
 
 test('employer cannot self-approve an advert and every edit requires a new review', async t => {
   const { store, call } = await setup(t);
-  const operator = { name: 'Job Owner', company: 'Synthetic Hiring Inc', email: 'review-gate@example.invalid', password: 'synthetic-pwd-approval-123' };
+  const operator = { name: 'Job Owner', company: 'Synthetic Hiring Inc', email: 'review-gate@example.invalid', password: 'synthetic-pwd-approval-123', privacyConsent: true };
   assert.equal((await call('/api/auth/register', { method: 'POST', body: operator })).status, 201);
   const user = await call('/api/auth/login', { method: 'POST', body: operator });
   const made = await call('/api/employer/jobs', { method: 'POST', cookie: user.cookie, body: offer });
