@@ -25,12 +25,17 @@ test('registration, moderation, publication, applications, withdrawal and tenant
   assert.equal((await call('/api/health')).data.ok, true);
   assert.equal((await call('/api/jobs')).data.total, 0);
   const employer = { name: 'Alice Martin', company: 'Exemple Québec', email: 'alice@example.ca', password: 'verystrongpassword123', privacyConsent: true };
-  assert.equal((await call('/api/auth/register', { method: 'POST', body: employer })).status, 201);
+  const registration = await call('/api/auth/register', { method: 'POST', body: employer });
+  assert.equal(registration.status, 201);
+  assert.equal(registration.data.user.privacyConsentAt, undefined);
+  const storedEmployer = (await store.read()).users.find(user => user.email === employer.email);
+  assert.ok(storedEmployer && Number.isFinite(Date.parse(storedEmployer.privacyConsentAt)));
   assert.equal((await call('/api/auth/register', { method: 'POST', body: employer })).status, 409);
   assert.equal((await call('/api/auth/login', { method: 'POST', body: { email: employer.email, password: 'badpassword' } })).status, 401);
   const login = await call('/api/auth/login', { method: 'POST', body: employer });
   assert.equal(login.status, 200);
   assert.equal(login.data.user.approved, false);
+  assert.equal(login.data.user.privacyConsentAt, undefined);
   const cookie = login.cookie;
   assert.ok(cookie?.startsWith('ed_session='));
   assert.equal((await call('/api/employer/jobs')).status, 401);
