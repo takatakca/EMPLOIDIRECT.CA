@@ -165,3 +165,41 @@ Contrôle GitHub effectué à nouveau :
 7. **Go-live** : exécuter staging puis E2E commercial sans données réelles non autorisées, prouver DNS/TLS, release SHA/build exact, bundles, health, recherche/tri, indexabilité approuvée, backups/rollback et parcours. Matt doit ensuite donner un GO commercial explicite distinct avant toute ouverture de EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED.
 
 Garde-fous de cette reprise : aucun merge, aucune approbation/revue, aucun partage de données personnelles, aucun email, achat/paiement, secret consulté/modifié, changement DNS, déploiement commercial, mutation de base commerciale ou ouverture du verrou d'écriture.
+
+## Reprise — 11 décembre 2026, contrôle suivant (16:53 UTC environ)
+
+### État main / CI / preview
+- `main` relu au SHA `ef28d36282a46b3a2643a644f10744ca8751fcc0`; `protected:false`, `protection.enabled:false` (la lecture publique des réglages détaillés de protection n'est pas autorisée par l'intégration).
+- CI `48829829891` SUCCESS sur ce SHA : `validate`, `docker`, `postgres-integration` tous SUCCESS. PostgreSQL est un service éphémère CI; la sauvegarde/restauration testée est synthétique et ne démontre pas la restauration de la DB commerciale.
+- Preview guard `48829938052` SUCCESS; job `150141294445` a checkout exactement `ef28d36282a46b3a2643a644f10744ca8751fcc0` et affiche le PASS : aperçu Render sain, traductions présentes, robots/sitemap privés et toutes les écritures sondées HTTP 503.
+- La limitation de preuve reste entière : `.github/workflows/preview-guard.yml` checkout `main`, et `scripts/verify-preview.mjs` vérifie `health.ok` sans comparer `health.release` au SHA attendu ni vérifier/consigner le fingerprint build. Le guard confirme le comportement preview read-only, pas l'identité exacte du release. La mise à niveau est dans la PR #29 non fusionnée.
+
+### PR #29–#31 (heads inchangés, vérification relue)
+- #29 head `3bedf2adc0e0acde3c1fb76d1f9275b2fd03fdd8`; CI `48672500821` SUCCESS; open, mergeable actuellement `true`; comparaison `main...head` diverged, 2 commits ahead / 15 behind du merge-base `63f54e47ce25f55713c08a659b2f77a17ce8b752`; aucun commentaire ni review. Le merge reste interdit sans accord explicite de Matt.
+- #30 head `52194c10fdc3e37943781830bd9ccecf3fddd77f`; CI `48684612948` SUCCESS; open, mergeable `false` (conflit / état dirty); 4 ahead / 15 behind du même merge-base; aucun commentaire ni review. Résoudre le conflit et réactualiser sur `main` après autorisation propriétaire seulement.
+- #31 head `7e95960fbbdee4ba8d56faba418b1f49a1ca2e99`; CI `48684932783` SUCCESS; open, mergeable actuellement `true`; 5 ahead / 15 behind du même merge-base; aucun commentaire ni review. `approvedBy` ne remplace pas l'authentification TAKATAK. Ne pas fusionner sans accord explicite de Matt.
+- Ces CI vertes ont été exécutées sur les anciens heads, pas après intégration des 15 commits `main` récents. Réactualiser/rebase et relancer la CI avant toute fusion autorisée.
+
+### Déploiement et blocage opérateur retrouvé dans les logs
+- `.github/workflows/deploy.yml` sur `main` est encore `Legacy MochaHost deploy (manual opt-in only)`; aucune configuration de pipeline Coolify n'est présente dans ce workflow. Il exige un déclenchement manuel avec `owner_approved=true` et `vars.EMPLOIDIRECT_ENABLE_LEGACY_MOCHAHOST == 'true'`.
+- Historique des 189 Actions runs relu : dernier run `Deploy EMPLOIDIRECT to MochaHost` = `47605898991` (6 décembre 2026, SKIPPED); les runs `47602832342` et `47602822139` (6 décembre) sont FAILED; aucun run de déploiement plus récent sur `main`.
+- Logs exacts `47602832342` / job `145934717319` : validation arrêtée avant checkout/build/transfert, avec `HOST`, `PORT`, `USER`, `APP_ROOT`, `URL`, `PRIVATE_KEY` et `KNOWN_HOSTS` vides. Le script dit explicitement que le déploiement n'est pas configuré. Le run `47593893449` échoue au même contrôle. Aucune valeur secrète n'a été lue ou publiée.
+- Pour l'ancien pipeline MochaHost seulement, un administrateur/owner devrait renseigner dans les paramètres GitHub Actions les variables `EMPLOIDIRECT_PRODUCTION_HOST`, `EMPLOIDIRECT_PRODUCTION_PORT` (optionnel), `EMPLOIDIRECT_PRODUCTION_USER`, `EMPLOIDIRECT_PRODUCTION_APP_ROOT`, `EMPLOIDIRECT_PRODUCTION_URL`, les secrets `EMPLOIDIRECT_SSH_PRIVATE_KEY` et `EMPLOIDIRECT_KNOWN_HOSTS`, puis activer `EMPLOIDIRECT_ENABLE_LEGACY_MOCHAHOST` et approuver explicitement ce déploiement précis. Ce n'est pas l'architecture cible Coolify; ne pas activer cette voie legacy sans décision propriétaire. Préférer l'accès opérateur Coolify autorisé et un workflow validé pour la cible retenue.
+
+### Preuve publique indépendante / connecteurs
+- Nouvelle tentative directe read-only depuis l'environnement : `curl` retourne exit 6 (Could not resolve host) pour preview `/api/health`, `/api/meta`, `/api/jobs?sort=relevance`, ainsi que les trois mêmes chemins sur `emploidirect.ca` et `www.emploidirect.ca`. L'ouverture HTTPS directe avec l'outil web est indisponible aussi. Cela limite cette session et ne prouve pas une panne DNS mondiale.
+- Le runner GitHub Actions confirme le service d'aperçu à `48829938052`; aucune preuve fraîche n'est disponible pour les deux domaines commerciaux, TLS, release/build, indexation ou recherche de production.
+- Connecteur Render : disponible mais non installé (`installed:false`); aucun service Render/Coolify connecté ou inspecté dans cette session.
+- Google Drive recontrôlé : `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`, `installed:false`. Aucune lecture/écriture possible; aucune synchronisation Drive n'est revendiquée.
+
+### Prochaines actions et détenteurs
+1. **Matt / propriétaire** : décision écrite explicite pour chaque PR (#29, #30, #31), fusion autorisée ou refusée; aucune review/commentaire propriétaire à cette vérification. Ne pas fusionner automatiquement.
+2. **Mainteneur GitHub autorisé** : après décision de Matt, rebaser les PR approuvées sur `main`, résoudre le conflit #30 si elle est approuvée, exécuter la CI sur les nouveaux heads, puis demander/obtenir les reviews requises. Configurer aussi la protection de `main` et les status checks obligatoires.
+3. **Owner infrastructure / opérateur** : confirmer la cible (Coolify/PostgreSQL auto-hébergé plutôt que MochaHost legacy), connecter l'accès Render read-only et l'accès Coolify autorisé; fournir service, branche, journaux, variables non secrètes pertinentes, health et rollback. Ne pas partager de secrets dans les notes.
+4. **Opérateur DBA** : prouver DB PostgreSQL persistante, sauvegarde chiffrée, rétention et restauration isolée réelle avec accès approuvé.
+5. **Administrateur TAKATAK** : finaliser le bridge Auth maître (tenants, rôles, sessions révocables, récupération et identité opérateur authentifiée).
+6. **Responsable Loi 25** : confirmer officiellement le responsable et son canal, EFVP, registre, fournisseurs/lieux, ententes et évaluations hors Québec.
+7. **Opérateur communications** : autoriser le transport SMTP existant si requis; aucun email n'est envoyé dans cette tâche.
+8. **GO commercial** : après staging + E2E, vérifier les deux domaines depuis réseau indépendant (TLS, release SHA/build exact, bundles, health, tri pertinence, indexation approuvée), backup/rollback et parcours; obtenir un GO explicite séparé de Matt avant d'ouvrir `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED`.
+
+Garde-fous maintenus : aucun merge, approbation/review, partage ou manipulation de données personnelles, aucun achat/paiement, aucun email, secret lu/modifié, DNS modifié, déploiement lancé, mutation PostgreSQL commerciale ou ouverture du verrou.
