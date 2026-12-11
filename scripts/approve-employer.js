@@ -1,15 +1,20 @@
 // Human-operated only. Never call from public API or a deploy hook.
 import { createStore } from '../server/store.js';
 import { createPostgresStore } from '../server/postgres-store.js';
-import { inspectEmployer, approveEmployer } from '../server/employer-approval.js';
+import { inspectEmployer, approveEmployer, validOperator } from '../server/employer-approval.js';
 import { normalizeEmail, validEmail } from '../server/security.js';
 
 const [rawEmail, ...flags] = process.argv.slice(2);
 const email = normalizeEmail(rawEmail);
-const confirm = flags.length === 1 && flags[0] === '--confirm';
-if (!validEmail(email) || (flags.length > 0 && !confirm)) {
-  console.error('Usage: npm run approve:employer -- adresse@entreprise.ca [--confirm]');
-  console.error('Without --confirm: inspect only. With --confirm: approve only after real verification.');
+const confirm = flags.includes('--confirm');
+const operatorFlags = flags.filter(flag => flag.startsWith('--operator='));
+const operator = operatorFlags.length === 1 ? operatorFlags[0].slice('--operator='.length) : '';
+const flagsValid = flags.every(flag => flag === '--confirm' || flag.startsWith('--operator=')) &&
+  new Set(flags).size === flags.length && operatorFlags.length <= 1;
+if (!validEmail(email) || !flagsValid || (!confirm && operatorFlags.length > 0) || (confirm && !validOperator(operator))) {
+  console.error('Usage: npm run approve:employer -- adresse@entreprise.ca');
+  console.error('Approve: npm run approve:employer -- adresse@entreprise.ca --confirm --operator=staff-id');
+  console.error('Without --confirm: inspect only. Approval requires both --confirm and a valid internal operator identifier after real verification.');
   process.exit(2);
 }
 if (process.env.PREVIEW_READ_ONLY === 'true') {
@@ -32,8 +37,8 @@ try {
       console.error('Employer not found. Nothing changed.');
       process.exitCode = 1;
     } else {
-      const result = await approveEmployer(store, email);
-      console.log(result === 'approved' ? 'Employer approved (operator action recorded).' : 'Employer was already approved; no change.');
+      const result = await approveEmployer(store, email, operator);
+      console.log(result === 'approved' ? 'Employer approved; operator attribution stored.' : 'Employer was already approved; no change.');
     }
   }
 } catch (error) {
