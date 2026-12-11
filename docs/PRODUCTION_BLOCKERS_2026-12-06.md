@@ -132,3 +132,36 @@ Contrôle GitHub effectué à nouveau :
 3. Fournir accès Coolify autorisé, service/branche/variables/rollback et accès PostgreSQL commercial; prouver backup chiffré et restauration isolée réelle.
 4. Finaliser le bridge TAKATAK Auth versionné (tenants, rôles, sessions révocables), les coordonnées/canal Loi 25 et documents EFVP/registre/ententes, ainsi que le SMTP existant autorisé.
 5. Après ces prérequis seulement : E2E staging/commercial, vérification des deux domaines (TLS, SHA/release, bundles, health, pertinence), puis GO explicite propriétaire distinct avant ouverture des écritures.
+
+
+## Reprise de vérification — 11 décembre 2026, 11 h 48 HNE
+
+### État GitHub confirmé
+- `main` au début de cette vérification : `7fabe1e0c479674859e08d3a2ac7669104af41bc`.
+- CI push `48802146788` : SUCCESS sur ce SHA. Les trois jobs `validate`, `docker` et `postgres-integration` sont terminés avec succès. PostgreSQL CI reste une base éphémère; l’exercice de backup/restore est synthétique, pas une restauration de la base commerciale.
+- Preview guard `48802422838` : SUCCESS. Le job `150043706776` a checkout exactement `7fabe1e0c479674859e08d3a2ac7669104af41bc` (confirmation `git log -1`) puis a passé le probe distant Render : health/meta/jobs 200, `previewReadOnly:true`, page HTML/noindex et bundle public contrôlés, robots Disallow, sitemap 404, toutes les écritures synthétiques testées HTTP 503. Les runs de garde 48802382658, 48802307958 et 48802223638 sont aussi SUCCESS; 48802210238 est CANCELLED.
+- Limite P0 : le workflow actuellement sur `main` checkout `ref: main` et le script `scripts/verify-preview.mjs` ne lit/compare toujours pas `GET /api/health.release` au SHA CI attendu. Le log n'expose pas non plus l'empreinte de build. Le succès du guard prouve le comportement read-only de l'aperçu, pas l'identité exacte du release déployé. La PR #29 contient ce renforcement; elle n'est pas fusionnée.
+- La branche `main` est actuellement signalée `protected:false`; la réponse de protection indique aussi `enabled:false` et aucun required status check. À traiter comme un risque de gouvernance distinct de la CI verte.
+
+### PR ouvertes — aucun merge ni approbation
+- #29 — head `3bedf2adc0e0acde3c1fb76d1f9275b2fd03fdd8`, CI `48672500821` SUCCESS sur ce head; `open`, `mergeable_state=clean`, 2 commits en avance et 10 en retard sur `main`, aucune revue enregistrée. La PR ajoute le contrôle du SHA release et du fingerprint SHA-256. Le corps demande l'accord explicite de Matt avant fusion.
+- #30 — head `52194c10fdc3e37943781830bd9ccecf3fddd77f`, CI `48684612948` SUCCESS sur ce head; `open`, `mergeable_state=dirty`, 4 commits en avance et 10 en retard, aucune revue enregistrée. La PR ajoute les divulgations de collecte FR/EN/ES et le verrou de traitement hors Québec. GitHub signale un conflit à résoudre; réconcilier le changement avec le `main` actuel puis relancer toute la CI seulement après autorisation de poursuivre. Le corps demande l'accord explicite de Matt avant fusion.
+- #31 — head `7e95960fbbdee4ba8d56faba418b1f49a1ca2e99`, CI `48684932783` SUCCESS sur ce head; `open`, `mergeable_state=clean`, 5 commits en avance et 10 en retard, aucune revue enregistrée. Ajoute `approvedBy` et le garde-fou CLI `--confirm` + `--operator`; cela ne fournit toujours pas une authentification TAKATAK. Le corps demande l'accord explicite de Matt avant fusion.
+- Les trois branches utilisent encore le point de base historique `63f54e47ce25f55713c08a659b2f77a17ce8b752`; les succès CI ci-dessus concernent leurs heads actuels au moment des runs, pas une validation après réconciliation avec le `main` courant. Ne rien fusionner sans autorisation écrite explicite de Matt pour chaque PR.
+
+### Vérification réseau et intégrations
+- Les probes externes exécutés depuis cet environnement vers preview, emploidirect.ca et www.emploidirect.ca échouent à la résolution DNS (curl exit 6); l'ouverture directe par l'outil web est également indisponible. Cela ne prouve pas une panne DNS globale. Le runner GitHub Actions a toutefois accédé avec succès à l'aperçu Render dans le guard ci-dessus.
+- Aucune preuve fraîche n'a été obtenue pour les domaines commerciaux (TLS, release exact, bundles, health, recherche/tri pertinence, indexabilité ou parcours candidats/employeurs). Ne pas présenter les anciens contrôles du 10 décembre comme preuve LIVE actuelle.
+- Render : connecteur visible mais `installed=false`; aucun compte/service Render connecté dans cette session. Aucun accès Coolify exploitable n'est connecté/vérifié. Aucun changement de déploiement, DNS, secret ou base commerciale n'a été fait.
+- Google Drive : recontrôle du répertoire de plugins = `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`, `installed=false`. Aucune lecture/écriture Drive possible; aucune synchronisation Drive n'est revendiquée.
+
+### Blocages exacts et action attendue
+1. **Propriétaire Matt — décision PR** : fournir un accord écrit explicite par PR (#29 et/ou #30 et/ou #31), ou indiquer laquelle refuser. Aucun avis/review n'est enregistré. Après autorisation, résoudre le conflit de #30, actualiser les branches avec `main`, puis exiger une CI verte sur les nouveaux heads avant toute fusion. Aucun merge ni auto-merge ne doit être activé avant cette décision.
+2. **Opérateur Render/Coolify — accès lecture seule** : connecter le compte Render autorisé ou donner un accès opérateur read-only au service/à la preview et fournir l'accès Coolify autorisé (service, branche, journaux, variables non secrètes pertinentes, rollback). Ensuite relever release SHA/build depuis la plateforme et effectuer les contrôles HTTPS depuis un réseau indépendant.
+3. **Opérateur base de données** : identifier la PostgreSQL commerciale persistante, fournir un accès approuvé et démontrer sauvegarde chiffrée + restauration isolée réelle. Les tests PostgreSQL CI et le backup/restore synthétique ne satisfont pas cette porte.
+4. **Propriétaire/administrateur TAKATAK** : fournir le contrat/bridge Auth versionné et les accès approuvés pour tenants, rôles, sessions révocables, récupération et authentification des opérateurs. `approvedBy` seul n'est pas une identité authentifiée.
+5. **Responsable Loi 25** : confirmer officiellement l'identité et les coordonnées/canal fonctionnel de la personne responsable, l'EFVP, le registre, les durées de conservation, les fournisseurs et lieux de traitement ainsi que les ententes/évaluations hors Québec.
+6. **Opérateur communications** : fournir le transport SMTP existant et une autorisation explicite d'usage; aucun email n'est envoyé dans cette tâche.
+7. **Go-live** : exécuter staging puis E2E commercial sans données réelles non autorisées, prouver DNS/TLS, release SHA/build exact, bundles, health, recherche/tri, indexabilité approuvée, backups/rollback et parcours. Matt doit ensuite donner un GO commercial explicite distinct avant toute ouverture de EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED.
+
+Garde-fous de cette reprise : aucun merge, aucune approbation/revue, aucun partage de données personnelles, aucun email, achat/paiement, secret consulté/modifié, changement DNS, déploiement commercial, mutation de base commerciale ou ouverture du verrou d'écriture.
