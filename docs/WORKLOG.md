@@ -40,3 +40,15 @@
 - Concurrent direct revalidé publiquement : Jobillico met en avant inscription, matching/alertes et paramètres de confidentialité. EMPLOIDIRECT conserve son périmètre autorisé : candidature directe, consentement explicite, sans alerte/IA/SMTP non autorisé.
 - LIVE : le checkpoint GitHub #7602804847 rapporte accueil/health 200 et `previewReadOnly:true` à 22:36 UTC. Dans cette passe, Web et shell ne résolvent pas `emploidirect.ca` (et le shell ne résout pas non plus `github.com`), donc aucune nouvelle certification réseau n'est ajoutée.
 - CI PR #26 : attente de création/queue GitHub au moment de ce checkpoint. Aucun merge, déploiement, achat, Coolify, SMTP, mutation PostgreSQL ni ouverture commerciale.
+
+
+## Screen 8 — second pass, 10 décembre 2026
+- [x] État réconcilié : `main 63f54e47ce25f55713c08a659b2f77a17ce8b752` après fusion des PR #25–#28.
+- [x] CI push du main : run **#48668484319 SUCCESS**.
+- [x] Preview guard du même SHA : run **#48670211601 SUCCESS**. Contrôles distants : homepage HTML 200 + noindex, `/api/health`, `/api/meta`, `/api/jobs` HTTP 200, `previewReadOnly:true`, bundle public same-origin avec chaînes EN/ES attendues, `robots.txt` Disallow /, sitemap 404 et cinq écritures synthétiques refusées HTTP 503. Aucune donnée personnelle envoyée par le garde.
+- [x] Localisation publique/taxonomies/dashboard consolidée par #25–#28; les anciennes cases de localisation ci-dessus sont historiques et ne décrivent plus le dernier main.
+- [x] PR #29 head `3bedf2adc0e0acde3c1fb76d1f9275b2fd03fdd8` : mergeable, CI **#48672500821 SUCCESS**. Elle ajoute la preuve exacte `/api/health.release == workflow_run.head_sha`. **Non fusionnée sans accord explicite de Matt.**
+- [x] PR #30 head initial `84ae80a1f19f11288ed0e930310891c3d3f2da7b` : transparence Loi 25 FR/EN/ES sur moyens de collecte, stockage navigateur, absence actuelle de tracking et porte traitement hors Québec. CI **#48684392727 SUCCESS** avant ce checkpoint documentaire.
+- [ ] Restent owner/infrastructure : autorisation de fusion #29/#30; Coolify/service/rollback; PostgreSQL commercial persistant + sauvegarde/restauration réelle; bridge TAKATAK Auth EMPLOIDIRECT versionné et secrets autorisés; coordonnées/canal vérifiés de Pierre Lévesque + dossier Loi 25; SMTP existant autorisé; E2E commercial, DNS/TLS et GO explicite avant `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true`.
+- [ ] Drive non synchronisé conformément à l’ordre de cette rotation : aucune reconnexion Google tentée.
+- Garde-fous respectés : aucun achat/paiement, aucun reset de rate-limit, aucun DNS, aucun secret, aucune donnée réelle, aucun SMTP, aucun déploiement commercial et aucun déverrouillage.
