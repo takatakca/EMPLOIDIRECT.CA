@@ -32,6 +32,7 @@ export function createStore(dir = process.env.DATA_DIR || '.data') {
     return data;
   }
   return {
+    backend: 'json',
     file,
     // Wait for in-progress writes to avoid reading partially updated state.
     async read() { await queue; return readRaw(); },
