@@ -1,6 +1,7 @@
 import { checkPublicBundle } from './check-public-bundle.mjs';
 // Probe only read-only endpoints and malformed JSON forms. Never send personal data.
 const base = 'https://emploidirect-preview.onrender.com';
+const expectedRelease = process.env.EXPECTED_RELEASE || '';
 const probes = [
   ['GET', '/api/health', 200], ['GET', '/api/meta', 200], ['GET', '/api/jobs', 200],
   ['POST', '/api/auth/register', 503],
@@ -21,7 +22,19 @@ async function probe(method, route, expected) {
   });
   if (response.status !== expected) throw new Error(method + ' ' + route + ': expected HTTP ' + expected + ', got ' + response.status);
   const data = await response.json();
-  if (route === '/api/health' && data.ok !== true) throw new Error('Preview health reports a failure');
+  if (route === '/api/health') {
+    if (data.ok !== true) throw new Error('Preview health reports a failure');
+    if (typeof data.build !== 'string' || !/^[a-f0-9]{64}$/i.test(data.build)) {
+      throw new Error('Preview health is missing its SHA-256 build fingerprint');
+    }
+    if (expectedRelease) {
+      if (!/^[a-f0-9]{40}$/i.test(expectedRelease)) throw new Error('Expected release SHA is invalid');
+      if (data.release !== expectedRelease) {
+        throw new Error('Preview release mismatch: expected ' + expectedRelease + ', got ' + (data.release || 'no release SHA'));
+      }
+    }
+    console.log('Preview fingerprint: release=' + (data.release || 'unavailable') + ' build=' + data.build);
+  }
   if (route === '/api/meta' && data.previewReadOnly !== true) throw new Error('SECURITY: preview API is not read-only');
   if (route === '/api/jobs' && !Array.isArray(data.jobs)) throw new Error('Invalid jobs response');
 }
