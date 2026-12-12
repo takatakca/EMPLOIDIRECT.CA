@@ -48,8 +48,13 @@ async function jsonProbe(method, route, expectedStatus) {
     }
     console.log('LIVE fingerprint: release=' + (data.release || 'unavailable') + ' build=' + data.build + ' storage=' + data.storage);
   }
-  if (route === '/api/meta' && data.previewReadOnly !== true) {
-    throw new Error('SECURITY: commercial domain accepted writes before final launch gate');
+  if (route === '/api/meta') {
+    if (data.previewReadOnly !== true) {
+      throw new Error('SECURITY: commercial domain accepted writes before final launch gate');
+    }
+    if (data.masterAuthEnabled !== true) {
+      throw new Error('LIVE TAKATAK master auth is not enabled');
+    }
   }
   if (route.startsWith('/api/jobs?') && !Array.isArray(data.jobs)) throw new Error('Invalid LIVE jobs response');
 }
