@@ -276,8 +276,100 @@ export function createApp({
       res.json({ job: publicJob(job) });
     } catch (error) { next(error); }
   });
+  app.get('/auth/start', rateLimit('master-auth-start', 30, 15 * 60000), (req, res, next) => {
+    try {
+      if (previewReadOnly) return badRequest(res, 'Mode aperçu : authentification employeur désactivée.', 503);
+      if (!masterAuth) return badRequest(res, 'TAKATAK Auth non configuré.', 503);
+      const state = token();
+      const launch = new URL(masterAuth.launchUrl);
+      launch.searchParams.set('state', state);
+      res.cookie('ed_auth_state', state, { ...cookieOptions(production), maxAge: 10 * 60 * 1000 });
+      res.redirect(303, launch.toString());
+    } catch (error) { next(error); }
+  });
+
+  app.get('/auth/callback', rateLimit('master-auth-callback', 30, 15 * 60000), async (req, res, next) => {
+    try {
+      if (previewReadOnly) return badRequest(res, 'Mode aperçu : authentification employeur désactivée.', 503);
+      if (!masterAuth) return badRequest(res, 'TAKATAK Auth non configuré.', 503);
+      const state = typeof req.query.state === 'string' ? req.query.state : '';
+      const code = typeof req.query.code === 'string' ? req.query.code : '';
+      const expectedState = cookieValue(req, 'ed_auth_state') || '';
+      if (!/^[A-Za-z0-9_-]{43}$/.test(state) || !expectedState || digest(state) !== digest(expectedState)) {
+        return badRequest(res, 'État TAKATAK Auth invalide.', 403);
+      }
+      res.clearCookie('ed_auth_state', { path: '/', sameSite: 'lax', secure: production });
+      const identity = await exchangeTakatakLaunch(masterAuth, code);
+      const sessionToken = token();
+      const sessionHash = digest(sessionToken);
+      let redirect = '/employeur';
+      await store.update(data => {
+        data.sessions = data.sessions.filter(item => item.expiresAt > Date.now() && item.masterIdentityId !== identity.masterIdentityId);
+        if (identity.workspaces.length === 1) {
+          const user = upsertTakatakAccount(data, identity, identity.workspaces[0]);
+          data.sessions.push({
+            hash: sessionHash, userId: user.id, authSource: 'takatak',
+            masterIdentityId: identity.masterIdentityId, clientId: identity.workspaces[0].clientId,
+            expiresAt: Date.now() + sessionDays * 86400000,
+          });
+        } else {
+          data.sessions.push({
+            hash: sessionHash, userId: null, authSource: 'takatak_pending',
+            masterIdentityId: identity.masterIdentityId, displayName: identity.displayName,
+            expiresAt: Math.min(identity.expiresAt, Date.now() + 10 * 60_000),
+          });
+          redirect = '/employeur?workspace=select';
+        }
+      });
+      res.cookie('ed_session', sessionToken, cookieOptions(production));
+      res.redirect(303, redirect);
+    } catch (error) { next(error); }
+  });
+
+  app.get('/api/auth/workspaces', async (req, res, next) => {
+    try {
+      if (!masterAuth) return badRequest(res, 'TAKATAK Auth non configuré.', 503);
+      const session = await getSession(req);
+      if (!session?.masterIdentityId || !['takatak', 'takatak_pending'].includes(session.authSource)) {
+        return badRequest(res, 'Connexion TAKATAK requise.', 401);
+      }
+      const workspaces = await revalidateTakatakWorkspaces(masterAuth, session.masterIdentityId);
+      res.json({ workspaces, selectedClientId: session.clientId || null });
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/auth/workspace', async (req, res, next) => {
+    try {
+      if (!masterAuth) return badRequest(res, 'TAKATAK Auth non configuré.', 503);
+      const clientId = String(req.body?.clientId || '');
+      const sessionToken = getCookie(req);
+      const session = await getSession(req);
+      if (!sessionToken || !session?.masterIdentityId || !['takatak', 'takatak_pending'].includes(session.authSource)) {
+        return badRequest(res, 'Connexion TAKATAK requise.', 401);
+      }
+      const workspaces = await revalidateTakatakWorkspaces(masterAuth, session.masterIdentityId);
+      const workspace = workspaces.find(item => item.clientId === clientId);
+      if (!workspace) return badRequest(res, 'Espace TAKATAK non autorisé.', 403);
+      let user;
+      await store.update(data => {
+        const current = data.sessions.find(item => item.hash === digest(sessionToken) && item.expiresAt > Date.now());
+        if (!current || current.masterIdentityId !== session.masterIdentityId) throw new Error('TAKATAK session changed');
+        user = upsertTakatakAccount(data, {
+          masterIdentityId: session.masterIdentityId,
+          displayName: session.displayName || 'Employer',
+        }, workspace);
+        current.userId = user.id;
+        current.authSource = 'takatak';
+        current.clientId = workspace.clientId;
+        current.expiresAt = Date.now() + sessionDays * 86400000;
+        delete current.displayName;
+      });
+      res.json({ user: publicUser(user) });
+    } catch (error) { next(error); }
+  });
   app.post('/api/auth/register', rateLimit('register', 8, 3600000), async (req, res, next) => {
     try {
+      if (masterAuth) return badRequest(res, 'TAKATAK Auth est requis pour les comptes employeurs.', 410);
       const name = safeText(req.body?.name, 100, 2);
       const company = safeText(req.body?.company, 130, 2);
       const email = normalizeEmail(req.body?.email);
@@ -295,6 +387,7 @@ export function createApp({
   });
   app.post('/api/auth/login', rateLimit('login', 12, 15 * 60000), async (req, res, next) => {
     try {
+      if (masterAuth) return badRequest(res, 'TAKATAK Auth est requis pour les comptes employeurs.', 410);
       const email = normalizeEmail(req.body?.email);
       const password = req.body?.password;
       const data = await store.read();
@@ -311,7 +404,11 @@ export function createApp({
     } catch (error) { next(error); }
   });
   app.get('/api/auth/me', async (req, res, next) => {
-    try { res.json({ user: publicUser(await getAccount(req)) }); } catch (error) { next(error); }
+    try {
+      const session = await getSession(req);
+      const user = publicUser(await getAccount(req));
+      res.json({ user, needsWorkspace: !user && session?.authSource === 'takatak_pending' });
+    } catch (error) { next(error); }
   });
   app.post('/api/auth/logout', async (req, res, next) => {
     try {
