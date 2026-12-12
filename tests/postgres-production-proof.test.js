@@ -1,21 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
-test('production PostgreSQL proof workflow is manual, isolated and non-exporting', () => {
-  const url = new URL('../.github/workflows/postgres-production-proof.yml', import.meta.url);
-  if (!existsSync(url)) return;
-  const source = readFileSync(url, 'utf8');
-  for (const phrase of [
-    'workflow_dispatch',
-    'BACKUP_RESTORE',
-    'EMPLOIDIRECT_PRODUCTION_DATABASE_URL',
-    'pg_dump',
-    'postgres:16-bookworm',
-    'pg_restore',
-    'isolated disposable PostgreSQL',
-    'shred -u',
-  ]) assert.ok(source.includes(phrase), phrase);
+test('production PostgreSQL proof refuses off-infrastructure database export', () => {
+  const source = readFileSync(new URL('../.github/workflows/postgres-production-proof.yml', import.meta.url), 'utf8');
+  assert.ok(source.includes('production PostgreSQL dumps must not transit through GitHub-hosted runners'));
+  assert.ok(source.includes('Coolify server-side backup_now'));
+  assert.ok(!source.includes('EMPLOIDIRECT_PRODUCTION_DATABASE_URL'));
+  assert.ok(!source.includes('pg_dump'));
+  assert.ok(!source.includes('pg_restore'));
   assert.ok(!source.includes('actions/upload-artifact'));
-  assert.ok(!source.includes('EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true'));
 });
