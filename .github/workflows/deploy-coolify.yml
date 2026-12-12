@@ -1,0 +1,114 @@
+name: Deploy EMPLOIDIRECT to Coolify
+
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emploidirect-production-coolify
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: >-
+      ${{
+        github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.head_branch == 'main')
+      }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      DEPLOY_ENABLED: ${{ vars.EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED || 'false' }}
+      DEPLOY_WEBHOOK: ${{ secrets.EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK }}
+      DEPLOY_TOKEN: ${{ secrets.EMPLOIDIRECT_COOLIFY_API_TOKEN }}
+      RESOURCE_UUID: ${{ vars.EMPLOIDIRECT_COOLIFY_RESOURCE_UUID }}
+      PRODUCTION_URL: ${{ vars.EMPLOIDIRECT_HTTPS_PRODUCTION_URL || 'https://emploidirect.ca' }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout exact verified release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+
+      - name: Reject stale CI and validate Coolify configuration
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAIN_SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" -q .sha)"
+          if [ "$MAIN_SHA" != "$RELEASE_SHA" ]; then
+            echo "::notice::main advanced to $MAIN_SHA; stale green release $RELEASE_SHA will not deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$DEPLOY_ENABLED" != "true" ]; then
+            echo "::notice::EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED is not true; deploy skipped."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          : "${DEPLOY_WEBHOOK:?Set EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK in GitHub production secrets}"
+          : "${DEPLOY_TOKEN:?Set EMPLOIDIRECT_COOLIFY_API_TOKEN in GitHub production secrets}"
+          : "${RESOURCE_UUID:?Set EMPLOIDIRECT_COOLIFY_RESOURCE_UUID in GitHub variables}"
+
+          case "$DEPLOY_WEBHOOK" in
+            https://coolify.takatak.ca/api/v1/deploy*) ;;
+            *) echo "Deploy webhook must be the EMPLOIDIRECT resource on coolify.takatak.ca"; exit 1 ;;
+          esac
+          case "$DEPLOY_WEBHOOK" in
+            *"uuid=$RESOURCE_UUID"*) ;;
+            *) echo "Deploy webhook UUID does not match EMPLOIDIRECT_COOLIFY_RESOURCE_UUID"; exit 1 ;;
+          esac
+          case "$PRODUCTION_URL" in
+            https://emploidirect.ca|https://www.emploidirect.ca) ;;
+            *) echo "Unexpected production origin: $PRODUCTION_URL"; exit 1 ;;
+          esac
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger authenticated Coolify deployment
+        if: steps.gate.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(curl -sS -o /tmp/coolify-response -w '%{http_code}'             --max-time 60 --retry 2 --retry-delay 3             -H "Authorization: Bearer $DEPLOY_TOKEN"             "$DEPLOY_WEBHOOK")"
+          echo "Coolify answered HTTP $status"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            head -c 500 /tmp/coolify-response || true
+            echo
+            exit 1
+          fi
+
+      - name: Use Node 22
+        if: steps.gate.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build exact expected fingerprint
+        if: steps.gate.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build
+          EXPECTED_BUILD="$(node --input-type=module -e "import('./server/release.js').then(m => process.stdout.write(m.buildId() || ''))")"
+          test "${#EXPECTED_BUILD}" -eq 64
+          echo "EXPECTED_BUILD=$EXPECTED_BUILD" >> "$GITHUB_ENV"
+
+      - name: Prove exact safe production release
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          LIVE_BASE: ${{ env.PRODUCTION_URL }}
+          EXPECTED_RELEASE: ${{ env.RELEASE_SHA }}
+        run: node scripts/verify-live-readonly.mjs

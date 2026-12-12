@@ -51,3 +51,23 @@ Chaque offre créée ou modifiée attend une décision de modération avant publ
 ## Contrôle public du domaine commercial — lecture seule
 
 Le workflow `.github/workflows/live-guard.yml` s'exécute après une CI `push main` réussie et depuis un runner GitHub. Il reconstruit le frontend, calcule le même fingerprint SHA-256 que `/api/health.build`, puis vérifie `https://emploidirect.ca` sans donnée personnelle : HTTPS, santé, build exact, recherche par pertinence, bundle public, robots/sitemap fermés et refus HTTP 503 des écritures synthétiques tant que le verrou commercial est fermé. Ce garde ne remplace pas la preuve PostgreSQL de production, TAKATAK Auth, Loi 25 ni un E2E commercial après GO.
+
+
+## Déclencheur Coolify authentifié — 12 décembre 2026
+
+Le workflow `.github/workflows/deploy-coolify.yml` est séparé du garde LIVE public :
+- il ne suit qu'une CI `push main` réussie (ou un lancement manuel explicite) ;
+- il refuse un SHA CI périmé si `main` a avancé ;
+- il est **désactivé par défaut** tant que `EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED` n'est pas `true` ;
+- il valide que le webhook est sous `https://coolify.takatak.ca/api/v1/deploy` et que son UUID correspond à `EMPLOIDIRECT_COOLIFY_RESOURCE_UUID` ;
+- il utilise uniquement les secrets `EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK` et `EMPLOIDIRECT_COOLIFY_API_TOKEN`, jamais committés ;
+- après acceptation du webhook, il reconstruit l'artefact attendu et réutilise `scripts/verify-live-readonly.mjs` pour prouver le SHA/build exact servi.
+
+Variables non secrètes à configurer une fois la ressource existante identifiée :
+- `EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED=true` ;
+- `EMPLOIDIRECT_COOLIFY_RESOURCE_UUID=<uuid de l'application EMPLOIDIRECT>` ;
+- `EMPLOIDIRECT_HTTPS_PRODUCTION_URL=https://emploidirect.ca` (optionnelle si valeur par défaut).
+
+Dans Coolify, activer « Include Source Commit in Build » afin que le build arg `SOURCE_COMMIT` atteigne le Dockerfile et soit exposé par `/api/health.release`.
+
+**Séparation des portes :** ce pipeline déploie une version **verrouillée en lecture seule** tant que les exigences DB/Auth/Loi 25/E2E ne sont pas toutes fermées. Il ne définit jamais `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=true`.
