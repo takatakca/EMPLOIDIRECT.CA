@@ -1,12 +1,13 @@
 import { normalizeEmail, validEmail } from './security.js';
 
 const CLIENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const validClientId = value => CLIENT_ID_RE.test(String(value || ''));
 
 function verifiedSelector(value) {
   const raw = String(value || '').trim();
   if (raw.startsWith('client:')) {
     const clientId = raw.slice('client:'.length);
-    if (!CLIENT_ID_RE.test(clientId)) throw new Error('A valid employer email or TAKATAK client id is required');
+    if (!validClientId(clientId)) throw new Error('A valid employer email or TAKATAK client id is required');
     return { kind: 'client', value: clientId.toLowerCase() };
   }
   const email = normalizeEmail(raw);
