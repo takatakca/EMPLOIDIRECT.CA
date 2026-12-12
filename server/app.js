@@ -116,6 +116,9 @@ export function createApp({
     return user;
   }
   function upsertTakatakAccount(data, identity, workspace) {
+    const workspaceApproval = Array.isArray(data.employerApprovals)
+      ? data.employerApprovals.find(item => item.clientId === workspace.clientId)
+      : null;
     let user = data.users.find(item =>
       item.authSource === 'takatak' &&
       item.masterIdentityId === identity.masterIdentityId &&
@@ -127,7 +130,11 @@ export function createApp({
         name: identity.displayName,
         email: '',
         company: workspace.clientName,
-        approved: false,
+        approved: Boolean(workspaceApproval),
+        ...(workspaceApproval ? {
+          approvedAt: workspaceApproval.approvedAt,
+          approvedBy: workspaceApproval.approvedBy,
+        } : {}),
         authSource: 'takatak',
         masterIdentityId: identity.masterIdentityId,
         clientId: workspace.clientId,
@@ -137,6 +144,11 @@ export function createApp({
     } else {
       user.name = identity.displayName;
       user.company = workspace.clientName;
+      if (workspaceApproval) {
+        user.approved = true;
+        user.approvedAt = workspaceApproval.approvedAt;
+        user.approvedBy = workspaceApproval.approvedBy;
+      }
     }
     return user;
   }
