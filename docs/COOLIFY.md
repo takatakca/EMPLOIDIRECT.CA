@@ -46,3 +46,28 @@ Pour une installation Coolify initiale encore non autorisée en écriture, laiss
 ## Modération des offres — opération administrative spécifique
 
 Chaque offre créée ou modifiée attend une décision de modération avant publication ; l'approbation préalable de l'entreprise ne suffit plus. Inspecter `node scripts/moderate-job.js UUID` depuis le terminal interne du conteneur (dry-run). Après décision autorisée par élément, exécuter `--decision=approve|reject --operator=staff-id --confirm`. Le script refuse la prévisualisation et le stockage JSON commercial. L'historique est stocké avec l'annonce et ne doit pas être exposé aux visiteurs. Cette fonction **ne fournit pas une interface d'administration protégée** et doit être restreinte aux exploitants du serveur jusqu'à l'arrivée du contrat Auth maître.
+
+
+## Pipeline GitHub → Coolify sécurisé (12 décembre 2026)
+
+Le workflow `.github/workflows/deploy-coolify.yml` suit uniquement une CI verte de `main` (ou un lancement manuel explicite) et refuse un SHA devenu périmé.
+
+Configuration non secrète attendue :
+- variable `EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED=true` uniquement lorsque la ressource EMPLOIDIRECT existante est prête ;
+- variable `EMPLOIDIRECT_COOLIFY_RESOURCE_UUID` = UUID exact de cette application, jamais celui d'un autre projet ;
+- variable `EMPLOIDIRECT_HTTPS_PRODUCTION_URL=https://emploidirect.ca` ;
+- Coolify doit fournir le build arg `SOURCE_COMMIT` (« Include Source Commit in Build ») afin que `/api/health.release` expose le SHA complet.
+
+Secrets à saisir uniquement dans l'environnement GitHub `production` ou les secrets du dépôt, jamais dans Git :
+- `EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK` = webhook HTTPS de la seule ressource EMPLOIDIRECT, sous `https://coolify.takatak.ca/api/v1/deploy?...uuid=...` ;
+- `EMPLOIDIRECT_COOLIFY_API_TOKEN` = token Coolify deploy-scoped pour cette ressource.
+
+Le workflow valide l'hôte du webhook et la concordance de l'UUID avant tout appel. Après déclenchement, `scripts/verify-production-live.mjs` exige :
+- `/api/health` HTTP 200, `ok:true`, `name:emploidirect`, `release` égal au SHA CI exact et `build` SHA-256 valide ;
+- `/api/meta.previewReadOnly=true` tant que le GO commercial n'est pas donné ;
+- `/api/jobs?sort=relevance` HTTP 200 ;
+- bundle public FR/EN/ES attendu ;
+- homepage `noindex`, `robots.txt` bloqué et sitemap 404 tant que les écritures commerciales restent fermées ;
+- cinq mutations synthétiques sans données personnelles refusées HTTP 503.
+
+Si l'opt-in est absent, aucun déploiement n'est lancé. La vérification LIVE s'exécute quand même sur le domaine public et rend visible un SHA ancien, un domaine inaccessible ou un backend obsolète. **Ne jamais** interpréter l'acceptation du webhook comme preuve de déploiement : seul le contrôle exact du release servi ferme la porte.
