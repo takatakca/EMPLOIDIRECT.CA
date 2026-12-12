@@ -25,4 +25,6 @@ test('Coolify deploy controller is opt-in and exact-release', () => {
 
   assert.ok(verifier.includes("expectedRelease && data.release !== expectedRelease"));
   assert.ok(verifier.includes("got ' + (data.release || 'no release SHA')"));
+  assert.ok(verifier.includes("data.masterAuthEnabled !== true"));
+  assert.ok(verifier.includes("LIVE TAKATAK master auth is not enabled"));
 });
