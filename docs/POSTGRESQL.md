@@ -51,3 +51,18 @@ Ces tests ne prouvent pas les sauvegardes, restaurations ou la performance à gr
 - Le script d'import exclut les candidatures dépassant 180 jours ou dont la date de création est invalide, en rapportant uniquement leur **nombre**.
 - La CI PostgreSQL exécute un exercice réel `pg_dump` / `pg_restore` sur **la base synthétique éphémère `emploidirect_ci`** ; l'état restauré doit être identique à l'original. Aucun dump n'est conservé comme artefact de CI.
 - Les tests n'effectuent **aucune sauvegarde de données de clients**. Ils **ne prouvent pas** un plan de sauvegarde de production, son chiffrement, une restauration sur Coolify, ni la reprise après sinistre.
+
+
+## Preuve de sauvegarde/restauration commerciale — 12 décembre 2026
+
+Le workflow manuel `.github/workflows/postgres-production-proof.yml` est prêt, mais reste inerte sans le secret `EMPLOIDIRECT_PRODUCTION_DATABASE_URL`, dont la saisie est réservée à Matt.
+
+Après saisie du DSN PostgreSQL commercial autorisé :
+1. lancer le workflow avec la confirmation exacte `BACKUP_RESTORE` ;
+2. le job refuse localhost, la base CI et tout DSN non PostgreSQL ;
+3. il vérifie uniquement l'existence de la table `emploidirect_state` et de sa ligne singleton sans imprimer les données ;
+4. il crée un dump custom éphémère, sans propriétaire/privilèges, **non uploadé comme artefact** ;
+5. il restaure ce dump dans un PostgreSQL 16 jetable isolé et exige exactement une ligne d'état ;
+6. il supprime le conteneur, le dump et l'éventuelle CA locale à la fin.
+
+Ce workflow fournit une preuve de restaurabilité à un instant donné. Il ne remplace pas la politique de sauvegarde chiffrée/rétention du fournisseur ni le contrôle des accès. Aucun dump de production ne doit être conservé dans GitHub Actions.
