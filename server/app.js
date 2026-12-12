@@ -33,9 +33,9 @@ export function createApp({
   commercialWritesApproved = process.env.EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED === 'true',
   // Even if PREVIEW_READ_ONLY was unset, commercial writes need an explicit GO.
   previewReadOnly = process.env.PREVIEW_READ_ONLY === 'true' || (production && !commercialWritesApproved),
+  masterAuth = takatakAuthConfig(process.env),
   serveFrontend = true,
 } = {}) {
-  const masterAuth = takatakAuthConfig(process.env);
   const app = express();
   app.disable('x-powered-by');
   if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
