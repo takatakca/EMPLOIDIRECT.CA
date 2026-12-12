@@ -66,3 +66,19 @@ Après saisie du DSN PostgreSQL commercial autorisé :
 6. il supprime le conteneur, le dump et l'éventuelle CA locale à la fin.
 
 Ce workflow fournit une preuve de restaurabilité à un instant donné. Il ne remplace pas la politique de sauvegarde chiffrée/rétention du fournisseur ni le contrôle des accès. Aucun dump de production ne doit être conservé dans GitHub Actions.
+
+
+## Correction sécurité — 12 décembre 2026
+
+Le workflow GitHub-hosted de preuve commerciale est volontairement **désactivé** : un dump de production ne doit pas transiter par un runner GitHub.
+
+La preuve autorisée doit rester sur l'infrastructure Coolify :
+1. le PostgreSQL commercial est une ressource privée/persistante Coolify ;
+2. Coolify exécute le backup engine-aware sur le serveur de la base (`backup_now`) ;
+3. l'exécution doit être `SUCCESS`, de taille non nulle et correspondre à la bonne base ;
+4. le fichier serveur est restauré, via l'import Coolify `source=server`, dans un PostgreSQL jetable isolé sur l'infrastructure autorisée ;
+5. la restauration doit contenir exactement la structure/ligne singleton attendue sans imprimer de valeurs métier ;
+6. la base jetable est supprimée après preuve ;
+7. aucun dump n'est téléchargé ou transféré à GitHub.
+
+L'automatisation de ces appels nécessite le token API Coolify et les UUID de ressources, réservés à la configuration propriétaire.
