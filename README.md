@@ -25,9 +25,9 @@ Pour une exécution locale persistante : créer `.env` à partir de `.env.exampl
 
 ## Parcours fonctionnels
 
-1. Un employeur crée un compte avec un mot de passe de 12 caractères minimum, puis se connecte.
+1. En mode maître (`TAKATAK_AUTH_ENABLED=true`), un employeur se connecte via TAKATAK et choisit uniquement un workspace autorisé par V1. Tant que le bridge est désactivé, le compte local historique reste disponible pour développement/transition.
 2. Il prépare des offres en brouillon. La publication est bloquée jusqu'à ce que l'entreprise soit vérifiée par l'administrateur.
-3. Dans le répertoire de données persistant du serveur, l'administrateur vérifie l'identité de l'entreprise **hors plateforme** puis exécute `npm run approve:employer -- adresse@entreprise.ca` pour inspecter **sans modifier**, puis, après vérification humaine et confirmation de l'approbation de cet employeur, `npm run approve:employer -- adresse@entreprise.ca --confirm --operator=staff-id`.
+3. L'administrateur vérifie l'entreprise **hors plateforme**. Pour un workspace TAKATAK : `npm run approve:employer -- --client=<workspace-uuid>` inspecte sans modifier, puis `npm run approve:employer -- --client=<workspace-uuid> --confirm --operator=staff-id` enregistre l'approbation. L'ancien ciblage par courriel reste réservé aux comptes locaux historiques.
 4. L'employeur publie, modifie ou retire ses propres offres. Modifier une offre publiée la remet en brouillon.
 5. Les candidats recherchent les offres publiées, sauvegardent des favoris dans leur navigateur et postulent. Ils reçoivent un lien privé de retrait à conserver.
 6. Chaque employeur ne consulte que les candidatures liées à **ses** offres.
@@ -42,8 +42,10 @@ Les candidatures ne déclenchent **pas encore de courriel**. L'employeur doit co
 | GET | `/api/meta` | Public |
 | GET | `/api/jobs?q=&location=&category=&type=&mode=&page=` | Public |
 | GET | `/api/jobs/:id` | Public (publiées) |
-| POST | `/api/auth/register` | Public (compte employeur) |
-| POST | `/api/auth/login` et `/api/auth/logout` | Public/session |
+| GET | `/auth/start` et `/auth/callback` | TAKATAK master identity (si activé) |
+| GET/POST | `/api/auth/workspaces` et `/api/auth/workspace` | Session TAKATAK, tenant revalidé |
+| POST | `/api/auth/register` et `/api/auth/login` | Local historique seulement; HTTP 410 si TAKATAK Auth est activé |
+| POST | `/api/auth/logout` | Session |
 | GET | `/api/auth/me` | Session |
 | GET/POST | `/api/employer/jobs` | Employeur |
 | PUT | `/api/employer/jobs/:id` | Propriétaire |
@@ -57,7 +59,7 @@ Les candidatures ne déclenchent **pas encore de courriel**. L'employeur doit co
 - **Client** : React 18 + TypeScript + Vite, interface responsive FR-CA.
 - **API** : Node.js 22 + Express, sessions opaques HTTP-only, hachage `scrypt`, protection d'origine et limitation de débit basique.
 - **Stockage** : PostgreSQL avec transactions/écritures sérialisées par verrou de ligne si `DATABASE_URL` est configuré (obligatoire pour la production non-preview). Stockage JSON local seulement pour développement et aperçu en lecture seule. L'adaptateur PostgreSQL v1 utilise encore une ligne JSONB unique et devra évoluer vers un schéma relationnel à grande échelle. Voir `docs/POSTGRESQL.md`.
-- **Isolation** : les ressources sont indexées par propriétaire côté serveur. Ne pas confondre ce contrôle local avec une fédération d'identité TAKATAK déjà opérationnelle. L'intégration TAKATAK Auth/tenant-scoped API reste à construire.
+- **Isolation** : les ressources sont indexées par propriétaire côté serveur. Le bridge TAKATAK Auth, lorsqu'il est activé, échange un code one-time serveur-à-serveur puis revalide le `clientId` autorisé auprès de V1 avant chaque accès employeur; l'utilisateur ne peut pas s'auto-attribuer un tenant.
 
 ## Aperçu Render en lecture seule
 
@@ -134,3 +136,18 @@ Les offres **publiées** sont accessibles via un lien stable `/offres/ID`. Le se
 Chaque page propose un lien vers le détail dans l’interface React (`/?offre=ID`), qui ouvre la même annonce après vérification de sa publication. La page de détail utilise un CSS local et aucune police ou ressource d'un tiers. La prévisualisation et tout environnement de lancement encore verrouillé renvoient `X-Robots-Tag: noindex, nofollow` : aucune prétention d’indexation ou de référencement commercial avant que le domaine live soit effectivement vérifié.
 
 Référencement de Google et classement des pages **non prouvés** à cette étape ; vérifier domaine canonical HTTPS, indexation et annonces réelles autorisées en production avec le responsable de la conformité.
+
+## Activation TAKATAK Auth
+
+Le bridge est **désactivé par défaut**. L'activer uniquement après fusion/déploiement du contrat V1 EMPLOIDIRECT et application de sa migration `manage_employment`.
+
+Configuration EMPLOIDIRECT :
+- `TAKATAK_AUTH_ENABLED=true`
+- `TAKATAK_AUTH_ORIGIN=https://takatak.ca`
+- `TAKATAK_EMPLOIDIRECT_SERVICE_TOKEN=<secret dédié saisi par Matt>`
+
+Configuration V1 correspondante :
+- `EMPLOIDIRECT_EXPERIENCE_CALLBACK_URL=https://emploidirect.ca/auth/callback`
+- le même `TAKATAK_EMPLOIDIRECT_SERVICE_TOKEN`
+
+Quand le bridge est actif, l'inscription/connexion par mot de passe local est refusée HTTP 410. Le callback TAKATAK crée uniquement une session produit liée à `masterIdentityId + clientId`. L'entreprise reste `approved:false` jusqu'à vérification opérateur distincte. Si V1 retire le membership/permission, les requêtes employeur suivantes échouent même si le cookie EMPLOIDIRECT n'a pas encore expiré.
