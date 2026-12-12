@@ -1,4 +1,4 @@
-import type { Account, Application, ApplicationStatus, FormJob, Job } from './types';
+import type { Account, Application, ApplicationStatus, EmployerWorkspace, FormJob, Job } from './types';
 
 export class ApiError extends Error { constructor(message: string, public status: number) { super(message); } }
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
@@ -12,13 +12,15 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 }
 const post = <T>(url: string, body: object = {}) => request<T>(url, { method: 'POST', body: JSON.stringify(body) });
 export const api = {
-  meta: () => request<{ previewReadOnly: boolean }>('/meta'),
+  meta: () => request<{ previewReadOnly: boolean; masterAuthEnabled?: boolean }>('/meta'),
   jobs: (q: URLSearchParams) => request<{ jobs: Job[]; total: number; page: number; perPage: number }>(`/jobs?${q}`),
   job: (id: string) => request<{ job: Job }>(`/jobs/${encodeURIComponent(id)}`),
-  me: () => request<{ user: Account | null }>('/auth/me'),
+  me: () => request<{ user: Account | null; needsWorkspace?: boolean }>('/auth/me'),
   login: (email: string, password: string) => post<{ user: Account }>('/auth/login', { email, password }),
   register: (data: { name: string; company: string; email: string; password: string; privacyConsent: boolean }) => post<{ message: string }>('/auth/register', data),
   logout: () => post<{ ok: boolean }>('/auth/logout'),
+  authWorkspaces: () => request<{ workspaces: EmployerWorkspace[]; selectedClientId: string | null }>('/auth/workspaces'),
+  selectWorkspace: (clientId: string) => post<{ user: Account }>('/auth/workspace', { clientId }),
   employerJobs: () => request<{ jobs: Job[] }>('/employer/jobs'),
   employerApplications: () => request<{ applications: Application[] }>('/employer/applications'),
   updateApplicationStatus: (id: string, status: ApplicationStatus) => request<{ status: ApplicationStatus; statusUpdatedAt: string }>(`/employer/applications/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
