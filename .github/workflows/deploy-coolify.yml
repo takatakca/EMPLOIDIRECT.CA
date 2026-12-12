@@ -1,0 +1,123 @@
+name: Deploy EMPLOIDIRECT to Coolify
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emploidirect-production-coolify
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.workflow_run.conclusion == 'success' &&
+           github.event.workflow_run.head_branch == 'main') }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    outputs:
+      configured: ${{ steps.config.outputs.configured }}
+      release_sha: ${{ steps.revision.outputs.release_sha }}
+
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      DEPLOY_ENABLED: ${{ vars.EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED || 'false' }}
+      DEPLOY_WEBHOOK: ${{ secrets.EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK }}
+      DEPLOY_TOKEN: ${{ secrets.EMPLOIDIRECT_COOLIFY_API_TOKEN }}
+      RESOURCE_UUID: ${{ vars.EMPLOIDIRECT_COOLIFY_RESOURCE_UUID }}
+      PRODUCTION_URL: ${{ vars.EMPLOIDIRECT_HTTPS_PRODUCTION_URL || 'https://emploidirect.ca' }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Resolve exact green main SHA
+        id: revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RELEASE_SHA" != ""
+          case "$RELEASE_SHA" in
+            *[!0-9a-fA-F]*|"") echo "Invalid release SHA"; exit 1 ;;
+          esac
+          test "${#RELEASE_SHA}" -eq 40
+          MAIN_SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" -q .sha)"
+          if [ "$MAIN_SHA" != "$RELEASE_SHA" ]; then
+            echo "::notice::main is now $MAIN_SHA; stale green run $RELEASE_SHA will not deploy."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "release_sha=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "release_sha=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Validate Coolify deployment configuration
+        id: config
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$DEPLOY_ENABLED" != "true" ]; then
+            echo "::notice::EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED is not true; no deployment triggered."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          : "${DEPLOY_WEBHOOK:?Set EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK in GitHub production secrets}"
+          : "${DEPLOY_TOKEN:?Set EMPLOIDIRECT_COOLIFY_API_TOKEN in GitHub production secrets}"
+          : "${RESOURCE_UUID:?Set EMPLOIDIRECT_COOLIFY_RESOURCE_UUID in GitHub repository variables}"
+          case "$DEPLOY_WEBHOOK" in
+            https://coolify.takatak.ca/api/v1/deploy*) ;;
+            *) echo "Deploy webhook must be the EMPLOIDIRECT resource on https://coolify.takatak.ca/api/v1/deploy"; exit 1 ;;
+          esac
+          case "$DEPLOY_WEBHOOK" in
+            *"uuid=$RESOURCE_UUID"*) ;;
+            *) echo "Deploy webhook UUID does not match EMPLOIDIRECT_COOLIFY_RESOURCE_UUID"; exit 1 ;;
+          esac
+          case "$PRODUCTION_URL" in
+            https://emploidirect.ca|https://www.emploidirect.ca) ;;
+            *) echo "Unexpected EMPLOIDIRECT production origin: $PRODUCTION_URL"; exit 1 ;;
+          esac
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger authenticated Coolify deployment
+        if: steps.config.outputs.configured == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl -sS -o /tmp/coolify-response -w '%{http_code}'             --max-time 60 --retry 2 --retry-delay 3             -H "Authorization: Bearer $DEPLOY_TOKEN"             "$DEPLOY_WEBHOOK")"
+          echo "Coolify answered HTTP $code"
+          if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+            head -c 500 /tmp/coolify-response || true
+            echo
+            exit 1
+          fi
+
+  verify-live:
+    needs: deploy
+    if: >-
+      ${{ always() && needs.deploy.result == 'success' &&
+          (github.event_name == 'workflow_dispatch' ||
+           (github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.head_branch == 'main')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PRODUCTION_URL: ${{ vars.EMPLOIDIRECT_HTTPS_PRODUCTION_URL || 'https://emploidirect.ca' }}
+      EXPECTED_RELEASE: ${{ needs.deploy.outputs.release_sha }}
+      VERIFY_ATTEMPTS: ${{ needs.deploy.outputs.configured == 'true' && '40' || '1' }}
+      VERIFY_DELAY_MS: '15000'
+    steps:
+      - name: Checkout exact verified release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.deploy.outputs.release_sha }}
+          persist-credentials: false
+      - name: Use Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact safe production release
+        run: node scripts/verify-production-live.mjs
