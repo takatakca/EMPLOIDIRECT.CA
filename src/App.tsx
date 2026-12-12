@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Building2, Check, CheckCircle2, ChevronDown, Clock3, FileText, Filter, Globe2, HeartHandshake, Laptop, LockKeyhole, LogOut, Mail, MapPin, Menu, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react';
 import { api } from './api';
-import type { Account, Application, ApplicationStatus, FormJob, Job } from './types';
+import type { Account, Application, ApplicationStatus, EmployerWorkspace, FormJob, Job } from './types';
 import { parseSearchCriteria, serializeSearchCriteria, readSavedSearches, writeSavedSearches, type SavedSearch, type SearchCriteria, type SalaryUnit, type SearchSort } from './search-preferences';
 
 import { when, jobPay, statusLabel, message, errorText, type Language } from './listing-copy';
@@ -75,6 +75,42 @@ const flowCopy = {
       securityTitle: 'Seguridad y límites', security: 'Las contraseñas se almacenan con hash, las sesiones usan cookies HTTP-only y el acceso a candidaturas se aísla por empleador. Evita datos sensibles innecesarios. Los CV alojados por terceros están sujetos a sus condiciones.'
     }
   }
+} as const;
+
+const masterAuthCopy = {
+  fr: {
+    title: 'Connexion avec TAKATAK',
+    text: 'Votre identité et vos accès d’entreprise sont vérifiés par le compte maître TAKATAK. EMPLOIDIRECT ne copie pas votre mot de passe.',
+    continue: 'Continuer avec TAKATAK',
+    chooseTitle: 'Choisir l’entreprise',
+    chooseText: 'Sélectionnez un espace auquel votre compte TAKATAK donne actuellement accès.',
+    choose: 'Ouvrir cet espace',
+    loading: 'Vérification de vos accès TAKATAK…',
+    selected: 'Espace entreprise sélectionné.',
+    error: 'Accès TAKATAK indisponible.',
+  },
+  en: {
+    title: 'Sign in with TAKATAK',
+    text: 'Your identity and company access are verified by your TAKATAK master account. EMPLOIDIRECT does not copy your password.',
+    continue: 'Continue with TAKATAK',
+    chooseTitle: 'Choose the company',
+    chooseText: 'Select a workspace your TAKATAK account currently grants access to.',
+    choose: 'Open this workspace',
+    loading: 'Checking your TAKATAK access…',
+    selected: 'Employer workspace selected.',
+    error: 'TAKATAK access is unavailable.',
+  },
+  es: {
+    title: 'Iniciar sesión con TAKATAK',
+    text: 'Tu identidad y el acceso a la empresa se verifican con tu cuenta maestra TAKATAK. EMPLOIDIRECT no copia tu contraseña.',
+    continue: 'Continuar con TAKATAK',
+    chooseTitle: 'Elegir la empresa',
+    chooseText: 'Selecciona un espacio al que tu cuenta TAKATAK tenga acceso actualmente.',
+    choose: 'Abrir este espacio',
+    loading: 'Verificando tu acceso TAKATAK…',
+    selected: 'Espacio de empleador seleccionado.',
+    error: 'El acceso TAKATAK no está disponible.',
+  },
 } as const;
 
 const PREVIEW_ONLY = import.meta.env.VITE_PREVIEW_ONLY === 'true';
@@ -306,13 +342,28 @@ function JobDetail({ job, close, apply, canApply, language }: { job: Job; close:
     <div className="detail-action">{canApply ? <ActionButton onClick={apply}>{c.apply} <ArrowRight size={18} /></ActionButton> : <p role="status">{c.blocked}</p>}<span>{c.published} {when(job.publishedAt, language)}</span></div>
   </Modal>;
 }
-function AuthPanel({ onLogin, toast, language, initialRegister, onRegistered }: { onLogin: (account: Account) => void; toast: (message: string) => void; language: Language; initialRegister: boolean; onRegistered: () => void }) {
+function AuthPanel({
+  onLogin, toast, language, initialRegister, onRegistered,
+  masterAuthEnabled, needsWorkspace, workspaces, onWorkspaceSelected,
+}: {
+  onLogin: (account: Account) => void;
+  toast: (message: string) => void;
+  language: Language;
+  initialRegister: boolean;
+  onRegistered: () => void;
+  masterAuthEnabled: boolean;
+  needsWorkspace: boolean;
+  workspaces: EmployerWorkspace[];
+  onWorkspaceSelected: () => void;
+}) {
   const c = flowCopy[language].auth;
+  const master = masterAuthCopy[language];
   const [register, setRegister] = useState(initialRegister);
   const [credentials, setCredentials] = useState({ name: '', company: '', email: '', password: '', privacyConsent: false });
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   useEffect(() => { if (initialRegister) setRegister(true); }, [initialRegister]);
+
   async function submit(e: FormEvent) {
     e.preventDefault(); setError(''); setPending(true);
     try {
@@ -329,7 +380,40 @@ function AuthPanel({ onLogin, toast, language, initialRegister, onRegistered }: 
     } catch (err) { setError(errorText(err, language, c.loginError)); }
     finally { setPending(false); }
   }
-  return <div className="auth-layout"><div className="auth-story"><div className="eyebrow light">{c.employer}</div><h2>{c.headlineA}<br /><em>{c.headlineB}</em></h2><p>{c.story}</p><div className="auth-points">{c.points.map(point => <span key={point}><CheckCircle2 size={18} /> {point}</span>)}</div></div>
+
+  async function selectWorkspace(clientId: string) {
+    if (pending) return;
+    setPending(true); setError('');
+    try {
+      const response = await api.selectWorkspace(clientId);
+      onLogin(response.user);
+      onWorkspaceSelected();
+      toast(master.selected);
+    } catch (err) {
+      setError(errorText(err, language, master.error));
+    } finally { setPending(false); }
+  }
+
+  const story = <div className="auth-story"><div className="eyebrow light">{c.employer}</div><h2>{c.headlineA}<br /><em>{c.headlineB}</em></h2><p>{c.story}</p><div className="auth-points">{c.points.map(point => <span key={point}><CheckCircle2 size={18} /> {point}</span>)}</div></div>;
+
+  if (masterAuthEnabled) {
+    return <div className="auth-layout">{story}<div className="auth-form-card">
+      <span className="mini-label">{c.label}</span>
+      <h2>{needsWorkspace ? master.chooseTitle : master.title}</h2>
+      <p>{needsWorkspace ? master.chooseText : master.text}</p>
+      {needsWorkspace ? <div className="form-stack">
+        {workspaces.length === 0 ? <p role="status">{master.loading}</p> : workspaces.map(workspace =>
+          <button className="btn btn-line auth-workspace" key={workspace.clientId} type="button" disabled={pending} onClick={() => void selectWorkspace(workspace.clientId)}>
+            <span><strong>{workspace.clientName}</strong><small>{workspace.role}</small></span><ArrowRight size={17} />
+          </button>
+        )}
+      </div> : <ActionButton onClick={() => window.location.assign('/auth/start')}>{master.continue} <ArrowRight size={17} /></ActionButton>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <p className="login-notice"><ShieldCheck size={16} /> {c.notice}</p>
+    </div></div>;
+  }
+
+  return <div className="auth-layout">{story}
     <div className="auth-form-card"><span className="mini-label">{c.label}</span><h2>{register ? c.create : c.welcome}</h2><p>{register ? c.registerInfo : c.loginInfo}</p>
       <form className="form-stack" onSubmit={submit}>
         {register && <><label>{c.name}<input required minLength={2} maxLength={100} autoComplete="name" value={credentials.name} onChange={e => setCredentials({ ...credentials, name: e.target.value })} /></label><label>{c.company}<input required minLength={2} maxLength={130} autoComplete="organization" value={credentials.company} onChange={e => setCredentials({ ...credentials, company: e.target.value })} /></label></>}
@@ -612,6 +696,9 @@ export default function App() {
   const [detail, setDetail] = useState<Job | null>(null);
   const [apply, setApply] = useState<Job | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
+  const [masterAuthEnabled, setMasterAuthEnabled] = useState<boolean | null>(null);
+  const [needsWorkspace, setNeedsWorkspace] = useState(false);
+  const [authWorkspaces, setAuthWorkspaces] = useState<EmployerWorkspace[]>([]);
   const [registerIntent, setRegisterIntent] = useState(false);
   const [signupOpen, setSignupOpen] = useState(false);
   const [toast, setToast] = useState('');
@@ -637,12 +724,36 @@ export default function App() {
   }, [previewOnly, account, view, detail, apply, helpOpen, menu, copyUrl]);
   useEffect(() => {
     let active = true;
-    api.meta().then(({ previewReadOnly }) => {
-      if (active) setServerPreviewOnly(previewReadOnly !== false);
-    }).catch(() => { if (active) setServerPreviewOnly(true); });
+    api.meta().then(({ previewReadOnly, masterAuthEnabled: enabled }) => {
+      if (active) {
+        setServerPreviewOnly(previewReadOnly !== false);
+        setMasterAuthEnabled(enabled === true);
+      }
+    }).catch(() => {
+      if (active) {
+        setServerPreviewOnly(true);
+        setMasterAuthEnabled(null);
+      }
+    });
     return () => { active = false; };
   }, []);
-  useEffect(() => { api.me().then(({ user }) => setAccount(user)).catch(() => setConnected(false)); }, []);
+  useEffect(() => {
+    let active = true;
+    api.me().then(async ({ user, needsWorkspace: pendingWorkspace }) => {
+      if (!active) return;
+      setAccount(user);
+      setNeedsWorkspace(pendingWorkspace === true);
+      if (pendingWorkspace === true) {
+        try {
+          const response = await api.authWorkspaces();
+          if (active) setAuthWorkspaces(response.workspaces);
+        } catch {
+          if (active) setConnected(false);
+        }
+      }
+    }).catch(() => { if (active) setConnected(false); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('offre');
     if (view !== 'jobs' || !id || !/^[a-zA-Z0-9-]{1,64}$/.test(id)) return;
@@ -728,7 +839,7 @@ export default function App() {
     try { await navigator.clipboard.writeText(url.toString()); setToast(t('copied')); }
     catch { setCopyUrl(url.toString()); }
   }
-  async function logout() { try { await api.logout(); setAccount(null); setToast(t('logout')); } catch { setToast(t('logoutFailed')); } }
+  async function logout() { try { await api.logout(); setAccount(null); setNeedsWorkspace(false); setAuthWorkspaces([]); setToast(t('logout')); } catch { setToast(t('logoutFailed')); } }
   function dismissSignup() {
     setSignupOpen(false);
     try { localStorage.setItem(signupDismissedKey, 'true'); } catch { /* storage unavailable */ }
@@ -747,7 +858,7 @@ export default function App() {
     setRegisterIntent(false);
   }
   return <div className="app-shell">{previewOnly && <div className="preview-banner"><ShieldCheck size={16}/> {t('preview')} <a href="https://github.com/takatakca/EMPLOIDIRECT.CA" target="_blank" rel="noopener noreferrer">{t('source')} <ArrowUpRight size={14}/></a></div>}<header className="site-header"><div className="page-width header-inner"><button className="logo-button" onClick={() => navigate('jobs')} type="button" aria-label={copy.homeAria}><IconBrand /></button><nav aria-label={copy.navAria} className={menu ? 'open' : ''}><button type="button" className={view === 'jobs' ? 'nav-active' : ''} onClick={() => navigate('jobs')}>{copy.jobs}</button><button type="button" onClick={() => { navigate('jobs', 'secteurs'); }}>{copy.sectors}</button><button type="button" className={view === 'employer' ? 'nav-active' : ''} onClick={() => navigate('employer')}>{copy.employers}</button></nav><div className="header-actions"><button className="favorites-trigger" aria-label={copy.favoritesAria} type="button" onClick={() => { setPage(1); setFavoritesOnly(true); navigate('jobs', 'offres'); }}><Bookmark size={19} /> <span>{saved.length}</span></button><button className="header-employer" type="button" onClick={() => navigate('employer')}>{account ? copy.account : copy.space} <ArrowUpRight size={16} /></button></div><select className="ed-language" aria-label={copy.language} value={language} onChange={e => setLanguage(e.target.value as Language)}><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select><button type="button" className="mobile-menu" aria-label={menu ? copy.close : copy.menuAria} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={23} /> : <Menu size={23} />}</button></div></header>
-    {view === 'employer' ? previewOnly ? <main className="preview-portal page-width"><ShieldCheck size={44}/><h1>{t('portal')}</h1><p>{t('portalText')}</p><ActionButton variant="secondary" onClick={() => navigate('jobs', 'offres')}>{home.browse} <ArrowRight size={18}/></ActionButton></main> : account ? <EmployerDashboard language={language} account={account} onLogout={logout} toast={setToast} /> : <main className="page-width employer-view"><AuthPanel onLogin={setAccount} toast={setToast} language={language} initialRegister={registerIntent} onRegistered={markRegistered} /></main> : view === 'privacy' ? <Privacy back={() => navigate('jobs')} language={language} /> : view === 'withdraw' ? <Withdraw language={language} readOnly={previewOnly} value={location.hash.startsWith('#suivi=') ? location.hash.slice('#suivi='.length) : new URLSearchParams(location.search).get('retrait') || ''} back={() => { history.replaceState({}, '', '/'); navigate('jobs'); }} /> : <main>
+    {view === 'employer' ? previewOnly ? <main className="preview-portal page-width"><ShieldCheck size={44}/><h1>{t('portal')}</h1><p>{t('portalText')}</p><ActionButton variant="secondary" onClick={() => navigate('jobs', 'offres')}>{home.browse} <ArrowRight size={18}/></ActionButton></main> : account ? <EmployerDashboard language={language} account={account} onLogout={logout} toast={setToast} /> : masterAuthEnabled === null ? <main className="page-width employer-view"><p role="status">{masterAuthCopy[language].loading}</p></main> : <main className="page-width employer-view"><AuthPanel onLogin={setAccount} toast={setToast} language={language} initialRegister={registerIntent} onRegistered={markRegistered} masterAuthEnabled={masterAuthEnabled} needsWorkspace={needsWorkspace} workspaces={authWorkspaces} onWorkspaceSelected={() => { setNeedsWorkspace(false); setAuthWorkspaces([]); }} /></main> : view === 'privacy' ? <Privacy back={() => navigate('jobs')} language={language} /> : view === 'withdraw' ? <Withdraw language={language} readOnly={previewOnly} value={location.hash.startsWith('#suivi=') ? location.hash.slice('#suivi='.length) : new URLSearchParams(location.search).get('retrait') || ''} back={() => { history.replaceState({}, '', '/'); navigate('jobs'); }} /> : <main>
       <section className="hero"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="page-width hero-inner"><div className="hero-left"><div className="hero-kicker"><span className="kicker-light" /> {home.kicker}</div><h1>{home.titleA}<br />{home.titleB} <span>{home.titleC}<span className="title-period">.</span></span></h1><p>{home.intro}</p><form className="hero-search" onSubmit={search}><label className="search-keyword"><Search size={22} /><span><small>{home.what}</small><input maxLength={80} value={query} onChange={e => setQuery(e.target.value)} placeholder={home.whatHint} /></span></label><div className="field-separator"/><label className="search-location"><MapPin size={21} /><span><small>{home.where}</small><input maxLength={80} value={locationInput} onChange={e => setLocationInput(e.target.value)} placeholder={home.whereHint} /></span></label><button className="search-submit" type="submit">{home.search} <ArrowRight size={18} /></button></form><div className="hero-extras">{home.extras.map(extra => <span key={extra}><CheckCircle2 size={16} /> {extra}</span>)}</div></div><div className="hero-art" aria-hidden="true"><div className="hero-float float-top"><span className="floating-icon"><Sparkles size={22}/></span><span><strong>{home.floatA}</strong><small>{home.floatAText}</small></span></div><div className="hero-main-art"><div className="art-grid"/><div className="art-circle outer"/><div className="art-circle middle"/><div className="art-circle inner"/><div className="art-center"><BriefcaseBusiness size={94} strokeWidth={1.2}/></div><span className="art-star star-one">✦</span><span className="art-star star-two">✳</span><span className="art-line"/></div><div className="hero-float float-bottom"><span className="floating-icon blue"><ShieldCheck size={22}/></span><span><strong>{home.floatB}</strong><small>{home.floatBText}</small></span></div></div></div></section>
       <section className="quick-strip"><div className="page-width quick-inner"><span><Sparkles size={19}/> {home.strip}</span><span className="quick-divider"/><p>{home.stripText}</p><button type="button" onClick={() => document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' })}>{home.browse} <ArrowDown size={16} /></button></div></section>
       <section id="secteurs" className="sectors-section page-width"><div className="section-header"><div><div className="eyebrow">{home.sectorsEyebrow}</div><h2>{home.sectorsTitle} <em>{home.sectorsEm}</em></h2></div><p>{home.sectorsText}</p></div><div className="sector-grid">{categoryCards.map(({ name, icon: Icon }, index) => <button className={`sector-card sector-${index}`} type="button" key={name} onClick={() => { setCategory(name); setPage(1); document.querySelector('#offres')?.scrollIntoView({ behavior: 'smooth' }); }}><div className="sector-icon"><Icon size={29} strokeWidth={1.6}/></div><div><strong>{label(name, language)}</strong><span>{sectorNotes[name][language]}</span></div><ArrowUpRight size={19}/></button>)}</div></section>

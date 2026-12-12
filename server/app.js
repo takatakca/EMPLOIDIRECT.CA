@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { createStore } from './store.js';
 import { renderJobPage } from './job-page.js';
 import { token, digest, normalizeEmail, clean, validEmail, validUrl, hashPassword, verifyPassword, publicUser, publicJob, cookieOptions, categories, types, modes } from './security.js';
+import { takatakAuthConfig, exchangeTakatakLaunch, revalidateTakatakWorkspaces } from './takatak-auth.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const build = buildId();
@@ -32,6 +33,7 @@ export function createApp({
   commercialWritesApproved = process.env.EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED === 'true',
   // Even if PREVIEW_READ_ONLY was unset, commercial writes need an explicit GO.
   previewReadOnly = process.env.PREVIEW_READ_ONLY === 'true' || (production && !commercialWritesApproved),
+  masterAuth = takatakAuthConfig(process.env),
   serveFrontend = true,
 } = {}) {
   const app = express();
@@ -83,16 +85,72 @@ export function createApp({
     if (item.count > max) return badRequest(res, 'Trop de tentatives, veuillez réessayer plus tard.', 429);
     next();
   };
-  const getCookie = req => {
-    const match = /(?:^|;\s*)ed_session=([^;]+)/.exec(req.headers.cookie || '');
-    return match ? decodeURIComponent(match[1]) : null;
+  const cookieValue = (req, name) => {
+    const values = String(req.headers.cookie || '').split(';');
+    for (const item of values) {
+      const separator = item.indexOf('=');
+      if (separator < 0) continue;
+      if (item.slice(0, separator).trim() === name) return decodeURIComponent(item.slice(separator + 1).trim());
+    }
+    return null;
   };
-  async function getAccount(req) {
+  const getCookie = req => cookieValue(req, 'ed_session');
+  async function getSession(req) {
     const id = getCookie(req);
     if (!id) return null;
     const data = await store.read();
-    const session = data.sessions.find(row => row.hash === digest(id) && row.expiresAt > Date.now());
-    return session ? data.users.find(user => user.id === session.userId) || null : null;
+    return data.sessions.find(row => row.hash === digest(id) && row.expiresAt > Date.now()) || null;
+  }
+  async function getAccount(req) {
+    const session = await getSession(req);
+    if (!session?.userId) return null;
+    const data = await store.read();
+    const user = data.users.find(item => item.id === session.userId) || null;
+    if (!user) return null;
+    if (session.authSource === 'takatak') {
+      if (!masterAuth || !session.masterIdentityId || !session.clientId) return null;
+      const workspaces = await revalidateTakatakWorkspaces(masterAuth, session.masterIdentityId);
+      if (!workspaces.some(item => item.clientId === session.clientId)) return null;
+      if (user.masterIdentityId !== session.masterIdentityId || user.clientId !== session.clientId) return null;
+    }
+    return user;
+  }
+  function upsertTakatakAccount(data, identity, workspace) {
+    const workspaceApproval = Array.isArray(data.employerApprovals)
+      ? data.employerApprovals.find(item => item.clientId === workspace.clientId)
+      : null;
+    let user = data.users.find(item =>
+      item.authSource === 'takatak' &&
+      item.masterIdentityId === identity.masterIdentityId &&
+      item.clientId === workspace.clientId
+    );
+    if (!user) {
+      user = {
+        id: crypto.randomUUID(),
+        name: identity.displayName,
+        email: '',
+        company: workspace.clientName,
+        approved: Boolean(workspaceApproval),
+        ...(workspaceApproval ? {
+          approvedAt: workspaceApproval.approvedAt,
+          approvedBy: workspaceApproval.approvedBy,
+        } : {}),
+        authSource: 'takatak',
+        masterIdentityId: identity.masterIdentityId,
+        clientId: workspace.clientId,
+        createdAt: now(),
+      };
+      data.users.push(user);
+    } else {
+      user.name = identity.displayName;
+      user.company = workspace.clientName;
+      if (workspaceApproval) {
+        user.approved = true;
+        user.approvedAt = workspaceApproval.approvedAt;
+        user.approvedBy = workspaceApproval.approvedBy;
+      }
+    }
+    return user;
   }
   const authenticated = async (req, res, next) => {
     try { req.account = await getAccount(req); if (!req.account) return badRequest(res, 'Connexion requise.', 401); next(); }
@@ -107,7 +165,7 @@ export function createApp({
       res.status(503).json({ ok: false, name: 'emploidirect' });
     }
   });
-  app.get('/api/meta', (_req, res) => res.json({ categories, types, modes, previewReadOnly }));
+  app.get('/api/meta', (_req, res) => res.json({ categories, types, modes, previewReadOnly, masterAuthEnabled: Boolean(masterAuth) }));
   app.get('/offres/:id', async (req, res, next) => {
     try {
       if (!/^[a-zA-Z0-9-]{1,64}$/.test(req.params.id)) return res.status(404).send('Offre introuvable');
@@ -230,8 +288,100 @@ export function createApp({
       res.json({ job: publicJob(job) });
     } catch (error) { next(error); }
   });
+  app.get('/auth/start', rateLimit('master-auth-start', 30, 15 * 60000), (req, res, next) => {
+    try {
+      if (previewReadOnly) return badRequest(res, 'Mode aperçu : authentification employeur désactivée.', 503);
+      if (!masterAuth) return badRequest(res, 'TAKATAK Auth non configuré.', 503);
+      const state = token();
+      const launch = new URL(masterAuth.launchUrl);
+      launch.searchParams.set('state', state);
+      res.cookie('ed_auth_state', state, { ...cookieOptions(production), maxAge: 10 * 60 * 1000 });
+      res.redirect(303, launch.toString());
+    } catch (error) { next(error); }
+  });
+
+  app.get('/auth/callback', rateLimit('master-auth-callback', 30, 15 * 60000), async (req, res, next) => {
+    try {
+      if (previewReadOnly) return badRequest(res, 'Mode aperçu : authentification employeur désactivée.', 503);
+      if (!masterAuth) return badRequest(res, 'TAKATAK Auth non configuré.', 503);
+      const state = typeof req.query.state === 'string' ? req.query.state : '';
+      const code = typeof req.query.code === 'string' ? req.query.code : '';
+      const expectedState = cookieValue(req, 'ed_auth_state') || '';
+      if (!/^[A-Za-z0-9_-]{43}$/.test(state) || !expectedState || digest(state) !== digest(expectedState)) {
+        return badRequest(res, 'État TAKATAK Auth invalide.', 403);
+      }
+      res.clearCookie('ed_auth_state', { path: '/', sameSite: 'lax', secure: production });
+      const identity = await exchangeTakatakLaunch(masterAuth, code);
+      const sessionToken = token();
+      const sessionHash = digest(sessionToken);
+      let redirect = '/employeur';
+      await store.update(data => {
+        data.sessions = data.sessions.filter(item => item.expiresAt > Date.now() && item.masterIdentityId !== identity.masterIdentityId);
+        if (identity.workspaces.length === 1) {
+          const user = upsertTakatakAccount(data, identity, identity.workspaces[0]);
+          data.sessions.push({
+            hash: sessionHash, userId: user.id, authSource: 'takatak',
+            masterIdentityId: identity.masterIdentityId, clientId: identity.workspaces[0].clientId,
+            expiresAt: Date.now() + sessionDays * 86400000,
+          });
+        } else {
+          data.sessions.push({
+            hash: sessionHash, userId: null, authSource: 'takatak_pending',
+            masterIdentityId: identity.masterIdentityId, displayName: identity.displayName,
+            expiresAt: Math.min(identity.expiresAt, Date.now() + 10 * 60_000),
+          });
+          redirect = '/employeur?workspace=select';
+        }
+      });
+      res.cookie('ed_session', sessionToken, cookieOptions(production));
+      res.redirect(303, redirect);
+    } catch (error) { next(error); }
+  });
+
+  app.get('/api/auth/workspaces', async (req, res, next) => {
+    try {
+      if (!masterAuth) return badRequest(res, 'TAKATAK Auth non configuré.', 503);
+      const session = await getSession(req);
+      if (!session?.masterIdentityId || !['takatak', 'takatak_pending'].includes(session.authSource)) {
+        return badRequest(res, 'Connexion TAKATAK requise.', 401);
+      }
+      const workspaces = await revalidateTakatakWorkspaces(masterAuth, session.masterIdentityId);
+      res.json({ workspaces, selectedClientId: session.clientId || null });
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/auth/workspace', async (req, res, next) => {
+    try {
+      if (!masterAuth) return badRequest(res, 'TAKATAK Auth non configuré.', 503);
+      const clientId = String(req.body?.clientId || '');
+      const sessionToken = getCookie(req);
+      const session = await getSession(req);
+      if (!sessionToken || !session?.masterIdentityId || !['takatak', 'takatak_pending'].includes(session.authSource)) {
+        return badRequest(res, 'Connexion TAKATAK requise.', 401);
+      }
+      const workspaces = await revalidateTakatakWorkspaces(masterAuth, session.masterIdentityId);
+      const workspace = workspaces.find(item => item.clientId === clientId);
+      if (!workspace) return badRequest(res, 'Espace TAKATAK non autorisé.', 403);
+      let user;
+      await store.update(data => {
+        const current = data.sessions.find(item => item.hash === digest(sessionToken) && item.expiresAt > Date.now());
+        if (!current || current.masterIdentityId !== session.masterIdentityId) throw new Error('TAKATAK session changed');
+        user = upsertTakatakAccount(data, {
+          masterIdentityId: session.masterIdentityId,
+          displayName: session.displayName || 'Employer',
+        }, workspace);
+        current.userId = user.id;
+        current.authSource = 'takatak';
+        current.clientId = workspace.clientId;
+        current.expiresAt = Date.now() + sessionDays * 86400000;
+        delete current.displayName;
+      });
+      res.json({ user: publicUser(user) });
+    } catch (error) { next(error); }
+  });
   app.post('/api/auth/register', rateLimit('register', 8, 3600000), async (req, res, next) => {
     try {
+      if (masterAuth) return badRequest(res, 'TAKATAK Auth est requis pour les comptes employeurs.', 410);
       const name = safeText(req.body?.name, 100, 2);
       const company = safeText(req.body?.company, 130, 2);
       const email = normalizeEmail(req.body?.email);
@@ -249,6 +399,7 @@ export function createApp({
   });
   app.post('/api/auth/login', rateLimit('login', 12, 15 * 60000), async (req, res, next) => {
     try {
+      if (masterAuth) return badRequest(res, 'TAKATAK Auth est requis pour les comptes employeurs.', 410);
       const email = normalizeEmail(req.body?.email);
       const password = req.body?.password;
       const data = await store.read();
@@ -265,7 +416,11 @@ export function createApp({
     } catch (error) { next(error); }
   });
   app.get('/api/auth/me', async (req, res, next) => {
-    try { res.json({ user: publicUser(await getAccount(req)) }); } catch (error) { next(error); }
+    try {
+      const session = await getSession(req);
+      const user = publicUser(await getAccount(req));
+      res.json({ user, needsWorkspace: !user && session?.authSource === 'takatak_pending' });
+    } catch (error) { next(error); }
   });
   app.post('/api/auth/logout', async (req, res, next) => {
     try {
