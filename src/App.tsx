@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Building2, Check, CheckCircle2, ChevronDown, Clock3, FileText, Filter, Globe2, HeartHandshake, Laptop, LockKeyhole, LogOut, Mail, MapPin, Menu, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react';
 import { api } from './api';
-import type { Account, Application, ApplicationStatus, FormJob, Job } from './types';
+import type { Account, Application, ApplicationStatus, EmployerWorkspace, FormJob, Job } from './types';
 import { parseSearchCriteria, serializeSearchCriteria, readSavedSearches, writeSavedSearches, type SavedSearch, type SearchCriteria, type SalaryUnit, type SearchSort } from './search-preferences';
 
 import { when, jobPay, statusLabel, message, errorText, type Language } from './listing-copy';
@@ -75,6 +75,42 @@ const flowCopy = {
       securityTitle: 'Seguridad y límites', security: 'Las contraseñas se almacenan con hash, las sesiones usan cookies HTTP-only y el acceso a candidaturas se aísla por empleador. Evita datos sensibles innecesarios. Los CV alojados por terceros están sujetos a sus condiciones.'
     }
   }
+} as const;
+
+const masterAuthCopy = {
+  fr: {
+    title: 'Connexion avec TAKATAK',
+    text: 'Votre identité et vos accès d’entreprise sont vérifiés par le compte maître TAKATAK. EMPLOIDIRECT ne copie pas votre mot de passe.',
+    continue: 'Continuer avec TAKATAK',
+    chooseTitle: 'Choisir l’entreprise',
+    chooseText: 'Sélectionnez un espace auquel votre compte TAKATAK donne actuellement accès.',
+    choose: 'Ouvrir cet espace',
+    loading: 'Vérification de vos accès TAKATAK…',
+    selected: 'Espace entreprise sélectionné.',
+    error: 'Accès TAKATAK indisponible.',
+  },
+  en: {
+    title: 'Sign in with TAKATAK',
+    text: 'Your identity and company access are verified by your TAKATAK master account. EMPLOIDIRECT does not copy your password.',
+    continue: 'Continue with TAKATAK',
+    chooseTitle: 'Choose the company',
+    chooseText: 'Select a workspace your TAKATAK account currently grants access to.',
+    choose: 'Open this workspace',
+    loading: 'Checking your TAKATAK access…',
+    selected: 'Employer workspace selected.',
+    error: 'TAKATAK access is unavailable.',
+  },
+  es: {
+    title: 'Iniciar sesión con TAKATAK',
+    text: 'Tu identidad y el acceso a la empresa se verifican con tu cuenta maestra TAKATAK. EMPLOIDIRECT no copia tu contraseña.',
+    continue: 'Continuar con TAKATAK',
+    chooseTitle: 'Elegir la empresa',
+    chooseText: 'Selecciona un espacio al que tu cuenta TAKATAK tenga acceso actualmente.',
+    choose: 'Abrir este espacio',
+    loading: 'Verificando tu acceso TAKATAK…',
+    selected: 'Espacio de empleador seleccionado.',
+    error: 'El acceso TAKATAK no está disponible.',
+  },
 } as const;
 
 const PREVIEW_ONLY = import.meta.env.VITE_PREVIEW_ONLY === 'true';
@@ -306,13 +342,28 @@ function JobDetail({ job, close, apply, canApply, language }: { job: Job; close:
     <div className="detail-action">{canApply ? <ActionButton onClick={apply}>{c.apply} <ArrowRight size={18} /></ActionButton> : <p role="status">{c.blocked}</p>}<span>{c.published} {when(job.publishedAt, language)}</span></div>
   </Modal>;
 }
-function AuthPanel({ onLogin, toast, language, initialRegister, onRegistered }: { onLogin: (account: Account) => void; toast: (message: string) => void; language: Language; initialRegister: boolean; onRegistered: () => void }) {
+function AuthPanel({
+  onLogin, toast, language, initialRegister, onRegistered,
+  masterAuthEnabled, needsWorkspace, workspaces, onWorkspaceSelected,
+}: {
+  onLogin: (account: Account) => void;
+  toast: (message: string) => void;
+  language: Language;
+  initialRegister: boolean;
+  onRegistered: () => void;
+  masterAuthEnabled: boolean;
+  needsWorkspace: boolean;
+  workspaces: EmployerWorkspace[];
+  onWorkspaceSelected: () => void;
+}) {
   const c = flowCopy[language].auth;
+  const master = masterAuthCopy[language];
   const [register, setRegister] = useState(initialRegister);
   const [credentials, setCredentials] = useState({ name: '', company: '', email: '', password: '', privacyConsent: false });
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   useEffect(() => { if (initialRegister) setRegister(true); }, [initialRegister]);
+
   async function submit(e: FormEvent) {
     e.preventDefault(); setError(''); setPending(true);
     try {
@@ -329,7 +380,40 @@ function AuthPanel({ onLogin, toast, language, initialRegister, onRegistered }: 
     } catch (err) { setError(errorText(err, language, c.loginError)); }
     finally { setPending(false); }
   }
-  return <div className="auth-layout"><div className="auth-story"><div className="eyebrow light">{c.employer}</div><h2>{c.headlineA}<br /><em>{c.headlineB}</em></h2><p>{c.story}</p><div className="auth-points">{c.points.map(point => <span key={point}><CheckCircle2 size={18} /> {point}</span>)}</div></div>
+
+  async function selectWorkspace(clientId: string) {
+    if (pending) return;
+    setPending(true); setError('');
+    try {
+      const response = await api.selectWorkspace(clientId);
+      onLogin(response.user);
+      onWorkspaceSelected();
+      toast(master.selected);
+    } catch (err) {
+      setError(errorText(err, language, master.error));
+    } finally { setPending(false); }
+  }
+
+  const story = <div className="auth-story"><div className="eyebrow light">{c.employer}</div><h2>{c.headlineA}<br /><em>{c.headlineB}</em></h2><p>{c.story}</p><div className="auth-points">{c.points.map(point => <span key={point}><CheckCircle2 size={18} /> {point}</span>)}</div></div>;
+
+  if (masterAuthEnabled) {
+    return <div className="auth-layout">{story}<div className="auth-form-card">
+      <span className="mini-label">{c.label}</span>
+      <h2>{needsWorkspace ? master.chooseTitle : master.title}</h2>
+      <p>{needsWorkspace ? master.chooseText : master.text}</p>
+      {needsWorkspace ? <div className="form-stack">
+        {workspaces.length === 0 ? <p role="status">{master.loading}</p> : workspaces.map(workspace =>
+          <button className="btn btn-line auth-workspace" key={workspace.clientId} type="button" disabled={pending} onClick={() => void selectWorkspace(workspace.clientId)}>
+            <span><strong>{workspace.clientName}</strong><small>{workspace.role}</small></span><ArrowRight size={17} />
+          </button>
+        )}
+      </div> : <ActionButton onClick={() => window.location.assign('/auth/start')}>{master.continue} <ArrowRight size={17} /></ActionButton>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <p className="login-notice"><ShieldCheck size={16} /> {c.notice}</p>
+    </div></div>;
+  }
+
+  return <div className="auth-layout">{story}
     <div className="auth-form-card"><span className="mini-label">{c.label}</span><h2>{register ? c.create : c.welcome}</h2><p>{register ? c.registerInfo : c.loginInfo}</p>
       <form className="form-stack" onSubmit={submit}>
         {register && <><label>{c.name}<input required minLength={2} maxLength={100} autoComplete="name" value={credentials.name} onChange={e => setCredentials({ ...credentials, name: e.target.value })} /></label><label>{c.company}<input required minLength={2} maxLength={130} autoComplete="organization" value={credentials.company} onChange={e => setCredentials({ ...credentials, company: e.target.value })} /></label></>}
