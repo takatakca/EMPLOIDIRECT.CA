@@ -1,0 +1,102 @@
+name: Prove EMPLOIDIRECT production PostgreSQL
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_backup_restore:
+        description: 'Type BACKUP_RESTORE to run a read-only dump plus isolated restore verification.'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emploidirect-production-postgres-proof
+  cancel-in-progress: false
+
+jobs:
+  prove:
+    if: ${{ inputs.confirm_backup_restore == 'BACKUP_RESTORE' }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.EMPLOIDIRECT_PRODUCTION_DATABASE_URL }}
+      DATABASE_SSL_CA: ${{ secrets.EMPLOIDIRECT_PRODUCTION_DATABASE_SSL_CA }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install PostgreSQL client
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+      - name: Validate production database configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${DATABASE_URL:?Matt must set EMPLOIDIRECT_PRODUCTION_DATABASE_URL in the production environment secret}"
+          case "$DATABASE_URL" in
+            postgresql://*|postgres://*) ;;
+            *) echo "DATABASE_URL must be PostgreSQL"; exit 1 ;;
+          esac
+          if printf '%s' "$DATABASE_URL" | grep -Eq '(localhost|127\.0\.0\.1|emploidirect_ci)'; then
+            echo "Refusing local/CI database"; exit 1
+          fi
+          if [ -n "${DATABASE_SSL_CA:-}" ]; then
+            ca="$RUNNER_TEMP/emploidirect-db-ca.pem"
+            printf '%s' "$DATABASE_SSL_CA" > "$ca"
+            chmod 600 "$ca"
+            echo "PGSSLROOTCERT=$ca" >> "$GITHUB_ENV"
+            echo "PGSSLMODE=verify-full" >> "$GITHUB_ENV"
+          fi
+
+      - name: Read-only source inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          table_exists="$(psql "$DATABASE_URL" -Atqc "SELECT to_regclass('public.emploidirect_state') IS NOT NULL")"
+          test "$table_exists" = "t"
+          rows="$(psql "$DATABASE_URL" -Atqc 'SELECT count(*) FROM emploidirect_state')"
+          test "$rows" = "1"
+          echo "Production PostgreSQL singleton state exists; data values are not printed."
+
+      - name: Create ephemeral encrypted-at-rest dump file
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          dump="$RUNNER_TEMP/emploidirect-production.dump"
+          pg_dump "$DATABASE_URL"             --format=custom --no-owner --no-privileges             --table=public.emploidirect_state             --file="$dump"
+          test -s "$dump"
+          sha256sum "$dump" | sed 's#  .*#  [ephemeral production dump]#'
+          echo "DUMP_PATH=$dump" >> "$GITHUB_ENV"
+
+      - name: Restore into isolated disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --rm --name emploidirect-restore-proof             -e POSTGRES_PASSWORD=synthetic_restore_password             -e POSTGRES_DB=emploidirect_restore             -p 55432:5432 postgres:16-bookworm >/dev/null
+          for i in $(seq 1 30); do
+            docker exec emploidirect-restore-proof pg_isready -U postgres -d emploidirect_restore >/dev/null 2>&1 && break
+            sleep 1
+          done
+          pg_restore             --dbname='postgresql://postgres:synthetic_restore_password@127.0.0.1:55432/emploidirect_restore'             --single-transaction --no-owner --no-privileges "$DUMP_PATH"
+          restored_rows="$(psql 'postgresql://postgres:synthetic_restore_password@127.0.0.1:55432/emploidirect_restore' -Atqc 'SELECT count(*) FROM emploidirect_state')"
+          test "$restored_rows" = "1"
+          echo "PASS: production dump restored into an isolated disposable PostgreSQL database."
+
+      - name: Cleanup
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          docker rm -f emploidirect-restore-proof >/dev/null 2>&1
+          [ -n "${DUMP_PATH:-}" ] && shred -u "$DUMP_PATH" >/dev/null 2>&1
+          [ -n "${PGSSLROOTCERT:-}" ] && shred -u "$PGSSLROOTCERT" >/dev/null 2>&1
