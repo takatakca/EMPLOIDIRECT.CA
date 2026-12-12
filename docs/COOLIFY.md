@@ -30,10 +30,10 @@ L'API commerciale et le script opérateur doivent accéder à **la même base Po
 
 1. Vérifier l'identité et la légitimité de l'entreprise hors application. Documenter cette vérification de manière appropriée, sans inscrire de renseignements personnels dans GitHub.
 2. **Sans mutation**, inspecter : `node scripts/approve-employer.js adresse@entreprise.ca`.
-3. Seulement après l'accord explicite nécessaire pour l'employeur concerné, exécuter : `node scripts/approve-employer.js adresse@entreprise.ca --confirm`.
+3. Seulement après l'accord explicite nécessaire pour l'employeur concerné, exécuter : `node scripts/approve-employer.js adresse@entreprise.ca --confirm --operator=staff-id`.
 4. Contrôler depuis un compte interne autorisé que la publication de ses offres est autorisée, puis vérifier que les autres organisations sont inchangées.
 
-Le script refuse une approbation sur l'aperçu et refuse le stockage JSON en production. Il n'envoie pas de courriel et ne crée pas de service. Le champ `approvedAt` atteste l'heure de mutation, **pas** l'identité de l'agent ni la qualité des justificatifs : le système complet de modération et d'audit reste un prérequis de lancement.
+Le script refuse une approbation sur l'aperçu et refuse le stockage JSON en production. Il n'envoie pas de courriel et ne crée pas de service. Les champs `approvedAt` et `approvedBy` consignent l'heure et l'identifiant opérateur fourni. `approvedBy` constitue une piste d'audit interne, **pas** une authentification TAKATAK de l'agent ni une preuve de la qualité des justificatifs : l'identité/les rôles TAKATAK restent un prérequis de lancement.
 
 ## Verrou de lancement serveur (ajout du 6 décembre 2026)
 
@@ -46,3 +46,8 @@ Pour une installation Coolify initiale encore non autorisée en écriture, laiss
 ## Modération des offres — opération administrative spécifique
 
 Chaque offre créée ou modifiée attend une décision de modération avant publication ; l'approbation préalable de l'entreprise ne suffit plus. Inspecter `node scripts/moderate-job.js UUID` depuis le terminal interne du conteneur (dry-run). Après décision autorisée par élément, exécuter `--decision=approve|reject --operator=staff-id --confirm`. Le script refuse la prévisualisation et le stockage JSON commercial. L'historique est stocké avec l'annonce et ne doit pas être exposé aux visiteurs. Cette fonction **ne fournit pas une interface d'administration protégée** et doit être restreinte aux exploitants du serveur jusqu'à l'arrivée du contrat Auth maître.
+
+
+## Contrôle public du domaine commercial — lecture seule
+
+Le workflow `.github/workflows/live-guard.yml` s'exécute après une CI `push main` réussie et depuis un runner GitHub. Il reconstruit le frontend, calcule le même fingerprint SHA-256 que `/api/health.build`, puis vérifie `https://emploidirect.ca` sans donnée personnelle : HTTPS, santé, build exact, recherche par pertinence, bundle public, robots/sitemap fermés et refus HTTP 503 des écritures synthétiques tant que le verrou commercial est fermé. Ce garde ne remplace pas la preuve PostgreSQL de production, TAKATAK Auth, Loi 25 ni un E2E commercial après GO.
