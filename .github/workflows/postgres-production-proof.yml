@@ -55,6 +55,9 @@ jobs:
             chmod 600 "$ca"
             echo "PGSSLROOTCERT=$ca" >> "$GITHUB_ENV"
             echo "PGSSLMODE=verify-full" >> "$GITHUB_ENV"
+          elif ! printf '%s' "$DATABASE_URL" | grep -Eq '(^|[?&])sslmode=verify-full(&|$)'; then
+            echo "Production DB must use verified TLS: provide EMPLOIDIRECT_PRODUCTION_DATABASE_SSL_CA or sslmode=verify-full"
+            exit 1
           fi
 
       - name: Read-only source inventory
@@ -67,7 +70,7 @@ jobs:
           test "$rows" = "1"
           echo "Production PostgreSQL singleton state exists; data values are not printed."
 
-      - name: Create ephemeral encrypted-at-rest dump file
+      - name: Create protected ephemeral dump file
         shell: bash
         run: |
           set -euo pipefail
