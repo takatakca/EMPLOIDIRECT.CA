@@ -58,15 +58,15 @@ Le workflow `.github/workflows/live-guard.yml` s'exécute après une CI `push ma
 Le workflow `.github/workflows/deploy-coolify.yml` est séparé du garde LIVE public :
 - il ne suit qu'une CI `push main` réussie (ou un lancement manuel explicite) ;
 - il refuse un SHA CI périmé si `main` a avancé ;
-- il est **désactivé par défaut** tant que `EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED` n'est pas `true` ;
-- il valide que le webhook est sous `https://coolify.takatak.ca/api/v1/deploy` et que son UUID correspond à `EMPLOIDIRECT_COOLIFY_RESOURCE_UUID` ;
+- il est autorisé en continu par l'autorité opérateur permanente de Matt ;
+- il valide que le webhook est sous `https://coolify.takatak.ca/api/v1/deploy` et dérive l'UUID de ressource depuis ce webhook sans l'imprimer ;
 - il utilise uniquement les secrets `EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK` et `EMPLOIDIRECT_COOLIFY_API_TOKEN`, jamais committés ;
 - après acceptation du webhook, il reconstruit l'artefact attendu et réutilise `scripts/verify-live-readonly.mjs` pour prouver le SHA/build exact servi.
 
-Variables non secrètes à configurer une fois la ressource existante identifiée :
-- `EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED=true` ;
-- `EMPLOIDIRECT_COOLIFY_RESOURCE_UUID=<uuid de l'application EMPLOIDIRECT>` ;
-- `EMPLOIDIRECT_HTTPS_PRODUCTION_URL=https://emploidirect.ca` (optionnelle si valeur par défaut).
+Configuration GitHub restante :
+- secrets Matt-only : `EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK` et `EMPLOIDIRECT_COOLIFY_API_TOKEN` ;
+- `EMPLOIDIRECT_HTTPS_PRODUCTION_URL=https://emploidirect.ca` est optionnelle (valeur par défaut).
+Le webhook doit contenir le paramètre `uuid` de la ressource EMPLOIDIRECT ; le workflow le dérive sans l'afficher.
 
 Dans Coolify, activer « Include Source Commit in Build » afin que le build arg `SOURCE_COMMIT` atteigne le Dockerfile et soit exposé par `/api/health.release`.
 
