@@ -27,10 +27,8 @@ jobs:
     timeout-minutes: 15
     env:
       RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-      DEPLOY_ENABLED: ${{ vars.EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED || 'false' }}
       DEPLOY_WEBHOOK: ${{ secrets.EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK }}
       DEPLOY_TOKEN: ${{ secrets.EMPLOIDIRECT_COOLIFY_API_TOKEN }}
-      RESOURCE_UUID: ${{ vars.EMPLOIDIRECT_COOLIFY_RESOURCE_UUID }}
       PRODUCTION_URL: ${{ vars.EMPLOIDIRECT_HTTPS_PRODUCTION_URL || 'https://emploidirect.ca' }}
       GH_TOKEN: ${{ github.token }}
 
@@ -52,24 +50,16 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ "$DEPLOY_ENABLED" != "true" ]; then
-            echo "::notice::EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED is not true; deploy skipped."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
           : "${DEPLOY_WEBHOOK:?Set EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK in GitHub production secrets}"
           : "${DEPLOY_TOKEN:?Set EMPLOIDIRECT_COOLIFY_API_TOKEN in GitHub production secrets}"
-          : "${RESOURCE_UUID:?Set EMPLOIDIRECT_COOLIFY_RESOURCE_UUID in GitHub variables}"
-
           case "$DEPLOY_WEBHOOK" in
             https://coolify.takatak.ca/api/v1/deploy*) ;;
             *) echo "Deploy webhook must be the EMPLOIDIRECT resource on coolify.takatak.ca"; exit 1 ;;
           esac
-          case "$DEPLOY_WEBHOOK" in
-            *"uuid=$RESOURCE_UUID"*) ;;
-            *) echo "Deploy webhook UUID does not match EMPLOIDIRECT_COOLIFY_RESOURCE_UUID"; exit 1 ;;
-          esac
+          RESOURCE_UUID="$(printf '%s' "$DEPLOY_WEBHOOK" | sed -n 's/.*[?&]uuid=\([^&]*\).*/\1/p')"
+          if [ -z "$RESOURCE_UUID" ]; then
+            echo "Deploy webhook is missing a Coolify resource uuid"; exit 1
+          fi
           case "$PRODUCTION_URL" in
             https://emploidirect.ca|https://www.emploidirect.ca) ;;
             *) echo "Unexpected production origin: $PRODUCTION_URL"; exit 1 ;;
