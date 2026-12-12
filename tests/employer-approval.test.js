@@ -106,6 +106,28 @@ test('operator CLI is dry-run by default and needs --confirm plus operator', asy
   assert.equal((await store.read()).users[1].approved, false);
 });
 
+test('operator CLI can inspect and approve a verified TAKATAK workspace id', async t => {
+  const { dir, store } = await setup(t);
+  const clientId = '11111111-1111-4111-8111-111111111111';
+  await store.update(db => db.users.push({
+    id: 'master-cli', email: '', company: 'Master CLI', name: 'Master',
+    approved: false, authSource: 'takatak',
+    masterIdentityId: '22222222-2222-4222-8222-222222222222', clientId,
+  }));
+  const env = { ...process.env, NODE_ENV: 'development', PREVIEW_READ_ONLY: 'false', DATA_DIR: dir, DATABASE_URL: '' };
+  const execute = args => spawnSync(process.execPath, ['scripts/approve-employer.js', ...args], {
+    cwd: project, env, encoding: 'utf8', timeout: 20000,
+  });
+  const inspect = execute(['--client=' + clientId]);
+  assert.equal(inspect.status, 0, inspect.stderr);
+  assert.match(inspect.stdout, /Inspection only/);
+  const approve = execute(['--client=' + clientId, '--confirm', '--operator=Taktak']);
+  assert.equal(approve.status, 0, approve.stderr);
+  const data = await store.read();
+  assert.equal(data.users.find(user => user.id === 'master-cli').approved, true);
+  assert.equal(data.employerApprovals[0].clientId, clientId);
+});
+
 test('operator CLI cannot write to preview or production JSON', async t => {
   const { dir, store } = await setup(t);
   const execute = ({ flags, env }) => spawnSync(process.execPath, ['scripts/approve-employer.js', email, ...flags], {
