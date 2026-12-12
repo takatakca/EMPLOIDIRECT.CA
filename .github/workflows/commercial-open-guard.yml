@@ -1,0 +1,44 @@
+name: Verify EMPLOIDIRECT commercial GO
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_go:
+        description: 'Type GO_LIVE_VERIFIED only after Matt/operator launch gate is intentionally opened.'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  commercial-go:
+    if: ${{ inputs.confirm_go == 'GO_LIVE_VERIFIED' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Use Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact expected fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build
+          EXPECTED_RELEASE="$(git rev-parse HEAD)"
+          EXPECTED_BUILD="$(node --input-type=module -e "import('./server/release.js').then(m => process.stdout.write(m.buildId() || ''))")"
+          test "${#EXPECTED_RELEASE}" -eq 40
+          test "${#EXPECTED_BUILD}" -eq 64
+          echo "EXPECTED_RELEASE=$EXPECTED_RELEASE" >> "$GITHUB_ENV"
+          echo "EXPECTED_BUILD=$EXPECTED_BUILD" >> "$GITHUB_ENV"
+      - name: Verify commercial GO without personal data or writes
+        env:
+          LIVE_BASE: https://emploidirect.ca
+        run: node scripts/verify-live-commercial-open.mjs
