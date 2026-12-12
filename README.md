@@ -27,7 +27,7 @@ Pour une exécution locale persistante : créer `.env` à partir de `.env.exampl
 
 1. Un employeur crée un compte avec un mot de passe de 12 caractères minimum, puis se connecte.
 2. Il prépare des offres en brouillon. La publication est bloquée jusqu'à ce que l'entreprise soit vérifiée par l'administrateur.
-3. Dans le répertoire de données persistant du serveur, l'administrateur vérifie l'identité de l'entreprise **hors plateforme** puis exécute `npm run approve:employer -- adresse@entreprise.ca` pour inspecter **sans modifier**, puis, après vérification humaine et confirmation de l'approbation de cet employeur, `npm run approve:employer -- adresse@entreprise.ca --confirm`.
+3. Dans le répertoire de données persistant du serveur, l'administrateur vérifie l'identité de l'entreprise **hors plateforme** puis exécute `npm run approve:employer -- adresse@entreprise.ca` pour inspecter **sans modifier**, puis, après vérification humaine et confirmation de l'approbation de cet employeur, `npm run approve:employer -- adresse@entreprise.ca --confirm --operator=staff-id`.
 4. L'employeur publie, modifie ou retire ses propres offres. Modifier une offre publiée la remet en brouillon.
 5. Les candidats recherchent les offres publiées, sauvegardent des favoris dans leur navigateur et postulent. Ils reçoivent un lien privé de retrait à conserver.
 6. Chaque employeur ne consulte que les candidatures liées à **ses** offres.
@@ -81,7 +81,7 @@ Le workflow `.github/workflows/preview-guard.yml` teste le site d'aperçu distan
 
 ### Vérification employeur dans Coolify
 
-Le script d'approbation choisit PostgreSQL dès que `DATABASE_URL` est configuré (même source de données que l'API). En production, il refuse de modifier le JSON local ; sur l'aperçu `PREVIEW_READ_ONLY=true`, aucune approbation n'est possible. Sans `--confirm`, l'opération est seulement une consultation. Aucune communication sortante n'est déclenchée par ce script. Voir `docs/COOLIFY.md`.
+Le script d'approbation choisit PostgreSQL dès que `DATABASE_URL` est configuré (même source de données que l'API). En production, il refuse de modifier le JSON local ; sur l'aperçu `PREVIEW_READ_ONLY=true`, aucune approbation n'est possible. Sans `--confirm`, l'opération est seulement une consultation. Une approbation exige aussi `--operator=staff-id`; l'identifiant est enregistré dans `approvedBy` pour l'audit, sans constituer à lui seul une authentification TAKATAK. Aucune communication sortante n'est déclenchée par ce script. Voir `docs/COOLIFY.md`.
 
 ## Recherche avancée et recherche enregistrée (6 décembre 2026)
 
