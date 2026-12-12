@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { createStore } from './store.js';
 import { renderJobPage } from './job-page.js';
 import { token, digest, normalizeEmail, clean, validEmail, validUrl, hashPassword, verifyPassword, publicUser, publicJob, cookieOptions, categories, types, modes } from './security.js';
+import { takatakAuthConfig, exchangeTakatakLaunch, revalidateTakatakWorkspaces } from './takatak-auth.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const build = buildId();
@@ -34,6 +35,7 @@ export function createApp({
   previewReadOnly = process.env.PREVIEW_READ_ONLY === 'true' || (production && !commercialWritesApproved),
   serveFrontend = true,
 } = {}) {
+  const masterAuth = takatakAuthConfig(process.env);
   const app = express();
   app.disable('x-powered-by');
   if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
@@ -83,16 +85,60 @@ export function createApp({
     if (item.count > max) return badRequest(res, 'Trop de tentatives, veuillez réessayer plus tard.', 429);
     next();
   };
-  const getCookie = req => {
-    const match = /(?:^|;\s*)ed_session=([^;]+)/.exec(req.headers.cookie || '');
-    return match ? decodeURIComponent(match[1]) : null;
+  const cookieValue = (req, name) => {
+    const values = String(req.headers.cookie || '').split(';');
+    for (const item of values) {
+      const separator = item.indexOf('=');
+      if (separator < 0) continue;
+      if (item.slice(0, separator).trim() === name) return decodeURIComponent(item.slice(separator + 1).trim());
+    }
+    return null;
   };
-  async function getAccount(req) {
+  const getCookie = req => cookieValue(req, 'ed_session');
+  async function getSession(req) {
     const id = getCookie(req);
     if (!id) return null;
     const data = await store.read();
-    const session = data.sessions.find(row => row.hash === digest(id) && row.expiresAt > Date.now());
-    return session ? data.users.find(user => user.id === session.userId) || null : null;
+    return data.sessions.find(row => row.hash === digest(id) && row.expiresAt > Date.now()) || null;
+  }
+  async function getAccount(req) {
+    const session = await getSession(req);
+    if (!session?.userId) return null;
+    const data = await store.read();
+    const user = data.users.find(item => item.id === session.userId) || null;
+    if (!user) return null;
+    if (session.authSource === 'takatak') {
+      if (!masterAuth || !session.masterIdentityId || !session.clientId) return null;
+      const workspaces = await revalidateTakatakWorkspaces(masterAuth, session.masterIdentityId);
+      if (!workspaces.some(item => item.clientId === session.clientId)) return null;
+      if (user.masterIdentityId !== session.masterIdentityId || user.clientId !== session.clientId) return null;
+    }
+    return user;
+  }
+  function upsertTakatakAccount(data, identity, workspace) {
+    let user = data.users.find(item =>
+      item.authSource === 'takatak' &&
+      item.masterIdentityId === identity.masterIdentityId &&
+      item.clientId === workspace.clientId
+    );
+    if (!user) {
+      user = {
+        id: crypto.randomUUID(),
+        name: identity.displayName,
+        email: '',
+        company: workspace.clientName,
+        approved: false,
+        authSource: 'takatak',
+        masterIdentityId: identity.masterIdentityId,
+        clientId: workspace.clientId,
+        createdAt: now(),
+      };
+      data.users.push(user);
+    } else {
+      user.name = identity.displayName;
+      user.company = workspace.clientName;
+    }
+    return user;
   }
   const authenticated = async (req, res, next) => {
     try { req.account = await getAccount(req); if (!req.account) return badRequest(res, 'Connexion requise.', 401); next(); }
@@ -107,7 +153,7 @@ export function createApp({
       res.status(503).json({ ok: false, name: 'emploidirect' });
     }
   });
-  app.get('/api/meta', (_req, res) => res.json({ categories, types, modes, previewReadOnly }));
+  app.get('/api/meta', (_req, res) => res.json({ categories, types, modes, previewReadOnly, masterAuthEnabled: Boolean(masterAuth) }));
   app.get('/offres/:id', async (req, res, next) => {
     try {
       if (!/^[a-zA-Z0-9-]{1,64}$/.test(req.params.id)) return res.status(404).send('Offre introuvable');
