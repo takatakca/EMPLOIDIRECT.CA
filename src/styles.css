@@ -69,3 +69,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 .employer-cta h2 em{text-decoration:underline;text-underline-offset:.12em;text-decoration-thickness:.065em}
 .cta-button:hover,.cta-button:focus-visible{color:#fff;background:#253f5d}
 @media(max-width:360px){.quick-inner{flex-wrap:wrap}.quick-inner button{max-width:100%;white-space:normal;gap:6px}.footer-main{grid-template-columns:minmax(0,1fr);gap:24px}.footer-links,.footer-bottom{min-width:0;overflow-wrap:anywhere}.footer-links button,.footer-links a{min-height:32px;max-width:100%;overflow-wrap:anywhere}}
+
+.auth-workspace{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:16px}
+.auth-workspace span{display:flex;flex-direction:column;gap:4px}
+.auth-workspace strong{font-size:13px}
+.auth-workspace small{text-transform:capitalize;color:#7a889a;font-size:11px}
