@@ -101,7 +101,7 @@ export function createApp({
   app.get('/api/health', async (_req, res) => {
     try {
       await store.read();
-      res.json({ ok: true, name: 'emploidirect', at: now(), release, build });
+      res.json({ ok: true, name: 'emploidirect', at: now(), release, build, storage: store.backend || 'unknown' });
     } catch {
       console.error('[emploidirect] readiness failed');
       res.status(503).json({ ok: false, name: 'emploidirect' });

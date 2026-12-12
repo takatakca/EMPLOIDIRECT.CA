@@ -36,6 +36,7 @@ async function jsonProbe(method, route, expectedStatus) {
   const data = await response.json();
   if (route === '/api/health') {
     if (data.ok !== true) throw new Error('LIVE health reports a failure');
+    if (data.storage !== 'postgres') throw new Error('LIVE storage backend is not PostgreSQL: ' + (data.storage || 'missing'));
     if (data.build !== expectedBuild) {
       throw new Error('LIVE build mismatch: expected ' + expectedBuild + ', got ' + (data.build || 'no build fingerprint'));
     }
@@ -45,7 +46,7 @@ async function jsonProbe(method, route, expectedStatus) {
         throw new Error('LIVE release mismatch: expected ' + expectedRelease + ', got ' + data.release);
       }
     }
-    console.log('LIVE fingerprint: release=' + (data.release || 'unavailable') + ' build=' + data.build);
+    console.log('LIVE fingerprint: release=' + (data.release || 'unavailable') + ' build=' + data.build + ' storage=' + data.storage);
   }
   if (route === '/api/meta' && data.previewReadOnly !== true) {
     throw new Error('SECURITY: commercial domain accepted writes before final launch gate');

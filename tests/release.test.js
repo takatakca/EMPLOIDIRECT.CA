@@ -12,14 +12,15 @@ test('only full git revisions can be advertised as release IDs', () => {
 });
 
 test('read-only public health identifies the build without exposing settings', async t => {
-  const app = createApp({ store: { read: async () => ({}) }, production: true, previewReadOnly: true });
+  const app = createApp({ store: { backend: 'json', read: async () => ({}) }, production: true, previewReadOnly: true });
   const server = await new Promise(resolve => {
     const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
   });
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = 'http://127.0.0.1:' + server.address().port;
   const health = await (await fetch(base + '/api/health')).json();
-  assert.deepEqual(Object.keys(health).sort(), ['at', 'build', 'name', 'ok', 'release']);
+  assert.deepEqual(Object.keys(health).sort(), ['at', 'build', 'name', 'ok', 'release', 'storage']);
+  assert.equal(health.storage, 'json');
   assert.equal(health.build, buildId());
   if (health.build) {
     assert.match(health.build, /^[a-f0-9]{64}$/);
