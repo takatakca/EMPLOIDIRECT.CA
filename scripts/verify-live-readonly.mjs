@@ -39,11 +39,11 @@ async function jsonProbe(method, route, expectedStatus) {
     if (data.build !== expectedBuild) {
       throw new Error('LIVE build mismatch: expected ' + expectedBuild + ', got ' + (data.build || 'no build fingerprint'));
     }
-    if (data.release != null) {
-      if (!/^[a-f0-9]{40}$/i.test(data.release)) throw new Error('LIVE release field is malformed');
-      if (expectedRelease && data.release !== expectedRelease) {
-        throw new Error('LIVE release mismatch: expected ' + expectedRelease + ', got ' + data.release);
-      }
+    if (expectedRelease && data.release !== expectedRelease) {
+      throw new Error('LIVE release mismatch: expected ' + expectedRelease + ', got ' + (data.release || 'no release SHA'));
+    }
+    if (data.release != null && !/^[a-f0-9]{40}$/i.test(data.release)) {
+      throw new Error('LIVE release field is malformed');
     }
     console.log('LIVE fingerprint: release=' + (data.release || 'unavailable') + ' build=' + data.build);
   }
