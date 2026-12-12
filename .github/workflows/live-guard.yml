@@ -1,0 +1,42 @@
+name: Verify EMPLOIDIRECT commercial domain locked LIVE
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+  workflow_dispatch:
+  schedule:
+    - cron: '41 13 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: emploidirect-live-guard
+  cancel-in-progress: true
+jobs:
+  live-guard:
+    if: >-
+      ${{
+        github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.head_branch == 'main')
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build expected public artifact fingerprint
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          EXPECTED_BUILD="$(node --input-type=module -e "import('./server/release.js').then(m => process.stdout.write(m.buildId() || ''))")"
+          test "${#EXPECTED_BUILD}" -eq 64
+          echo "EXPECTED_BUILD=$EXPECTED_BUILD" >> "$GITHUB_ENV"
+      - name: Verify commercial domain without personal data
+        env:
+          EXPECTED_RELEASE: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: node scripts/verify-live-readonly.mjs
