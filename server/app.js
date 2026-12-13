@@ -63,6 +63,16 @@ export function createApp({
     if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
     next();
   });
+  // TAKATAK returns to the apex host. Set the host-only state cookie there,
+  // and keep the browser on the same origin as the API before any form entry.
+  const needsApex = req => production && !previewReadOnly &&
+    origin === 'https://emploidirect.ca' && req.hostname?.toLowerCase() === 'www.emploidirect.ca';
+  app.get(['/', '/index.html', '/employeur', '/offres', '/offres/:id', '/confidentialite'], (req, res, next) => {
+    if (!needsApex(req)) return next();
+    const query = req.originalUrl.indexOf('?');
+    const search = query === -1 ? '' : req.originalUrl.slice(query);
+    res.set('Cache-Control', 'no-store').redirect(302, origin + req.path + search);
+  });
   // Cross-origin POST/PUT/PATCH/DELETE requests are blocked (cookies are SameSite=Lax too).
   app.use('/api', (req, res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
@@ -292,6 +302,8 @@ export function createApp({
     try {
       if (previewReadOnly) return badRequest(res, 'Mode aperçu : authentification employeur désactivée.', 503);
       if (!masterAuth) return badRequest(res, 'TAKATAK Auth non configuré.', 503);
+      res.set('Cache-Control', 'no-store');
+      if (needsApex(req)) return res.redirect(303, origin + '/auth/start');
       const state = token();
       const launch = new URL(masterAuth.launchUrl);
       launch.searchParams.set('state', state);
