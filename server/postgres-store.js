@@ -1,15 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { Pool } from 'pg';
+import { assertEmptyDestination, RETENTION_MS, validateData } from './employment-state.js';
+
+export { validateData };
 
 const emptyData = () => ({ version: 1, users: [], sessions: [], jobs: [], applications: [] });
-const RETENTION_MS = 180 * 86400000;
-
-export function validateData(data) {
-  if (!data || data.version !== 1 || !['users', 'sessions', 'jobs', 'applications'].every(key => Array.isArray(data[key]))) {
-    throw new Error('Unsupported or corrupted employment data');
-  }
-  return data;
-}
 
 /**
  * PostgreSQL-backed single-state store. A row-level lock makes updates atomic
@@ -51,7 +46,7 @@ export function createPostgresStore({ connectionString = process.env.DATABASE_UR
       if (result.rows.length !== 1) throw new Error('PostgreSQL state is missing');
       return validateData(result.rows[0].data);
     },
-    async update(mutator) {
+    async update(mutator, { requireEmpty = false } = {}) {
       await ensure();
       const client = await clientPool.connect();
       let inTransaction = false;
@@ -61,6 +56,8 @@ export function createPostgresStore({ connectionString = process.env.DATABASE_UR
         const result = await client.query('SELECT data FROM emploidirect_state WHERE singleton_id = 1 FOR UPDATE');
         if (result.rows.length !== 1) throw new Error('PostgreSQL state is missing');
         const data = validateData(result.rows[0].data);
+        // Check under the row lock, before retention can hide an occupied target.
+        if (requireEmpty) assertEmptyDestination(data);
         data.applications = data.applications.filter(row => Date.parse(row.createdAt) > Date.now() - RETENTION_MS);
         const output = await mutator(data);
         validateData(data);

@@ -9,7 +9,7 @@ export function revision(env) {
 }
 export function buildId() {
   const hash = createHash('sha256');
-  for (const file of ['app.js', 'index.js', 'job-page.js', 'postgres-store.js', 'release.js', 'security.js', 'store.js', '../dist/index.html']) {
+  for (const file of ['app.js', 'employment-state.js', 'employer-approval.js', 'index.js', 'job-page.js', 'postgres-store.js', 'release.js', 'security.js', 'store.js', '../dist/index.html']) {
     try { hash.update(file).update(readFileSync(new URL(file, import.meta.url))); }
     catch (error) {
       if (error.code === 'ENOENT' && file === '../dist/index.html') return null;
