@@ -56,3 +56,26 @@ test('PostgreSQL transactions commit changes, apply retention and roll back erro
   assert.ok(queries.includes('ROLLBACK'));
   await store.close();
 });
+
+test('an import refuses approval-only and expired-only states before retention, under lock', async () => {
+  for (const data of [
+    { ...empty(), employerApprovals: [{ clientId: 'ci-owner' }] },
+    { ...empty(), applications: [{ createdAt: '2001-01-01T00:00:00Z' }] },
+  ]) {
+    const calls = [];
+    const client = {
+      async query(sql) {
+        calls.push(sql);
+        return { rows: [{ data: structuredClone(data) }] };
+      },
+      release() { calls.push('release'); },
+    };
+    const store = createPostgresStore({ pool: {
+      async query() { return { rows: [] }; },
+      async connect() { return client; },
+    } });
+    await assert.rejects(store.update(() => assert.fail('must not mutate'), { requireEmpty: true }), /not empty/);
+    assert.match(calls[1], /FOR UPDATE/);
+    assert.deepEqual(calls.slice(2), ['ROLLBACK', 'release']);
+  }
+});

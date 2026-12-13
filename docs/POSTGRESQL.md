@@ -16,18 +16,12 @@ Cette étape apporte la persistance et l'atomicité PostgreSQL **sans prétendre
 
 ## Import depuis v1 JSON (si données existantes)
 
-1. Arrêter les écritures de l'ancienne application et copier l'ancien fichier `db.json` dans un endroit sécurisé.
-2. Vérifier le fichier source, sauvegarder également PostgreSQL et confirmer que la base cible ne contient **aucune donnée**.
-3. Lancer manuellement :
-
-```bash
-DATABASE_URL='postgresql://...' node scripts/import-json-to-postgres.js /private/backup/db.json --confirm
-```
-
-4. Vérifier les comptes, les offres et les candidatures, les autorisations de chaque employeur et les retraits, puis basculer le trafic.
-5. Conserver la sauvegarde chiffrée selon la politique officielle de rétention. Ne pas commiter des secrets ou des données réelles dans GitHub.
-
-**Important :** l'import refuse d'écraser une base déjà remplie. Les transactions assurent une importation tout-ou-rien.
+1. Maintenir les écritures fermées. Conserver une copie protégée du fichier source et une sauvegarde PostgreSQL sur l’infrastructure autorisée. Vérifier leur restauration isolée avant la bascule. Une recherche publique sans résultat ne prouve pas que le fichier est vide.
+2. Vérifier la copie hors ligne avec `node scripts/import-json-to-postgres.js /private/backup/db.json --check`. Le contrôle ne se connecte à aucune base et affiche seulement les nombres de comptes, sessions, offres, candidatures conservées, approbations et candidatures exclues. Comparer les totaux à la source. Les candidatures expirées ou sans date exploitable sont exclues.
+3. Le format v1 accepte les anciens fichiers sans `employerApprovals`. Une approbation individuelle ne crée aucune approbation d’entreprise. Les décisions par espace doivent être uniques, documentées et liées à un compte approuvé. Une collection inconnue, une décision incohérente ou une cible occupée impose une vérification manuelle. Ne pas vider une cible pour contourner le refus.
+4. Après validation de la cible privée vide et des sauvegardes, utiliser le contexte serveur disposant déjà de `DATABASE_URL`. Lancer une seule fois `node scripts/import-json-to-postgres.js /private/backup/db.json --confirm`. Le contrôle de vacuité s’exécute sous verrou de ligne avant la rétention. En cas de résultat incertain, contrôler la cible avant toute nouvelle tentative.
+5. Comparer les totaux et les décisions par entreprise, vérifier l’isolation des espaces et les retraits, puis tester la restauration de l’état importé. Exiger `storage=postgres`, le SHA et le build attendus sur les deux domaines. Maintenir le verrou commercial jusqu’aux validations d’accès, de confidentialité et au GO distinct.
+6. Conserver les sauvegardes chiffrées selon la politique de rétention. Aucun secret ou enregistrement réel dans GitHub.
 
 ## Critères de lancement encore non remplis
 
@@ -53,22 +47,7 @@ Ces tests ne prouvent pas les sauvegardes, restaurations ou la performance à gr
 - Les tests n'effectuent **aucune sauvegarde de données de clients**. Ils **ne prouvent pas** un plan de sauvegarde de production, son chiffrement, une restauration sur Coolify, ni la reprise après sinistre.
 
 
-## Preuve de sauvegarde/restauration commerciale — 12 décembre 2026
-
-Le workflow manuel `.github/workflows/postgres-production-proof.yml` est prêt, mais reste inerte sans le secret `EMPLOIDIRECT_PRODUCTION_DATABASE_URL`, dont la saisie est réservée à Matt.
-
-Après saisie du DSN PostgreSQL commercial autorisé :
-1. lancer le workflow avec la confirmation exacte `BACKUP_RESTORE` ;
-2. le job refuse localhost, la base CI et tout DSN non PostgreSQL ;
-3. il vérifie uniquement l'existence de la table `emploidirect_state` et de sa ligne singleton sans imprimer les données ;
-4. il crée un dump custom éphémère, sans propriétaire/privilèges, **non uploadé comme artefact** ;
-5. il restaure ce dump dans un PostgreSQL 16 jetable isolé et exige exactement une ligne d'état ;
-6. il supprime le conteneur, le dump et l'éventuelle CA locale à la fin.
-
-Ce workflow fournit une preuve de restaurabilité à un instant donné. Il ne remplace pas la politique de sauvegarde chiffrée/rétention du fournisseur ni le contrôle des accès. Aucun dump de production ne doit être conservé dans GitHub Actions.
-
-
-## Correction sécurité — 12 décembre 2026
+## Preuve de sauvegarde et de restauration commerciale sur Coolify
 
 Le workflow GitHub-hosted de preuve commerciale est volontairement **désactivé** : un dump de production ne doit pas transiter par un runner GitHub.
 

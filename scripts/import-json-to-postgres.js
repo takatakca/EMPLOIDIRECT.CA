@@ -1,28 +1,37 @@
 import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { createPostgresStore, validateData } from '../server/postgres-store.js';
+import { prepareImport } from '../server/employment-state.js';
 
-const filename = process.argv[2];
-if (!filename || process.argv[3] !== '--confirm' || !process.env.DATABASE_URL) {
-  console.error('Usage: DATABASE_URL=... node scripts/import-json-to-postgres.js /secure/path/db.json --confirm');
-  console.error('Make a verified JSON backup and a PostgreSQL backup before running. Target must be empty.');
+const [filename, mode, ...extra] = process.argv.slice(2);
+if (!filename || extra.length || !['--check', '--confirm'].includes(mode) ||
+    (mode === '--confirm' && !process.env.DATABASE_URL)) {
+  console.error('Usage: node scripts/import-json-to-postgres.js /secure/path/db.json --check|--confirm');
+  console.error('Only --confirm writes. It requires DATABASE_URL, verified backups and an empty target.');
   process.exit(2);
 }
-const content = validateData(JSON.parse(await readFile(path.resolve(filename), 'utf8')));
-// Never migrate expired or malformed candidate records into PostgreSQL.
-const originalApplicationCount = content.applications.length;
-content.applications = content.applications.filter(row => Date.parse(row.createdAt) > Date.now() - 180 * 86400000);
-const discardedApplicationCount = originalApplicationCount - content.applications.length;
-const store = createPostgresStore();
+
+// Never include JSON parse fragments, connection details or individual records in diagnostics.
+let prepared;
 try {
-  await store.update(target => {
-    if (['users', 'sessions', 'jobs', 'applications'].some(key => target[key].length > 0)) {
-      throw new Error('Destination database is not empty; refusing to overwrite data');
-    }
-    for (const key of ['users', 'sessions', 'jobs', 'applications']) target[key] = content[key];
-  });
-  console.log('Import committed. Expired/malformed application records excluded: ' + discardedApplicationCount);
-  console.log('Verify records, permissions and privacy retention before switching traffic.');
-} finally {
-  await store.close();
+  prepared = prepareImport(JSON.parse(await readFile(filename, 'utf8')));
+} catch {
+  console.error('Source rejected. Check the backup, v1 collections and workspace approvals.');
+  process.exit(1);
+}
+console.log('Source counts after retention:', JSON.stringify(prepared.counts));
+if (mode === '--check') {
+  console.log('Source check only. No database connection or writes.');
+} else {
+  const { createPostgresStore } = await import('../server/postgres-store.js');
+  const store = createPostgresStore();
+  try {
+    await store.update(target => {
+      Object.assign(target, prepared.state);
+    }, { requireEmpty: true });
+    console.log('Import committed. Verify records, permissions and retention before switching traffic.');
+  } catch {
+    console.error('Import not confirmed. Check the connection and target state before retrying.');
+    process.exitCode = 1;
+  } finally {
+    await store.close();
+  }
 }
