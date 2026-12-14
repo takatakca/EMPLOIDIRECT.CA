@@ -217,3 +217,17 @@ Aucun secret, achat, carte, compte, donnée, DNS, SMTP, message externe ou annon
 - [ ] Synchronisation Google Drive : bloquée dans cette session, connecteur absent.
 
 Ne pas annoncer 100 %, LIVE commercial ou conformité certifiée avant fermeture documentée de toutes les portes ci-dessus.
+
+
+## Reprise de validation — 14 décembre 2026, 02:31 HNE
+
+- [x] Main confirmé à `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`; CI main `49075923463` réussie 3/3.
+- [x] PR #29 fusionnée (merge SHA `d2bb695ddfbd80e7bac1e94e3f170e1241c3b713`); PR #30/#31 fermées non fusionnées.
+- [x] PR #47 et #48 ouvertes en draft; CI #49079923314/#49079981008 réussies 3/3. #48 prouve seulement un restore fictif séparé CI; pas de base commerciale.
+- [ ] Activer les protections de `main` et status checks obligatoires.
+- [ ] File Coolify et ressource EMPLOIDIRECT contrôlées par l'owner; le dernier gate `49075972574` n'a pas appelé le webhook, secrets de déploiement vides dans les logs.
+- [ ] Storage LIVE doit être PostgreSQL : live guard `49213492931` a échoué 15 fois avec `storage=json`. SHA/build servis non certifiés à cette vérification.
+- [ ] PostgreSQL privée/persistante, backup chiffré et restauration commerciale isolée; Auth TAKATAK maître/tenants/rôles/révocation; processus Loi 25; E2E et rollback.
+- [ ] GO Matt distinct avant ouverture de `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED`.
+
+Ne pas fusionner #47/#48 ni pousser main avant contrôle de la file Coolify : un CI push main réussi peut lancer le workflow Coolify si les secrets de production sont configurés. Aucune production, écriture commerciale ou dépense modifiée dans cette passe. — Taktak

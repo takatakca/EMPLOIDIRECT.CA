@@ -229,3 +229,15 @@ Garde-fous : aucun merge, review, approbation, achat/paiement, email, partage/do
 - **Google Drive** : recherche du catalogue confirmée à ce checkpoint : `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Aucun accès lecture/écriture disponible; aucune synchronisation Drive effectuée. Ne pas déclarer le Drive synchronisé.
 - **Autres portes de finalisation** : DBA : preuve PostgreSQL persistante, backup chiffré/rétention et restauration isolée réelle; administrateur TAKATAK : bridge Auth versionné, tenants, rôles, sessions révocables et identité opérateur authentifiée; responsable Loi 25 : responsable/canal confirmés, EFVP, registre, fournisseurs et lieux de traitement; opérateur réseau indépendant : DNS/TLS, SHA + build fingerprint, health, recherche, parcours E2E et rollback; Matt : GO commercial explicite distinct avant ouverture de `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED`.
 - **Garde-fous** : aucun email/courriel, achat, partage de données personnelles, secret lu/modifié, DNS, déploiement, merge, review/approbation, mutation PostgreSQL commerciale ou ouverture du verrou d'écriture. Statut : NON TERMINÉ, production LIVE non certifiée.
+
+
+## Journal — 14 décembre 2026, 02:31 HNE — reprise EMPLOIDIRECT
+
+- Relu `AGENTS.md`, `README.md`, `ROADMAP.md`, `docs/POSTGRESQL.md`, `docs/COOLIFY.md`, `docs/DEPLOIEMENT.md` et workflows actuels. Main `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`; CI `49075923463` SUCCESS (3 jobs).
+- Protection de `main` revérifiée : désactivée, aucun checks requis.
+- Revu #29–#31 : #29 fusionnée 12 décembre (merge SHA `d2bb695ddfbd80e7bac1e94e3f170e1241c3b713`), #30/#31 closes non merged. Revu #47/#48: draft ouvertes et CI vertes 3/3; #48 log confirme restauration synthétique dans second PG16 network-none et source inchangée. Aucun review, commentaire ou merge ajouté.
+- Vérifié deploy-coolify : run `49075972574` arrêté avant webhook (les deux variables de configuration sont affichées vides); run `49016934150` déclaré success mais webhook ignoré par l'ancienne variable d'opt-in. Aucune livraison Coolify prouvée.
+- Vérifié live-guard `49213492931` : échec 15/15 sur `LIVE storage backend is not PostgreSQL: json`. Le contrôle arrête l'analyse avant comparaison du SHA/build et avant les vérifications Auth/méta. Les sondes locales HTTPS échouent par résolution DNS; web ne charge pas les hôtes ni Coolify.
+- Vérifié connecteurs : Google Drive désactivé par l'administrateur; aucun accès ou sync. Aucun connecteur Coolify trouvé; Render non installé.
+- Préparé les notes actuelles dans une branche documentaire dédiée et une PR en brouillon afin de ne pas pousser `main`: son workflow Coolify peut déployer après CI réussie une fois les secrets présents. Pas de modification applicative, secrets, infrastructure ou production.
+- Aucun courriel, achat, paiement, données personnelles, webhook, merge, approbation, reset, DNS, déploiement, migration ou ouverture du verrou commercial.

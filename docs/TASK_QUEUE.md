@@ -234,3 +234,28 @@ Garde-fous : aucun merge, review, approbation, achat/paiement, email, partage/do
 - **Google Drive** : recherche du catalogue confirmée à ce checkpoint : `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Aucun accès lecture/écriture disponible; aucune synchronisation Drive effectuée. Ne pas déclarer le Drive synchronisé.
 - **Autres portes de finalisation** : DBA : preuve PostgreSQL persistante, backup chiffré/rétention et restauration isolée réelle; administrateur TAKATAK : bridge Auth versionné, tenants, rôles, sessions révocables et identité opérateur authentifiée; responsable Loi 25 : responsable/canal confirmés, EFVP, registre, fournisseurs et lieux de traitement; opérateur réseau indépendant : DNS/TLS, SHA + build fingerprint, health, recherche, parcours E2E et rollback; Matt : GO commercial explicite distinct avant ouverture de `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED`.
 - **Garde-fous** : aucun email/courriel, achat, partage de données personnelles, secret lu/modifié, DNS, déploiement, merge, review/approbation, mutation PostgreSQL commerciale ou ouverture du verrou d'écriture. Statut : NON TERMINÉ, production LIVE non certifiée.
+
+
+## File de reprise — 14 décembre 2026, 02:31 HNE
+
+### Vérifié
+- Main `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`; CI `49075923463` SUCCESS 3/3. Main non protégé, aucun status check obligatoire.
+- PR #29 fusionnée (merge commit `d2bb695ddfbd80e7bac1e94e3f170e1241c3b713`); #30/#31 fermées sans fusion. PR #47 et #48 ouvertes en brouillon, CI respective `49079923314` et `49079981008` SUCCESS 3/3 chacune, aucune review/commentaire.
+- PR #48 démontre une restauration synthétique vers un second conteneur PG16 isolé sans réseau, sans modification de la source. Pas de preuve de restauration commerciale.
+- Live guard `49213492931` échoue 15 fois sur `storage=json`; deployment run `49075972574` échoue au gate car `DEPLOY_WEBHOOK` et `DEPLOY_TOKEN` sont vides. Run `49016934150` globalement vert mais le webhook est ignoré (auto-deploy toggle false).
+- Google Drive `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`; aucune sync.
+
+### À faire — ordre et propriétaire
+1. **Matt / owner infra — priorité P0** : ouvrir Coolify par l'accès autorisé, vérifier la queue et la ressource EMPLOIDIRECT; confirmer qu'aucun déploiement n'est en cours; vérifier service/branche, volumes, `DATABASE_URL`, health, rollback et maintien du verrou d'écriture à false. Ne transmettre aucune valeur secrète.
+2. **Matt, seulement après revue de la file** : décider et configurer de façon sécurisée les secrets `EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK` et `EMPLOIDIRECT_COOLIFY_API_TOKEN`, puis superviser un déploiement du SHA approuvé. Le workflow actuel peut lancer Coolify automatiquement après un CI réussi sur main lorsque ces secrets existent; ne pas pousser/merger main avant que ce comportement soit compris et autorisé.
+3. **DBA** : backup engine-aware sur Coolify et restauration sur une ressource PG isolée, comparaison de l'état sans exporter de dump ni imprimer de valeur métier; confirmer la source persistante, le schéma et la rétention.
+4. **Mainteneur + Matt** : laisser #47/#48 en draft jusqu'à contrôle de la queue; décision explicite par PR, puis CI post-merge et vérification du déploiement. #47 exige une preuve www→apex et parcours Auth; #48 ne remplace pas la restauration commerciale réelle.
+5. **Admin GitHub** : protéger main et rendre les checks requis obligatoires.
+6. **Admin TAKATAK + Responsable Loi 25** : bridge Auth/tenants/révocation, responsable/canal officiel, EFVP, registre, fournisseurs et traitement hors Québec.
+7. **Opérateur externe + Matt** : sur les deux hôtes, prouver TLS, exact SHA/build, storage=postgres, masterAuth, verrou read-only, recherche, E2E et rollback; GO commercial distinct avant ouverture d'écritures.
+
+### Bloqué
+- Coolify et sa queue non accessibles depuis cette session; aucun webhook testé.
+- Stockage public observé `json`, pas PostgreSQL; exact release/build servi non certifié par le contrôle du 14 décembre.
+- Pas de preuve commerciale backup/restore, Auth maître, conformité Loi 25 ni E2E.
+- Google Drive désactivé par l'administrateur; aucune synchronisation possible.
