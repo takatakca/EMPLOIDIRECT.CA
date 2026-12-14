@@ -316,3 +316,14 @@ Garde-fous : aucun merge, review, approbation, achat/paiement, email, partage/do
 5. GO distinct de Matt avant l'ouverture du verrou commercial.
 
 Google Drive demeure `DISABLED_BY_ADMIN`; aucune synchronisation effectuée. Aucun courriel, achat, paiement, secret, changement DNS, webhook, déploiement commercial, fusion/approbation, mutation de DB ou ouverture des écritures. — Taktak / ChatGPT
+
+
+## Actualisation du statut — 14 décembre 2026, 03:22 HNE
+
+- Dépôt main : `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`; CI main run `49075923463` SUCCESS 3/3 (validation, Docker, PostgreSQL 16 éphémère).
+- Live guard programmé `49213492931` FAILURE 15/15 : message exact `LIVE storage backend is not PostgreSQL: json`. Le contrôle échoue avant de certifier la correspondance SHA/build réellement servie et avant Auth/méta. La production commerciale n'est pas certifiée.
+- Déploiement Coolify run `49075972574` FAILURE au contrôle des prérequis; `DEPLOY_WEBHOOK` et `DEPLOY_TOKEN` vides; aucun appel webhook; les étapes de build/preuve ont été ignorées. Un run antérieur `49016934150` est SUCCESS global mais indique explicitement `EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED is not true; deploy skipped`, donc aucune preuve de livraison.
+- PR #47 et #48 demeurent brouillons ouvertes, CI historique 3/3 réussie, aucune review/commentaire; elles ne sont pas fusionnées. PR documentaire #49 ouverte en brouillon. Ses CI sur les derniers commits documentaires doivent encore terminer; ne pas présumer leur résultat.
+- `main` n'est pas protégée (`protected=false`). Google Drive : `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`; aucune synchronisation possible. Aucun connecteur Coolify n'a été trouvé.
+- Conclusion : **BLOQUÉ / PAS 100 % / LIVE commercial non certifié**. Garder l'aperçu en lecture seule et `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` fermé.
+- Actions indispensables : (1) owner/infra inspecte la file et la ressource Coolify; (2) après décision expresse seulement, owner configure les deux secrets via les paramètres protégés sans en exposer les valeurs; (3) opérateur/DBA confirme PostgreSQL persistante et backup/restauration isolée réelle; (4) Admin TAKATAK et responsable Loi 25 fournissent les preuves Auth/tenants/permissions et conformité; (5) opérateur indépendant valide DNS/TLS, SHA/build, stockage, Auth, parcours et rollback; (6) Matt donne un GO commercial distinct avant toute ouverture.
