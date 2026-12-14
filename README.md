@@ -67,7 +67,7 @@ Une prévisualisation éventuelle peut être publiée sur Render avec `PREVIEW_R
 
 ## Conditions de mise en production
 
-Le workflow CI exécute les validations, puis compile hors serveur. Le workflow de déploiement MochaHost s'active **uniquement** lorsque les secrets et variables attendus sont configurés ; il ne construit pas sur cPanel. Les étapes d'activation et les points bloquants sont décrits dans [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
+Le workflow CI exécute les validations, puis compile hors serveur. La cible retenue est **Coolify + PostgreSQL auto-hébergé** : `.github/workflows/deploy-coolify.yml` se déclenche après un CI réussi sur un push de `main` (ou manuellement), vérifie le SHA courant, exige les secrets Coolify de production, appelle le webhook et contrôle le release en lecture seule. Il ne déverrouille jamais les écritures commerciales. Le workflow `.github/workflows/deploy.yml` est l'ancien déploiement MochaHost, manuel et opt-in uniquement; ne pas le choisir sans décision expresse. Voir [docs/COOLIFY.md](docs/COOLIFY.md) et [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
 
 ## Sécurité du démarrage
 

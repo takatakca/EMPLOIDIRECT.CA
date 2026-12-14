@@ -234,3 +234,60 @@ Garde-fous : aucun merge, review, approbation, achat/paiement, email, partage/do
 - **Google Drive** : recherche du catalogue confirmée à ce checkpoint : `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Aucun accès lecture/écriture disponible; aucune synchronisation Drive effectuée. Ne pas déclarer le Drive synchronisé.
 - **Autres portes de finalisation** : DBA : preuve PostgreSQL persistante, backup chiffré/rétention et restauration isolée réelle; administrateur TAKATAK : bridge Auth versionné, tenants, rôles, sessions révocables et identité opérateur authentifiée; responsable Loi 25 : responsable/canal confirmés, EFVP, registre, fournisseurs et lieux de traitement; opérateur réseau indépendant : DNS/TLS, SHA + build fingerprint, health, recherche, parcours E2E et rollback; Matt : GO commercial explicite distinct avant ouverture de `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED`.
 - **Garde-fous** : aucun email/courriel, achat, partage de données personnelles, secret lu/modifié, DNS, déploiement, merge, review/approbation, mutation PostgreSQL commerciale ou ouverture du verrou d'écriture. Statut : NON TERMINÉ, production LIVE non certifiée.
+
+
+## File de reprise — 14 décembre 2026, 02:31 HNE
+
+### Vérifié
+- Main `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`; CI `49075923463` SUCCESS 3/3. Main non protégé, aucun status check obligatoire.
+- PR #29 fusionnée (merge commit `d2bb695ddfbd80e7bac1e94e3f170e1241c3b713`); #30/#31 fermées sans fusion. PR #47 et #48 ouvertes en brouillon, CI respective `49079923314` et `49079981008` SUCCESS 3/3 chacune, aucune review/commentaire.
+- PR #48 démontre une restauration synthétique vers un second conteneur PG16 isolé sans réseau, sans modification de la source. Pas de preuve de restauration commerciale.
+- Live guard `49213492931` échoue 15 fois sur `storage=json`; deployment run `49075972574` échoue au gate car `DEPLOY_WEBHOOK` et `DEPLOY_TOKEN` sont vides. Run `49016934150` globalement vert mais le webhook est ignoré (auto-deploy toggle false).
+- Google Drive `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`; aucune sync.
+
+### À faire — ordre et propriétaire
+1. **Matt / owner infra — priorité P0** : ouvrir Coolify par l'accès autorisé, vérifier la queue et la ressource EMPLOIDIRECT; confirmer qu'aucun déploiement n'est en cours; vérifier service/branche, volumes, `DATABASE_URL`, health, rollback et maintien du verrou d'écriture à false. Ne transmettre aucune valeur secrète.
+2. **Matt, seulement après revue de la file** : décider et configurer de façon sécurisée les secrets `EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK` et `EMPLOIDIRECT_COOLIFY_API_TOKEN`, puis superviser un déploiement du SHA approuvé. Le workflow actuel peut lancer Coolify automatiquement après un CI réussi sur main lorsque ces secrets existent; ne pas pousser/merger main avant que ce comportement soit compris et autorisé.
+3. **DBA** : backup engine-aware sur Coolify et restauration sur une ressource PG isolée, comparaison de l'état sans exporter de dump ni imprimer de valeur métier; confirmer la source persistante, le schéma et la rétention.
+4. **Mainteneur + Matt** : laisser #47/#48 en draft jusqu'à contrôle de la queue; décision explicite par PR, puis CI post-merge et vérification du déploiement. #47 exige une preuve www→apex et parcours Auth; #48 ne remplace pas la restauration commerciale réelle.
+5. **Admin GitHub** : protéger main et rendre les checks requis obligatoires.
+6. **Admin TAKATAK + Responsable Loi 25** : bridge Auth/tenants/révocation, responsable/canal officiel, EFVP, registre, fournisseurs et traitement hors Québec.
+7. **Opérateur externe + Matt** : sur les deux hôtes, prouver TLS, exact SHA/build, storage=postgres, masterAuth, verrou read-only, recherche, E2E et rollback; GO commercial distinct avant ouverture d'écritures.
+
+### Bloqué
+- Coolify et sa queue non accessibles depuis cette session; aucun webhook testé.
+- Stockage public observé `json`, pas PostgreSQL; exact release/build servi non certifié par le contrôle du 14 décembre.
+- Pas de preuve commerciale backup/restore, Auth maître, conformité Loi 25 ni E2E.
+- Google Drive désactivé par l'administrateur; aucune synchronisation possible.
+
+
+## Cycle 2 — LIVE, Coolify et connecteurs — 14 décembre 2026, 03:2x HNE (America/Toronto)
+
+### Vérifié
+- Contrôle commercial programmé [49213492931](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49213492931), sur `main=7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`, FAILURE. Job `151398429110` a construit l'empreinte attendue `ef8836b1c2c4a15269d24722439cdceb77acabd10620ecce3da0903ebf8d6d69` pour le release attendu `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`, puis a échoué 15/15 avec le texte exact : `LIVE storage backend is not PostgreSQL: json`. Le script s'arrête au test du stockage avant de comparer le SHA/build servi et avant les validations Auth/méta. L'empreinte calculée est celle attendue, pas une preuve qu'elle est servie par LIVE.
+- Tentative indépendante actuelle via navigateur : les URL `https://emploidirect.ca/api/health`, `https://www.emploidirect.ca/api/health`, `https://emploidirect-preview.onrender.com/api/health` et les deux pages d'accueil sont indiquées « not accessible via this tool ». Cela n'établit pas une panne DNS globale; aucune réponse HTTP/TLS indépendante n'a été obtenue ici.
+- Déploiement Coolify [49075972574](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49075972574), job `150959975127` : FAILURE pendant `Reject stale CI and validate Coolify configuration`. Les champs `DEPLOY_WEBHOOK` et `DEPLOY_TOKEN` sont vides dans le journal; étape `Trigger authenticated Coolify deployment` SKIPPED. Aucun webhook n'a été appelé. L'ancien run [49016934150](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49016934150), quoique SUCCESS global, dit `EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED is not true; deploy skipped`; aucune preuve de déploiement.
+- Les exécutions créées après la CI de PR #49 — deploy `49236904079`, live guard `49236904088`, preview guard `49236904080` — ont chacune un job SKIPPED. Leur événement est la CI d'une pull request documentaire, pas un push de `main`; aucune livraison n'en découle.
+- Intégrations recontrôlées : recherche du plugin Google Drive retourne `status=DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Aucun connecteur Coolify n'apparaît à la recherche (`plugins=[]`). Pas d'outil de console Coolify utilisable dans cette session.
+- État fonctionnel de la production commerciale : non certifié. Le précédent relevé historique (13 décembre) indiquait encore `storage=json`, `previewReadOnly=true`, `masterAuthEnabled=false`; ne pas extrapoler ces valeurs comme une nouvelle mesure du 14 décembre.
+
+### Prochaines étapes précises
+1. Owner/mainteneur infra : avant toute fusion/push sur `main`, ouvrir la console Coolify autorisée, inspecter la file et la ressource EMPLOIDIRECT, confirmer qu'aucun déploiement en attente ne peut remplacer le service ou la base. Confirmer branche/source, volumes, santé, rollback et verrou commercial toujours fermé.
+2. Matt/owner : seulement après inspection et décision d'un déploiement précis, configurer les secrets requis `EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK` et `EMPLOIDIRECT_COOLIFY_API_TOKEN` dans les paramètres GitHub protégés (ne pas envoyer/copier leurs valeurs dans GitHub notes ou chat), puis superviser un seul déploiement approuvé. Ce workflow peut se déclencher après CI verte d'un push sur `main`; ne pas pousser/merger avant inspection de la queue.
+3. Opérateur Coolify/DBA : prouver que le processus commercial utilise une instance PostgreSQL privée et persistante (`DATABASE_URL` correctement configuré dans l'environnement autorisé), réaliser backup engine-aware et restauration isolée réelle; les tests synthétiques CI n'y suppléent pas.
+4. Après correction seulement : relancer le garde LIVE en lecture seule et obtenir success sur stockage PostgreSQL, SHA/release, fingerprint build, Auth maître, méta, et les deux domaines; exécuter staging/E2E et recueillir le GO commercial distinct de Matt avant tout déverrouillage.
+
+### Action utile de ce cycle
+- Cette file a été complétée avec les sorties Actions exactes et les blocages Drive/Coolify. Aucun accès opérateur, secret, webhook, déploiement, DNS, base, courriel, achat, fusion ou ouverture du verrou n'a été tenté.
+- Google Drive : synchronisation impossible dans cette session; statut exact du catalogue : `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`.
+- Signature : Taktak / ChatGPT — relève EMPLOIDIRECT.
+
+
+## Précision de diagnostic — choix du stockage dans le code de main — 14 décembre 2026
+
+Lecture directe de `server/index.js` (SHA fichier `ccd995a6672d2fd069c5b701fef7c33f6cc09c9f`), `server/app.js` et `docs/COOLIFY.md) :
+- `store = DATABASE_URL ? createPostgresStore() : createStore()`; la santé renvoie le champ `storage` depuis `store.backend`.
+- Le serveur refuse de démarrer sans `DATABASE_URL` lorsque `NODE_ENV=production` et `PREVIEW_READ_ONLY !== 'true'`. L'exception `PREVIEW_READ_ONLY=true` permet volontairement un magasin JSON en mode aperçu.
+- Donc le message LIVE `storage=json` prouve seulement que le processus observé emploie le magasin JSON; il ne prouve pas à lui seul que `DATABASE_URL` est vide. Les causes à départager par l'opérateur autorisé sont : mode aperçu actif, runtime non-production, ou version/source différente de `main`. Le garde actuel s'arrête avant de révéler/comparer `release` et `build`, donc la version servie n'est pas encore déterminée.
+- **Vérification opérateur précise, sans révéler les valeurs** : dans la ressource Coolify, contrôler la présence et la portée de `NODE_ENV`, `PREVIEW_READ_ONLY`, `DATABASE_URL`, `APP_ORIGIN`, le commit/source et le mode de build; confirmer que `DATABASE_URL` pointe vers la ressource PostgreSQL privée/persistante autorisée et que l'application n'est pas restée en mode preview. Garder `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=false`. Ne pas communiquer la valeur d'aucun secret.
+- Aucune modification de ces variables ou de l'infrastructure n'a été faite par cette session.
