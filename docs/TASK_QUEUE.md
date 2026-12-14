@@ -281,3 +281,13 @@ Garde-fous : aucun merge, review, approbation, achat/paiement, email, partage/do
 - Cette file a été complétée avec les sorties Actions exactes et les blocages Drive/Coolify. Aucun accès opérateur, secret, webhook, déploiement, DNS, base, courriel, achat, fusion ou ouverture du verrou n'a été tenté.
 - Google Drive : synchronisation impossible dans cette session; statut exact du catalogue : `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`.
 - Signature : Taktak / ChatGPT — relève EMPLOIDIRECT.
+
+
+## Précision de diagnostic — choix du stockage dans le code de main — 14 décembre 2026
+
+Lecture directe de `server/index.js` (SHA fichier `ccd995a6672d2fd069c5b701fef7c33f6cc09c9f`), `server/app.js` et `docs/COOLIFY.md) :
+- `store = DATABASE_URL ? createPostgresStore() : createStore()`; la santé renvoie le champ `storage` depuis `store.backend`.
+- Le serveur refuse de démarrer sans `DATABASE_URL` lorsque `NODE_ENV=production` et `PREVIEW_READ_ONLY !== 'true'`. L'exception `PREVIEW_READ_ONLY=true` permet volontairement un magasin JSON en mode aperçu.
+- Donc le message LIVE `storage=json` prouve seulement que le processus observé emploie le magasin JSON; il ne prouve pas à lui seul que `DATABASE_URL` est vide. Les causes à départager par l'opérateur autorisé sont : mode aperçu actif, runtime non-production, ou version/source différente de `main`. Le garde actuel s'arrête avant de révéler/comparer `release` et `build`, donc la version servie n'est pas encore déterminée.
+- **Vérification opérateur précise, sans révéler les valeurs** : dans la ressource Coolify, contrôler la présence et la portée de `NODE_ENV`, `PREVIEW_READ_ONLY`, `DATABASE_URL`, `APP_ORIGIN`, le commit/source et le mode de build; confirmer que `DATABASE_URL` pointe vers la ressource PostgreSQL privée/persistante autorisée et que l'application n'est pas restée en mode preview. Garder `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED=false`. Ne pas communiquer la valeur d'aucun secret.
+- Aucune modification de ces variables ou de l'infrastructure n'a été faite par cette session.
