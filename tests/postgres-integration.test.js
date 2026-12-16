@@ -31,7 +31,10 @@ test('real PostgreSQL: competing imports, row-level serialization, rollback, and
     const approval = { clientId, approvedAt: new Date().toISOString(), approvedBy: 'ci-operator' };
     const source = {
       ...initial,
-      users: [{ ...approval, id: 'ci-owner', authSource: 'takatak', approved: true }],
+      users: [
+        { ...approval, id: 'ci-owner', authSource: 'takatak', approved: true },
+        { id: 'ci-pending', authSource: 'takatak', clientId: '22222222-2222-4222-8222-222222222222', approved: false },
+      ],
       employerApprovals: [approval],
       jobs: [{ id: 'ci-job', moderationHistory: [{ decision: 'approve' }] }],
     };
@@ -54,13 +57,13 @@ test('real PostgreSQL: competing imports, row-level serialization, rollback, and
     const results = await Promise.all(Array.from({ length: 16 }, (_, i) =>
       updateOne(i % 2 ? first : second, i)
     ));
-    assert.deepEqual([...results].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + 1));
-    assert.equal((await second.read()).users.length, 17);
+    assert.deepEqual([...results].sort((a, b) => a - b), Array.from({ length: 16 }, (_, i) => i + source.users.length));
+    assert.equal((await second.read()).users.length, source.users.length + 16);
     await assert.rejects(first.update(data => {
       data.users.push({ id: 'must-rollback' });
       throw new Error('intentional rollback');
     }), /intentional rollback/);
-    assert.equal((await second.read()).users.length, 17);
+    assert.equal((await second.read()).users.length, source.users.length + 16);
     await first.update(data => {
       data.applications.push({ id: 'expired', createdAt: new Date(Date.now() - 181 * 86400000).toISOString() });
       data.applications.push({ id: 'recent', createdAt: new Date().toISOString() });
