@@ -7,29 +7,32 @@ const expectedRelease = String(process.env.EXPECTED_RELEASE || '');
 if (!/^[a-f0-9]{64}$/i.test(expectedBuild)) throw new Error('EXPECTED_BUILD must be a SHA-256 fingerprint');
 if (!/^[a-f0-9]{40}$/i.test(expectedRelease)) throw new Error('EXPECTED_RELEASE must be a full 40-character SHA');
 
-async function get(route, expectedStatus = 200) {
-  const response = await fetch(base + route, {
+const wwwBase = 'https://www.emploidirect.ca';
+async function get(route, host = base) {
+  const response = await fetch(host + route, {
     redirect: 'manual',
     signal: AbortSignal.timeout(20000),
     headers: { Accept: route.startsWith('/api/') ? 'application/json' : '*/*' },
   });
-  if (response.status !== expectedStatus) {
-    throw new Error('GET ' + route + ': expected HTTP ' + expectedStatus + ', got ' + response.status);
+  if (response.status !== 200) {
+    throw new Error('GET ' + host + route + ': expected HTTP 200, got ' + response.status);
   }
   return response;
 }
 
-const healthResponse = await get('/api/health');
-const health = await healthResponse.json();
-if (health.ok !== true) throw new Error('LIVE health reports a failure');
-if (health.storage !== 'postgres') throw new Error('Commercial LIVE storage must be postgres');
-if (health.release !== expectedRelease) throw new Error('Commercial LIVE release mismatch');
-if (health.build !== expectedBuild) throw new Error('Commercial LIVE build mismatch');
+for (const host of [base, wwwBase]) {
+  const healthResponse = await get('/api/health', host);
+  const health = await healthResponse.json();
+  if (health.ok !== true) throw new Error(host + ' LIVE health reports a failure');
+  if (health.storage !== 'postgres') throw new Error(host + ' Commercial LIVE storage must be postgres');
+  if (health.release !== expectedRelease) throw new Error(host + ' Commercial LIVE release mismatch');
+  if (health.build !== expectedBuild) throw new Error(host + ' Commercial LIVE build mismatch');
 
-const metaResponse = await get('/api/meta');
-const meta = await metaResponse.json();
-if (meta.previewReadOnly !== false) throw new Error('Commercial writes are not open');
-if (meta.masterAuthEnabled !== true) throw new Error('TAKATAK master auth is not active');
+  const metaResponse = await get('/api/meta', host);
+  const meta = await metaResponse.json();
+  if (meta.previewReadOnly !== false) throw new Error(host + ' Commercial writes are not open');
+  if (meta.masterAuthEnabled !== true) throw new Error(host + ' TAKATAK master auth is not active');
+}
 
 const jobsResponse = await get('/api/jobs?sort=relevance&page=1');
 const jobs = await jobsResponse.json();
@@ -66,7 +69,11 @@ if (!(sitemap.headers.get('content-type') || '').includes('xml')) throw new Erro
 const sitemapText = await sitemap.text();
 if (!sitemapText.includes('<urlset')) throw new Error('Sitemap XML is invalid');
 
-const www = await fetch('https://www.emploidirect.ca/', { redirect: 'manual', signal: AbortSignal.timeout(20000) });
-if (![200, 301, 302, 307, 308].includes(www.status)) throw new Error('www.emploidirect.ca is unavailable');
+for (const route of ['/', '/employeur']) {
+  const www = await fetch(wwwBase + route, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
+  if (![301, 302, 303, 307, 308].includes(www.status) || www.headers.get('location') !== base + route) {
+    throw new Error('Expected www to redirect to the canonical host for ' + route);
+  }
+}
 
 console.log('PASS: commercial LIVE is open on exact release/build with PostgreSQL, TAKATAK master auth, indexable public surface and no synthetic writes.');

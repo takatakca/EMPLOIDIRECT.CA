@@ -1,5 +1,13 @@
 # EMPLOIDIRECT.CA — Agent handoff / journal de continuité
 
+## 13 décembre 2026 — Origine du portail employeur — Taktak / ChatGPT
+
+- **Vérifié** sur la base `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`. Les deux domaines servent encore `23b10cee` en lecture seule sur JSON. La page `www.emploidirect.ca/employeur` reste sur www. V1 exige un retour sur `https://emploidirect.ca/auth/callback` et le témoin d’état est propre à l’hôte de départ. Les écritures exigent également l’origine sans www.
+- **En cours** sur `fix/emploidirect-www-auth-origin-20261213`. En mode commercial ouvert avec l’origine officielle, diriger les pages de www vers le domaine sans www avant la saisie. Pour le début de connexion, changer d’hôte avant de créer le témoin. Laisser le retour d’authentification, les API et le contrôle d’origine inchangés. Le contrôle après GO vérifie directement la version, le build, PostgreSQL et le mode des deux hôtes, puis la destination de l’accueil et du portail www.
+- **À faire** lors de la reprise autorisée, vérifier que le proxy conserve le nom d’hôte et que les deux API de santé répondent directement. Contrôler le parcours de connexion sur deux espaces autorisés et le retrait des droits. Les validations hors ligne et la CI ne prouvent aucun accès réel.
+- **Bloqué** sur les preuves de restauration et de configuration, la revue Prisma V1 et le GO commercial distinct. Ne pas lancer de déploiement sans vérification de la file Coolify. Suivi signé dans [le ticket 9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9) et le journal Drive du projet.
+
+
 Dernier contrôle : **2026-10-28 13:47 EDT**  
 Agent : **GPT-6 · session EMPLOIDIRECT**  
 Dépôt : https://github.com/takatakca/EMPLOIDIRECT.CA
