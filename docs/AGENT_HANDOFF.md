@@ -1,5 +1,13 @@
 # EMPLOIDIRECT.CA — Agent handoff / journal de continuité
 
+## 13 décembre 2026 — Origine du portail employeur — Taktak / ChatGPT
+
+- **Vérifié** sur la base `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`. Les deux domaines servent encore `23b10cee` en lecture seule sur JSON. La page `www.emploidirect.ca/employeur` reste sur www. V1 exige un retour sur `https://emploidirect.ca/auth/callback` et le témoin d’état est propre à l’hôte de départ. Les écritures exigent également l’origine sans www.
+- **En cours** sur `fix/emploidirect-www-auth-origin-20261213`. En mode commercial ouvert avec l’origine officielle, diriger les pages de www vers le domaine sans www avant la saisie. Pour le début de connexion, changer d’hôte avant de créer le témoin. Laisser le retour d’authentification, les API et le contrôle d’origine inchangés. Le contrôle après GO vérifie directement la version, le build, PostgreSQL et le mode des deux hôtes, puis la destination de l’accueil et du portail www.
+- **À faire** lors de la reprise autorisée, vérifier que le proxy conserve le nom d’hôte et que les deux API de santé répondent directement. Contrôler le parcours de connexion sur deux espaces autorisés et le retrait des droits. Les validations hors ligne et la CI ne prouvent aucun accès réel.
+- **Bloqué** sur les preuves de restauration et de configuration, la revue Prisma V1 et le GO commercial distinct. Ne pas lancer de déploiement sans vérification de la file Coolify. Suivi signé dans [le ticket 9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9) et le journal Drive du projet.
+
+
 Dernier contrôle : **2026-10-28 13:47 EDT**  
 Agent : **GPT-6 · session EMPLOIDIRECT**  
 Dépôt : https://github.com/takatakca/EMPLOIDIRECT.CA
@@ -481,6 +489,14 @@ Garde-fous : aucun merge, review, approbation, achat/paiement, email, partage/do
 - **En cours** sur `fix/postgres-import-approvals-20261213`. L’ancien import omettait les décisions par entreprise. La correction les préserve, valide la source hors ligne et refuse une cible occupée sous verrou avant rétention. Ne pas extrapoler les tests de CI à la base commerciale.
 - **Bloqué** sur la preuve de restauration isolée, la revue de l’historique V1 et la configuration réservée au propriétaire. La résolution Customer Intelligence 49069017410 a réussi. Ne pas la répéter et ne pas forcer de migration.
 - **À faire** après accès opérateur et vérification de la file Coolify. Suivre [la procédure PostgreSQL](POSTGRESQL.md) puis contrôler le SHA, la santé, l’identité et les droits sur deux espaces. Conserver les écritures fermées. Les résultats des jobs et la suite signée sont consignés dans [le ticket 9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9) et le journal Drive du projet.
+
+
+## 13 décembre 2026 — Restauration isolée PostgreSQL — Taktak / ChatGPT, écran 8
+
+- **Vérifié** sur `main` à `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`. La PR nº 46 est fusionnée et la CI 49075923463 est verte. Le test précédent restaurait dans la base synthétique source. À 01 h 59 HNE, les deux domaines publics servaient encore `23b10cee` en JSON, verrouillés. TAKATAK a répondu 503. La page de connexion Coolify a finalement répondu 504.
+- **En cours** sur `test/isolated-postgres-restore-20261213`. Restaurer le jeu synthétique dans un nouveau cluster sans réseau. Vérifier la cible vide, les contraintes, les deux espaces, la rétention, la modération et l’identité de la ligne avant et après, sans modifier la source. Le contrôle SQL local est décrit dans [POSTGRESQL.md](POSTGRESQL.md).
+- **Bloqué** pour la sauvegarde et la restauration commerciales sur Coolify. La présence actuelle des secrets ne peut pas se déduire du déploiement 49075972574. Aucune relance de production ou de migration dans cette intervention.
+- **À faire** dès le retour de la console. Contrôler la file avant tout déploiement, identifier les ressources privées distinctes et vérifier la sauvegarde sur place. Garder les écritures fermées. Consulter les preuves CI et la suite signée dans le [ticket nº 9](https://github.com/takatakca/EMPLOIDIRECT.CA/issues/9) et le journal Drive.
 
 
 ## Contrôle consolidé — 14 décembre 2026, 02:31 HNE (America/Toronto)

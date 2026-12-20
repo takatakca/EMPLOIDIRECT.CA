@@ -1,5 +1,11 @@
 # EMPLOIDIRECT — Worklog
 
+## 2026-12-20 16:53 UTC — Codex / TAKATAK — PR #49
+
+- Branche du brouillon réalignée sur `main f988c269640055568be825b9e00afd193cd6826e` sans modifier la branche principale. Le conflit de relève est résolu en conservant le texte intégral de main et les deux entrées historiques du 14 décembre.
+- Le diff contre main porte sur les huit documents existants. Les deux changements applicatifs #47 et #48 restent intacts. La CI exacte du brouillon reste à relever après envoi.
+- Le [dernier job Coolify de main](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49938473203/job/153920003143) a échoué lors de la validation préalable et n’a pas appelé le webhook. La revue de la file opérateur reste nécessaire avant toute fusion vers main.
+
 ## 2026-12-10 17:23 EST — GPT-6
 
 - Chaîne de commits documentaires de cette passe : handoff `7828f457d03101e6773832d9aaeea5898d2a6b7a`; ROADMAP `fe6c3f040f845467f50d23dfbc8863fa9fb77675`; finalization status `0c7564b05184314b50c63f9f91f3de14bd5872fd`; production blockers `78316b564ac19baf7727f9bc367b0a51bf556231`; task queue `fee90578749c687f8e69dfe953797bac4c6b726b`; worklog/head après cette séquence `b7aaf62c42ad3196db2901e6777c7e9f7dddd4e7`.

@@ -47,6 +47,18 @@ Ces tests ne prouvent pas les sauvegardes, restaurations ou la performance à gr
 - Les tests n'effectuent **aucune sauvegarde de données de clients**. Ils **ne prouvent pas** un plan de sauvegarde de production, son chiffrement, une restauration sur Coolify, ni la reprise après sinistre.
 
 
+## Restauration isolée et contrôle du résultat — 13 décembre 2026
+
+En CI, `scripts/verify-restore-ci.sh` lit la base synthétique du test d’intégration. Le script vérifie les deux espaces fictifs, dont un seul approuvé, la modération et la rétention. Il lance la même image PostgreSQL 16 dans un deuxième conteneur sans réseau, sans port publié, avec son propre stockage en mémoire. Il exige un identifiant de cluster distinct et une cible vide. La cible doit échouer au contrôle avant restauration. Le flux `pg_dump` va directement à `pg_restore` dans une transaction unique. La ligne entière, horodatage compris, doit avoir la même empreinte SHA-256 sur la source avant et après et sur la cible restaurée. Le conteneur cible est éphémère.
+
+Sur Coolify, réserver le script **SQL** à la vérification locale d’une copie déjà restaurée. Identifier séparément la ressource source, la sauvegarde et la cible isolée. Vérifier la destination de la session avant toute opération. Dans le contexte PostgreSQL de la cible déjà authentifié, avant de lancer l’application, exécuter la commande suivante avec le fichier du dépôt disponible localement.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -f scripts/verify-restored-state.sql
+```
+
+Ce contrôle en lecture seule vérifie la forme de la table v1, la clé primaire, la contrainte de ligne unique, le nombre de lignes et les collections. Il refuse une table vide ou masquée par une politique de lignes. L’application pourrait initialiser une ligne vide si elle démarrait avant ce contrôle. Le succès structurel seul ne garantit ni la provenance ni l’exhaustivité. Comparer aussi les totaux et l’intégrité à la sauvegarde de référence dans le périmètre privé. En cas d’écart, arrêter la bascule et préserver la source. Ne consigner que le résultat, les références opérationnelles autorisées et l’heure.
+
 ## Preuve de sauvegarde et de restauration commerciale sur Coolify
 
 Le workflow GitHub-hosted de preuve commerciale est volontairement **désactivé** : un dump de production ne doit pas transiter par un runner GitHub.
