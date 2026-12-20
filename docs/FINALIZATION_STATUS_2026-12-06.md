@@ -293,3 +293,37 @@ Garde-fous : aucun merge, review, approbation, achat/paiement, email, partage/do
 - **Google Drive** : recherche du catalogue confirmée à ce checkpoint : `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Aucun accès lecture/écriture disponible; aucune synchronisation Drive effectuée. Ne pas déclarer le Drive synchronisé.
 - **Autres portes de finalisation** : DBA : preuve PostgreSQL persistante, backup chiffré/rétention et restauration isolée réelle; administrateur TAKATAK : bridge Auth versionné, tenants, rôles, sessions révocables et identité opérateur authentifiée; responsable Loi 25 : responsable/canal confirmés, EFVP, registre, fournisseurs et lieux de traitement; opérateur réseau indépendant : DNS/TLS, SHA + build fingerprint, health, recherche, parcours E2E et rollback; Matt : GO commercial explicite distinct avant ouverture de `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED`.
 - **Garde-fous** : aucun email/courriel, achat, partage de données personnelles, secret lu/modifié, DNS, déploiement, merge, review/approbation, mutation PostgreSQL commerciale ou ouverture du verrou d'écriture. Statut : NON TERMINÉ, production LIVE non certifiée.
+
+
+## État de finalisation vérifié — 14 décembre 2026, 02:31 HNE
+
+**Statut : NON TERMINÉ / 100 % LIVE commercial non certifié.** Main `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`; CI `49075923463` SUCCESS (validate, docker, postgres-integration). Main reste non protégé.
+
+### Fonctionnalité et PR
+- #29 merge commit `d2bb695ddfbd80e7bac1e94e3f170e1241c3b713`; #30/#31 closed non merged.
+- #47 et #48 restent des drafts. CI #47 `49079923314` et #48 `49079981008` SUCCESS 3/3. #47 corrige la canonicalisation www/apex pour le portail Auth sans toucher V1; #48 vérifie une restauration fictive dans un second cluster PostgreSQL 16 isolé. Ni l'un ni l'autre n'apporte une preuve commerciale LIVE, sauvegarde réelle ou Auth maître validée.
+
+### Production et live
+- Dernier workflow Coolify effectif [49075972574](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49075972574) : gate en échec, webhook non appelé; les environnements `DEPLOY_WEBHOOK` et `DEPLOY_TOKEN` étaient vides. Le run `49016934150` globalement vert a sauté le webhook; ne pas compter comme déploiement.
+- Dernier contrôle public par runner [49213492931](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49213492931) : 15 essais avec `storage=json`, pas PostgreSQL. Le contrôle s'arrête avant confirmation du release et du fingerprint build. Curl local et outil web ne résolvent/ouvrent pas les domaines, limite de cette session seulement.
+- Dernier relevé des deux domaines au 13 décembre : release `23b10cee`, JSON, read-only vrai, Auth maître faux; ne pas prétendre que cette valeur est encore le release servi le 14 décembre.
+
+### Contrôles externes restants
+1. Console Coolify et file/service non accessibles ici; owner infra doit vérifier la queue, la ressource, les journaux et le rollback avant tout appel webhook.
+2. Configurer DB PostgreSQL durable, sauvegarde chiffrée et restauration isolée réelle; preuve CI #48 ne suffit pas.
+3. Auth TAKATAK maître, memberships/roles/tenants, révocation; responsables et processus Loi 25.
+4. Tests E2E et DNS/TLS sur les deux hôtes, exact SHA/build, storage=postgres, mode verrouillé et rollback.
+5. GO distinct de Matt avant l'ouverture du verrou commercial.
+
+Google Drive demeure `DISABLED_BY_ADMIN`; aucune synchronisation effectuée. Aucun courriel, achat, paiement, secret, changement DNS, webhook, déploiement commercial, fusion/approbation, mutation de DB ou ouverture des écritures. — Taktak / ChatGPT
+
+
+## Actualisation du statut — 14 décembre 2026, 03:22 HNE
+
+- Dépôt main : `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`; CI main run `49075923463` SUCCESS 3/3 (validation, Docker, PostgreSQL 16 éphémère).
+- Live guard programmé `49213492931` FAILURE 15/15 : message exact `LIVE storage backend is not PostgreSQL: json`. Le contrôle échoue avant de certifier la correspondance SHA/build réellement servie et avant Auth/méta. La production commerciale n'est pas certifiée.
+- Déploiement Coolify run `49075972574` FAILURE au contrôle des prérequis; `DEPLOY_WEBHOOK` et `DEPLOY_TOKEN` vides; aucun appel webhook; les étapes de build/preuve ont été ignorées. Un run antérieur `49016934150` est SUCCESS global mais indique explicitement `EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED is not true; deploy skipped`, donc aucune preuve de livraison.
+- PR #47 et #48 demeurent brouillons ouvertes, CI historique 3/3 réussie, aucune review/commentaire; elles ne sont pas fusionnées. PR documentaire #49 ouverte en brouillon. Ses CI sur les derniers commits documentaires doivent encore terminer; ne pas présumer leur résultat.
+- `main` n'est pas protégée (`protected=false`). Google Drive : `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`; aucune synchronisation possible. Aucun connecteur Coolify n'a été trouvé.
+- Conclusion : **BLOQUÉ / PAS 100 % / LIVE commercial non certifié**. Garder l'aperçu en lecture seule et `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED` fermé.
+- Actions indispensables : (1) owner/infra inspecte la file et la ressource Coolify; (2) après décision expresse seulement, owner configure les deux secrets via les paramètres protégés sans en exposer les valeurs; (3) opérateur/DBA confirme PostgreSQL persistante et backup/restauration isolée réelle; (4) Admin TAKATAK et responsable Loi 25 fournissent les preuves Auth/tenants/permissions et conformité; (5) opérateur indépendant valide DNS/TLS, SHA/build, stockage, Auth, parcours et rollback; (6) Matt donne un GO commercial distinct avant toute ouverture.

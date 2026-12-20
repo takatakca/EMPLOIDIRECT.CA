@@ -23,7 +23,7 @@ Le dépôt est compilé par **GitHub Actions**, jamais par le terminal cPanel. L
 | Variable | `EMPLOIDIRECT_PRODUCTION_APP_ROOT` | Répertoire de l'application Node (PAS `DATA_DIR`) |
 | Variable | `EMPLOIDIRECT_PRODUCTION_URL` | URL HTTPS pour le contrôle santé |
 
-5. Le workflow `deploy.yml` est démarré après le succès de `CI` sur `main` si ces paramètres sont présents ; on peut aussi le lancer manuellement. Un paramètre manquant fait **sauter le déploiement**, sans supposer qu'il a réussi.
+5. Le workflow historique `.github/workflows/deploy.yml` est **manuel seulement** (`workflow_dispatch`) et exige `owner_approved=true` ainsi que `EMPLOIDIRECT_ENABLE_LEGACY_MOCHAHOST=true`; ne l'utiliser qu'après une décision explicite de l'owner. La cible retenue est Coolify : voir [COOLIFY.md](COOLIFY.md) et `.github/workflows/deploy-coolify.yml`. Ce dernier se déclenche après un CI réussi sur un push de `main` (ou manuellement), refuse un SHA périmé, exige `EMPLOIDIRECT_COOLIFY_DEPLOY_WEBHOOK` et `EMPLOIDIRECT_COOLIFY_API_TOKEN`, puis appelle Coolify et vérifie le release public en mode lecture seule. Un run `success` où le déclenchement est ignoré (`ready=false`) ne prouve pas un déploiement.
 6. Après publication, la vérification `curl` doit retourner une réponse JSON `ok: true` sur `/api/health` avec certificat TLS valide. Une erreur stoppe la livraison.
 
 ### Garantie de sécurité et limites

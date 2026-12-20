@@ -1,5 +1,11 @@
 # EMPLOIDIRECT — Worklog
 
+## 2026-12-20 16:53 UTC — Codex / TAKATAK — PR #49
+
+- Branche du brouillon réalignée sur `main f988c269640055568be825b9e00afd193cd6826e` sans modifier la branche principale. Le conflit de relève est résolu en conservant le texte intégral de main et les deux entrées historiques du 14 décembre.
+- Le diff contre main porte sur les huit documents existants. Les deux changements applicatifs #47 et #48 restent intacts. La CI exacte du brouillon reste à relever après envoi.
+- Le [dernier job Coolify de main](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49938473203/job/153920003143) a échoué lors de la validation préalable et n’a pas appelé le webhook. La revue de la file opérateur reste nécessaire avant toute fusion vers main.
+
 ## 2026-12-10 17:23 EST — GPT-6
 
 - Chaîne de commits documentaires de cette passe : handoff `7828f457d03101e6773832d9aaeea5898d2a6b7a`; ROADMAP `fe6c3f040f845467f50d23dfbc8863fa9fb77675`; finalization status `0c7564b05184314b50c63f9f91f3de14bd5872fd`; production blockers `78316b564ac19baf7727f9bc367b0a51bf556231`; task queue `fee90578749c687f8e69dfe953797bac4c6b726b`; worklog/head après cette séquence `b7aaf62c42ad3196db2901e6777c7e9f7dddd4e7`.
@@ -229,3 +235,28 @@ Garde-fous : aucun merge, review, approbation, achat/paiement, email, partage/do
 - **Google Drive** : recherche du catalogue confirmée à ce checkpoint : `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Aucun accès lecture/écriture disponible; aucune synchronisation Drive effectuée. Ne pas déclarer le Drive synchronisé.
 - **Autres portes de finalisation** : DBA : preuve PostgreSQL persistante, backup chiffré/rétention et restauration isolée réelle; administrateur TAKATAK : bridge Auth versionné, tenants, rôles, sessions révocables et identité opérateur authentifiée; responsable Loi 25 : responsable/canal confirmés, EFVP, registre, fournisseurs et lieux de traitement; opérateur réseau indépendant : DNS/TLS, SHA + build fingerprint, health, recherche, parcours E2E et rollback; Matt : GO commercial explicite distinct avant ouverture de `EMPLOIDIRECT_COMMERCIAL_WRITES_APPROVED`.
 - **Garde-fous** : aucun email/courriel, achat, partage de données personnelles, secret lu/modifié, DNS, déploiement, merge, review/approbation, mutation PostgreSQL commerciale ou ouverture du verrou d'écriture. Statut : NON TERMINÉ, production LIVE non certifiée.
+
+
+## Journal — 14 décembre 2026, 02:31 HNE — reprise EMPLOIDIRECT
+
+- Relu `AGENTS.md`, `README.md`, `ROADMAP.md`, `docs/POSTGRESQL.md`, `docs/COOLIFY.md`, `docs/DEPLOIEMENT.md` et workflows actuels. Main `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`; CI `49075923463` SUCCESS (3 jobs).
+- Protection de `main` revérifiée : désactivée, aucun checks requis.
+- Revu #29–#31 : #29 fusionnée 12 décembre (merge SHA `d2bb695ddfbd80e7bac1e94e3f170e1241c3b713`), #30/#31 closes non merged. Revu #47/#48: draft ouvertes et CI vertes 3/3; #48 log confirme restauration synthétique dans second PG16 network-none et source inchangée. Aucun review, commentaire ou merge ajouté.
+- Vérifié deploy-coolify : run `49075972574` arrêté avant webhook (les deux variables de configuration sont affichées vides); run `49016934150` déclaré success mais webhook ignoré par l'ancienne variable d'opt-in. Aucune livraison Coolify prouvée.
+- Vérifié live-guard `49213492931` : échec 15/15 sur `LIVE storage backend is not PostgreSQL: json`. Le contrôle arrête l'analyse avant comparaison du SHA/build et avant les vérifications Auth/méta. Les sondes locales HTTPS échouent par résolution DNS; web ne charge pas les hôtes ni Coolify.
+- Vérifié connecteurs : Google Drive désactivé par l'administrateur; aucun accès ou sync. Aucun connecteur Coolify trouvé; Render non installé.
+- Préparé les notes actuelles dans une branche documentaire dédiée et une PR en brouillon afin de ne pas pousser `main`: son workflow Coolify peut déployer après CI réussie une fois les secrets présents. Pas de modification applicative, secrets, infrastructure ou production.
+- Aucun courriel, achat, paiement, données personnelles, webhook, merge, approbation, reset, DNS, déploiement, migration ou ouverture du verrou commercial.
+
+
+## Cycle 1 — vérification dépôt et CI — 14 décembre 2026, 03:2x HNE (America/Toronto)
+
+- Dépôt exact : `takatakca/EMPLOIDIRECT.CA`; branche de production `main` observée à `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`. La branche `main` est encore `protected=false`; aucune règle/check obligatoire n'a été activée dans cette passe.
+- CI de `main` : run [49075923463](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49075923463), terminé SUCCESS sur ce SHA. Les jobs `validate`, `docker` et `postgres-integration` sont SUCCESS. Le test PostgreSQL et la restauration CI utilisent des bases synthétiques et éphémères.
+- PR #47 : head `b7a8e7842cd023c98aafd69d10400a3e0ba334a7`, CI [49079923314](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49079923314) SUCCESS, 3/3 jobs. PR brouillon ouverte, non fusionnée.
+- PR #48 : head `f2946d190c9da7a9eb216f624240190af407c1a2`, CI [49079981008](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49079981008) SUCCESS, 3/3 jobs. Le log du job PostgreSQL confirme : cible vide refusée, restauration synthétique dans un second cluster PostgreSQL 16 sans réseau, ligne restaurée identique et source inchangée. Ce n'est pas une preuve de sauvegarde/restauration commerciale.
+- PR #49 (checkpoint documentaire) : head `69dfcedf91066194ba11baec3b7e79b4625f0a2b`, CI [49236828482](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49236828482) SUCCESS, 3/3 jobs. Elle reste brouillon et non fusionnée; aucun push sur `main`.
+- Correction de traçabilité après inspection brute du run [49075972574](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49075972574), job `150959975127` : `DEPLOY_WEBHOOK` et `DEPLOY_TOKEN` étaient tous deux vides. L'étape `Reject stale CI and validate Coolify configuration` échoue au contrôle du webhook; `Trigger authenticated Coolify deployment` et les étapes suivantes sont SKIPPED. L'ancien run [49016934150](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/49016934150) affichait aussi le webhook vide et `EMPLOIDIRECT_COOLIFY_AUTODEPLOY_ENABLED is not true; deploy skipped`; son SUCCESS global ne prouve aucune livraison.
+- Action utile de ce cycle : les preuves et la correction de nuance sont ajoutées au journal de continuité de la branche documentaire. Aucune modification applicative, aucun secret lu/modifié, aucun déploiement, aucun merge, aucun reset ni aucune donnée réelle.
+- Suite immédiate : inspecter/consigner les contrôles LIVE et la file Coolify sans appeler de webhook, puis relire la note après publication.
+- Signature : Taktak / ChatGPT — relève EMPLOIDIRECT.
