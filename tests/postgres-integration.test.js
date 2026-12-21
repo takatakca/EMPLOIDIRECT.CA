@@ -18,6 +18,11 @@ test('real PostgreSQL: competing imports, row-level serialization, rollback, and
   if (parsed.pathname !== '/emploidirect_ci' || !['127.0.0.1', 'localhost', 'postgres'].includes(parsed.hostname)) {
     throw new Error('Integration test requires a local emploidirect_ci database; refusing to touch another database');
   }
+  // Re-runnable locally: the guard above guarantees this is the dedicated ephemeral CI database.
+  const pg = (await import('pg')).default;
+  const reset = new pg.Client({ connectionString });
+  await reset.connect();
+  try { await reset.query('DROP TABLE IF EXISTS emploidirect_state'); } finally { await reset.end(); }
   const first = createPostgresStore({ connectionString });
   const second = createPostgresStore({ connectionString });
   try {

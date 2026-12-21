@@ -1,5 +1,11 @@
 # EMPLOIDIRECT.CA — Agent handoff / journal de continuité
 
+## 20 décembre 2026 — Certification locale — Taktak (Claude)
+
+- **Vérifié** sur `48fead6` : `npm run check` OK (tsc, build, 60 tests), `npm audit` 0 vulnérabilité. Avec une vraie base PostgreSQL 16 locale `emploidirect_ci` : 60/60 sur 3 exécutions consécutives.
+- **Corrigé** sur `taktak/certification-pg-test-rerunnable-20261220` : le test d'intégration PostgreSQL exigeait une base vide et échouait à la 2e exécution locale. Il supprime maintenant la table `emploidirect_state` au départ (uniquement après la garde qui impose la base `emploidirect_ci` locale). Aucun code applicatif modifié. CI inchangée (conteneur neuf).
+- **Non prouvé** : CI Actions (budget), déploiement, production. **Bloqué** : accord de Matt pour toute fusion ou déploiement.
+
 ## 13 décembre 2026 — Origine du portail employeur — Taktak / ChatGPT
 
 - **Vérifié** sur la base `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`. Les deux domaines servent encore `23b10cee` en lecture seule sur JSON. La page `www.emploidirect.ca/employeur` reste sur www. V1 exige un retour sur `https://emploidirect.ca/auth/callback` et le témoin d’état est propre à l’hôte de départ. Les écritures exigent également l’origine sans www.
