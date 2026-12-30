@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { revision, buildId } from '../server/release.js';
+import { readdirSync } from 'node:fs';
+import { revision, buildId, buildFiles } from '../server/release.js';
 import { createApp } from '../server/app.js';
 
 test('only full git revisions can be advertised as release IDs', () => {
@@ -9,6 +10,11 @@ test('only full git revisions can be advertised as release IDs', () => {
   assert.equal(revision({ SOURCE_COMMIT: 'unknown', RENDER_GIT_COMMIT: sha }), sha);
   assert.equal(revision({ SOURCE_COMMIT: 'untrusted' }), null);
   assert.equal(revision({}), null);
+});
+
+test('the build fingerprint covers every server module, including auth and moderation', () => {
+  const modules = readdirSync(new URL('../server/', import.meta.url)).filter(name => name.endsWith('.js'));
+  for (const name of [...modules, 'takatak-auth.js', 'job-review.js']) assert.ok(buildFiles().includes(name), name);
 });
 
 test('read-only public health identifies the build without exposing settings', async t => {

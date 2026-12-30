@@ -36,7 +36,8 @@ export function renderJobPage(job, origin = '') {
     '<strong itemprop="name">' + company + '</strong></div>' +
     '<p itemprop="jobLocation" itemscope itemtype="https://schema.org/Place">' +
     '<span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">' +
-    '<span itemprop="addressLocality">' + safe(job.location) + '</span></span></p>' +
+    '<span itemprop="addressLocality">' + safe(job.location) + '</span>' +
+    '<meta itemprop="addressCountry" content="CA"></span></p>' +
     '<p>' + safe(job.type) + ' · ' + safe(job.mode) + ' · ' + safe(job.category) + '</p>' +
     '<meta itemprop="datePosted" content="' + safe(job.publishedAt || job.createdAt) + '">' +
     (kinds[job.type] ? '<meta itemprop="employmentType" content="' + kinds[job.type] + '">' : '') +
