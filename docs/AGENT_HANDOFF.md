@@ -2,7 +2,7 @@
 
 ## 29 décembre 2026 — audit #50 — Claude (réservation Taktak)
 
-- **En cours** sur `claude/audit50-build-identity-20261229`, base `48fead66` : empreinte de build sur tous les modules serveur ; `addressCountry` dans JobPosting. Aucune fusion, aucun déploiement (une fusion sur main lance `deploy-coolify`).
+- **Vérifié** (PR #51, `claude/audit50-build-identity-20261229`, base `48fead66`) : empreinte de build sur tous les modules serveur ; `addressCountry` dans JobPosting. Aucune fusion, aucun déploiement (une fusion sur main lance `deploy-coolify`). CI verte sur `cbc05b0` (validate, docker, postgres-integration). **Restant** : oui de Matt avant fusion ; preuves #9. **Non vérifié** : production live.
 
 ## 13 décembre 2026 — Origine du portail employeur — Taktak / ChatGPT
 
