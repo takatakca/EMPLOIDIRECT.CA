@@ -1,5 +1,9 @@
 # EMPLOIDIRECT.CA — Agent handoff / journal de continuité
 
+## 29 décembre 2026 — audit #50 — Claude (réservation Taktak)
+
+- **Vérifié** (PR #51, `claude/audit50-build-identity-20261229`, base `48fead66`) : empreinte de build sur tous les modules serveur ; `addressCountry` dans JobPosting. Aucune fusion, aucun déploiement (une fusion sur main lance `deploy-coolify`). CI verte sur `cbc05b0` (validate, docker, postgres-integration). **Restant** : oui de Matt avant fusion ; preuves #9. **Non vérifié** : production live.
+
 ## 13 décembre 2026 — Origine du portail employeur — Taktak / ChatGPT
 
 - **Vérifié** sur la base `7e64a0fbfd6e1748ac716b6c0ced4a62845fe26b`. Les deux domaines servent encore `23b10cee` en lecture seule sur JSON. La page `www.emploidirect.ca/employeur` reste sur www. V1 exige un retour sur `https://emploidirect.ca/auth/callback` et le témoin d’état est propre à l’hôte de départ. Les écritures exigent également l’origine sans www.

@@ -438,6 +438,7 @@ test('server-rendered offer pages disclose only published content with safe mark
   assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
   const html = await response.text();
   assert.match(html, /schema.org\/JobPosting/);
+  assert.match(html, /itemprop="addressCountry" content="CA"/);
   assert.match(html, /<title>&lt;svg onload=alert\(1\)&gt; Profession/);
   assert.ok(!html.includes('<script>alert(1)</script>'));
   assert.ok(!html.includes('private-moderator'));
