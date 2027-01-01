@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { createStore } from './store.js';
 import { renderJobPage } from './job-page.js';
+import { acceptsDate, isPublicJob, torontoDate } from './job-expiry.js';
 import { token, digest, normalizeEmail, clean, validEmail, validUrl, hashPassword, verifyPassword, publicUser, publicJob, cookieOptions, categories, types, modes } from './security.js';
 import { takatakAuthConfig, exchangeTakatakLaunch, revalidateTakatakWorkspaces } from './takatak-auth.js';
 
@@ -18,6 +19,7 @@ const salaryUnits = ['hour', 'year'];
 const applicationStatuses = ['received', 'reviewing', 'interview', 'declined'];
 const listingSorts = ['recent', 'salary-desc', 'salary-asc'];
 const now = () => new Date().toISOString();
+const deadlineError = 'La date limite de candidature est invalide ou passée.';
 const badRequest = (res, message, code = 400) => res.status(code).json({ error: message });
 const allowed = (v, arr) => arr.includes(v);
 const safeText = (value, max, min = 1) => {
@@ -178,10 +180,12 @@ export function createApp({
   app.get('/api/meta', (_req, res) => res.json({ categories, types, modes, previewReadOnly, masterAuthEnabled: Boolean(masterAuth) }));
   app.get('/offres/:id', async (req, res, next) => {
     try {
+      res.set('Cache-Control', 'no-store');
       if (!/^[a-zA-Z0-9-]{1,64}$/.test(req.params.id)) return res.status(404).send('Offre introuvable');
-      const job = (await store.read()).jobs.find(item => item.id === req.params.id && item.status === 'published');
-      if (!job) return res.status(404).send('Offre introuvable');
-      res.type('html').send(renderJobPage(job, origin));
+      const job = (await store.read()).jobs.find(item => item.id === req.params.id);
+      const today = torontoDate();
+      if (!isPublicJob(job, today)) return res.status(404).send('Offre introuvable');
+      res.type('html').send(renderJobPage(job, origin, today));
     } catch (error) { next(error); }
   });
   const validPublicOrigin = typeof origin === 'string' && /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(origin);
@@ -198,9 +202,12 @@ export function createApp({
   });
   app.get('/sitemap.xml', async (_req, res, next) => {
     try {
+      res.set('Cache-Control', 'no-store');
       if (previewReadOnly || !validPublicOrigin) return res.status(404).type('text/plain').send('Not found');
-      const jobs = (await store.read()).jobs.filter(job =>
-        job.status === 'published' && /^[a-zA-Z0-9-]{1,64}$/.test(String(job.id || ''))
+      const data = await store.read();
+      const today = torontoDate();
+      const jobs = data.jobs.filter(job =>
+        isPublicJob(job, today) && /^[a-zA-Z0-9-]{1,64}$/.test(String(job.id || ''))
       );
       const entries = jobs.map(job => {
         const loc = xmlSafe(origin + '/offres/' + encodeURIComponent(job.id));
@@ -247,7 +254,8 @@ export function createApp({
         savedIds = new Set(ids);
       }
       const data = await store.read();
-      let jobs = data.jobs.filter(job => job.status === 'published');
+      const today = torontoDate();
+      let jobs = data.jobs.filter(job => isPublicJob(job, today));
       if (where) jobs = jobs.filter(job => fold(job.location).includes(where));
       if (category) jobs = jobs.filter(job => job.category === category);
       if (type) jobs = jobs.filter(job => job.type === type);
@@ -293,8 +301,8 @@ export function createApp({
   });
   app.get('/api/jobs/:id', async (req, res, next) => {
     try {
-      const job = (await store.read()).jobs.find(item => item.id === req.params.id && item.status === 'published');
-      if (!job) return badRequest(res, 'Offre introuvable.', 404);
+      const job = (await store.read()).jobs.find(item => item.id === req.params.id);
+      if (!isPublicJob(job)) return badRequest(res, 'Offre introuvable.', 404);
       res.json({ job: publicJob(job) });
     } catch (error) { next(error); }
   });
@@ -443,17 +451,22 @@ export function createApp({
     } catch (error) { next(error); }
   });
   // The dashboard needs the decision, never reviewer IDs, notes or the audit trail.
-  function employerJob(job) {
+  function employerJob(job, today = torontoDate()) {
     return {
       id: job.id, company: job.company, title: job.title, location: job.location,
       category: job.category, type: job.type, mode: job.mode, description: job.description,
       salaryMin: job.salaryMin, salaryMax: job.salaryMax, salaryUnit: job.salaryUnit,
       tags: job.tags, status: job.status, reviewStatus: job.reviewStatus,
+      validThrough: job.validThrough ?? null, expired: !acceptsDate(job.validThrough, today),
       createdAt: job.createdAt, updatedAt: job.updatedAt, publishedAt: job.publishedAt,
     };
   }
   app.get('/api/employer/jobs', authenticated, async (req, res, next) => {
-    try { res.json({ jobs: (await store.read()).jobs.filter(job => job.employerId === req.account.id).map(employerJob) }); }
+    try {
+      const jobs = (await store.read()).jobs.filter(job => job.employerId === req.account.id);
+      const today = torontoDate();
+      res.json({ jobs: jobs.map(job => employerJob(job, today)) });
+    }
     catch (error) { next(error); }
   });
   app.get('/api/employer/applications', authenticated, async (req, res, next) => {
@@ -505,12 +518,15 @@ export function createApp({
     if (salaryUnit !== null && !salaryUnits.includes(salaryUnit)) return null;
     if ((salaryMin !== null || salaryMax !== null) && salaryUnit === null) return null;
     if (salaryMin != null && salaryMax != null && salaryMin > salaryMax) return null;
-    return { title, location, category, type, mode, description, salaryMin, salaryMax, salaryUnit, tags };
+    // Clients predating this field must not silently erase an existing deadline on edit.
+    const deadline = Object.hasOwn(input, 'validThrough') ? { validThrough: input.validThrough } : {};
+    return { title, location, category, type, mode, description, salaryMin, salaryMax, salaryUnit, tags, ...deadline };
   }
   app.post('/api/employer/jobs', authenticated, rateLimit('jobs', 30, 3600000), async (req, res, next) => {
     try {
       const input = parseJob(req.body);
       if (!input) return badRequest(res, 'Veuillez remplir correctement les détails de l’offre.');
+      if (!acceptsDate(input.validThrough)) return badRequest(res, deadlineError);
       const job = { id: crypto.randomUUID(), employerId: req.account.id, company: req.account.company, ...input, status: 'draft', reviewStatus: 'pending', reviewedAt: null, reviewedBy: null, moderationHistory: [], createdAt: now(), updatedAt: now(), publishedAt: null };
       await store.update(db => db.jobs.push(job));
       res.status(201).json({ job: employerJob(job) });
@@ -520,6 +536,7 @@ export function createApp({
     try {
       const input = parseJob(req.body);
       if (!input) return badRequest(res, 'Détails de l’offre invalides.');
+      if (!acceptsDate(input.validThrough)) return badRequest(res, deadlineError);
       const updated = await store.update(db => {
         const job = db.jobs.find(item => item.id === req.params.id && item.employerId === req.account.id);
         if (!job) return null;
@@ -537,10 +554,12 @@ export function createApp({
         const job = db.jobs.find(item => item.id === req.params.id && item.employerId === req.account.id);
         if (!job) return null;
         if (job.reviewStatus !== 'approved') return 'requires-review';
+        if (!acceptsDate(job.validThrough)) return 'expired';
         job.status = 'published'; job.publishedAt = now(); job.updatedAt = now(); return job;
       });
       if (!updated) return badRequest(res, 'Offre introuvable.', 404);
       if (updated === 'requires-review') return badRequest(res, 'L’annonce doit être vérifiée avant publication.', 403);
+      if (updated === 'expired') return badRequest(res, deadlineError);
       res.json({ job: employerJob(updated) });
     } catch (error) { next(error); }
   });
@@ -568,7 +587,8 @@ export function createApp({
       const withdrawalToken = token();
       const application = { id: crypto.randomUUID(), jobId: req.params.id, name, email, message, resumeUrl, createdAt: now(), status: 'received', statusUpdatedAt: now(), statusHistory: [], withdrawalHash: digest(withdrawalToken) };
       const found = await store.update(db => {
-        if (!db.jobs.some(job => job.id === req.params.id && job.status === 'published')) return false;
+        // Recheck under the write lock, including submissions from an older open tab.
+        if (!db.jobs.some(job => job.id === req.params.id && isPublicJob(job))) return false;
         db.applications.push(application); return true;
       });
       if (!found) return badRequest(res, 'Cette offre n’accepte plus de candidatures.', 404);

@@ -1,5 +1,17 @@
 # EMPLOIDIRECT.CA — Agent handoff / journal de continuité
 
+## 1er janvier 2027 — #50, échéance prête à valider par Taktak
+
+- **Livré sur branche** dans `58e7fac` et `da8fa64`. La date facultative reste valide jusqu’à la fin de la journée à Montréal. Une échéance dépassée enlève l’offre de la recherche, des favoris affichés, du plan du site et de la fiche publique. Une modification repasse par la modération.
+- **À vérifier par Taktak** sur données fictives avec Node 22, `node --test tests/job-expiry.test.js`, puis les parcours FR, EN et ES du formulaire. Inclure les offres sans échéance, les changements d’heure et une candidature qui attend le verrou à minuit.
+- **Limites** — Relecture du code seulement. Aucun essai exécuté, aucune mesure de l’index de Google. HOLD commercial #9 maintenu. Aucune fusion ni mise en ligne. [Suivi signé](https://github.com/takatakca/takatak-v1/issues/675#issuecomment-8292526098). — Codex 57244799
+
+## 1er janvier 2027 — #50, date limite des offres
+
+- **En cours** sur `codex/emploi-50-expiry-57244799`, depuis `df915bfd16f85a2199645d471dfb1e83b4df8e8d`. [Réservation signée](https://github.com/takatakca/takatak-v1/issues/675#issuecomment-8292481961).
+- **Vérifié** sur la base seulement, la CI [52929366378](https://github.com/takatakca/EMPLOIDIRECT.CA/actions/runs/52929366378) a réussi. Aucune durée de publication par défaut autorisée. Conserver les offres sans échéance.
+- **À faire** pour Taktak, valider les parcours sur données fictives et les deux changements d’heure à Montréal. **Bloqué** pour toute livraison commerciale par #9. — Codex 57244799
+
 ## 29 décembre 2026 — audit #50 — Claude (réservation Taktak)
 
 - **Vérifié** (PR #51, `claude/audit50-build-identity-20261229`, base `48fead66`) : empreinte de build sur tous les modules serveur ; `addressCountry` dans JobPosting. Aucune fusion, aucun déploiement (une fusion sur main lance `deploy-coolify`). CI verte sur `cbc05b0` (validate, docker, postgres-integration). **Restant** : oui de Matt avant fusion ; preuves #9. **Non vérifié** : production live.
