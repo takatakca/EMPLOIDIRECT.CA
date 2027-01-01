@@ -4,7 +4,7 @@ import { api } from './api';
 import type { Account, Application, ApplicationStatus, EmployerWorkspace, FormJob, Job } from './types';
 import { parseSearchCriteria, serializeSearchCriteria, readSavedSearches, writeSavedSearches, type SavedSearch, type SearchCriteria, type SalaryUnit, type SearchSort } from './search-preferences';
 
-import { when, jobPay, statusLabel, message, errorText, type Language } from './listing-copy';
+import { when, deadlineDate, todayInToronto, jobPay, statusLabel, message, errorText, type Language } from './listing-copy';
 import { dashboardCopy } from './dashboard-copy';
 const languageKey = 'ed-language';
 function initialLanguage(): Language {
@@ -237,7 +237,7 @@ const categoryCards = [
   { name: 'Administration', icon: FileText },
   { name: 'Construction', icon: Building2 },
 ];
-const initialForm: FormJob = { title: '', location: '', category: 'Technologie', type: 'Temps plein', mode: 'Sur place', description: '', salaryMin: null, salaryMax: null, salaryUnit: null, tags: [] };
+const initialForm: FormJob = { title: '', location: '', category: 'Technologie', type: 'Temps plein', mode: 'Sur place', description: '', salaryMin: null, salaryMax: null, salaryUnit: null, validThrough: null, tags: [] };
 function IconBrand() {
   return <span className="brandmark"><span className="mark"><span /><span /><span /></span><span className="brandword">EMPLOI<span>DIRECT</span><small>.CA</small></span></span>;
 }
@@ -329,6 +329,12 @@ function ApplyModal({ job, close, toast, language }: { job: Job; close: () => vo
     </>}
   </Modal>;
 }
+function JobDeadline({ job, language }: { job: Job; language: Language }) {
+  if (!job.validThrough) return null;
+  const date = deadlineDate(job.validThrough, language);
+  if (!date) return null;
+  return <p>{message(language, 'deadline')} · <time dateTime={job.validThrough}>{date}</time> {message(language, 'torontoTime')}</p>;
+}
 function JobDetail({ job, close, apply, canApply, language }: { job: Job; close: () => void; apply: () => void; canApply: boolean; language: Language }) {
   const c = flowCopy[language].detail;
   return <Modal language={language} title={c.title} onClose={close}>
@@ -336,6 +342,7 @@ function JobDetail({ job, close, apply, canApply, language }: { job: Job; close:
     <h2 className="detail-title">{job.title}</h2><p className="detail-company">{job.company}</p>
     <div className="detail-facts"><span><MapPin size={16} />{job.location}</span><span><Clock3 size={16} />{catalogLabel('types', job.type, language)}</span><span><Globe2 size={16} />{catalogLabel('modes', job.mode, language)}</span></div>
     <div className="detail-pay">{jobPay(job, language)} <small>{c.pay}</small></div>
+    <JobDeadline job={job} language={language} />
     <h3>{c.about}</h3><p className="job-description">{job.description}</p>
     {job.tags.length > 0 && <div className="job-tags">{job.tags.map(tag => <Pill key={tag}>{tag}</Pill>)}</div>}
     <p><a href={'/offres/' + encodeURIComponent(job.id)} target="_blank" rel="noopener noreferrer">{c.publicPage} <ArrowUpRight size={14}/></a></p>
@@ -466,6 +473,7 @@ function EmployerDashboard({ account, language, onLogout, toast }: {
     setForm(job ? {
       title: job.title, location: job.location, category: job.category, type: job.type, mode: job.mode,
       description: job.description, salaryMin: job.salaryMin, salaryMax: job.salaryMax, salaryUnit: job.salaryUnit ?? null, tags: job.tags,
+      validThrough: job.validThrough ?? null,
     } : { ...initialForm });
     setSkills(job?.tags.join(', ') ?? '');
     setError(''); setEditor(true);
@@ -516,7 +524,7 @@ function EmployerDashboard({ account, language, onLogout, toast }: {
     </> : <>
       <div className="stats-grid">
         <div><span>{c.created}</span><strong>{jobs.length}</strong><BriefcaseBusiness size={24} /></div>
-        <div><span>{c.published}</span><strong>{jobs.filter(j => j.status === 'published').length}</strong><Globe2 size={24} /></div>
+        <div><span>{c.published}</span><strong>{jobs.filter(j => j.status === 'published' && !j.expired).length}</strong><Globe2 size={24} /></div>
         <div><span>{c.received}</span><strong>{applications.length}</strong><Users size={24} /></div>
       </div>
       <div className="dashboard-toolbar">
@@ -533,10 +541,14 @@ function EmployerDashboard({ account, language, onLogout, toast }: {
           const action = published ? c.unpublish : c.publish;
           return <div className="dashboard-item" key={job.id}>
             <div className="company-icon" aria-hidden="true">{job.company.slice(0, 1)}</div>
-            <div className="dashboard-item-text"><h3>{job.title}</h3><p>{job.location} · {catalogLabel('types', job.type, language)} · {when(job.createdAt, language)}</p></div>
-            <span className={published ? 'status live' : 'status'}>{published ? c.live : job.reviewStatus === 'approved' ? c.approved : job.reviewStatus === 'rejected' ? c.rejected : c.pending}</span>
+            <div className="dashboard-item-text">
+              <h3>{job.title}</h3><p>{job.location} · {catalogLabel('types', job.type, language)} · {when(job.createdAt, language)}</p>
+              <JobDeadline job={job} language={language} />
+              {job.expired && <p>{c.renew}</p>}
+            </div>
+            <span className={published && !job.expired ? 'status live' : 'status'}>{job.expired ? c.expired : published ? c.live : job.reviewStatus === 'approved' ? c.approved : job.reviewStatus === 'rejected' ? c.rejected : c.pending}</span>
             <button className="text-link" aria-label={c.edit + ' – ' + job.title} disabled={busy} onClick={() => edit(job)} type="button">{c.edit}</button>
-            <button className="btn btn-small" aria-label={action + ' – ' + job.title} disabled={busy || (!published && (!account.approved || job.reviewStatus !== 'approved'))} onClick={() => void toggle(job)} type="button">{action}</button>
+            <button className="btn btn-small" aria-label={action + ' – ' + job.title} disabled={busy || (!published && (job.expired || !account.approved || job.reviewStatus !== 'approved'))} onClick={() => void toggle(job)} type="button">{action}</button>
           </div>;
         })}</div>)}
       {tab === 'applications' && (applications.length === 0
@@ -566,6 +578,11 @@ function EmployerDashboard({ account, language, onLogout, toast }: {
           <label>{c.contract}<select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>{options(types)}</select></label>
         </div>
         <label>{c.mode}<select value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value })}>{options(modes)}</select></label>
+        <label>{c.deadline}
+          <input type="date" name="validThrough" min={todayInToronto()} max="9999-12-31" value={form.validThrough ?? ''}
+            aria-describedby="deadline-hint" onChange={e => setForm({ ...form, validThrough: e.target.value || null })} />
+          <small id="deadline-hint">{c.deadlineHint}</small>
+        </label>
         <label>{c.pay}
           <select required={form.salaryMin != null || form.salaryMax != null} value={form.salaryUnit ?? ''} aria-describedby="pay-hint" onChange={e => setForm({ ...form, salaryUnit: e.target.value === 'hour' || e.target.value === 'year' ? e.target.value : null })}>
             <option value="">{c.noUnit}</option><option value="hour">{c.hour}</option><option value="year">{c.year}</option>

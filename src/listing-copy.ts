@@ -14,7 +14,25 @@ export const statusLabel = (status: ApplicationStatus, language: Language) => st
 export const when = (date: string | null, language: Language) => date
   ? new Intl.DateTimeFormat(locales[language], { dateStyle: 'medium' }).format(new Date(date)) : '';
 
+// A deadline is a calendar day. Local time zones must not shift it to the previous day.
+export function deadlineDate(day: string, language: Language) {
+  const date = new Date(day + 'T00:00:00Z');
+  return Number.isFinite(date.getTime())
+    ? new Intl.DateTimeFormat(locales[language], { dateStyle: 'long', timeZone: 'UTC' }).format(date)
+    : '';
+}
+
+const torontoCalendar = new Intl.DateTimeFormat('fr-CA', {
+  timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+export function todayInToronto() {
+  const parts = Object.fromEntries(torontoCalendar.formatToParts(new Date()).map(({ type, value }) => [type, value]));
+  return [parts.year, parts.month, parts.day].join('-');
+}
+
 const messages = {
+  deadline: ['Dernier jour pour postuler', 'Last day to apply', 'Último día para postular'],
+  torontoTime: ['(heure de Toronto)', '(Toronto time)', '(hora de Toronto)'],
   save: ['Ajouter aux favoris', 'Save job', 'Guardar oferta'],
   unsave: ['Retirer des favoris', 'Remove from saved jobs', 'Quitar de favoritos'],
   view: ['Voir l’offre', 'View job', 'Ver oferta'],
@@ -67,6 +85,7 @@ const errors: Record<string, readonly [string, string]> = {
   'Connexion requise.': ['Please sign in again.', 'Vuelve a iniciar sesión.'],
   'Trop de tentatives, veuillez réessayer plus tard.': ['Too many attempts. Try again later.', 'Demasiados intentos. Vuelve a intentarlo más tarde.'],
   'Cette offre n’accepte plus de candidatures.': ['This job is closed.', 'Esta oferta está cerrada.'],
+  'La date limite de candidature est invalide ou passée.': ['The application deadline is invalid or in the past.', 'La fecha límite de postulación no es válida o ya pasó.'],
   'Connexion au serveur impossible. Veuillez réessayer.': ['Cannot connect. Please retry.', 'No hay conexión. Inténtalo de nuevo.'],
   'Critères de recherche invalides.': ['Check your search filters.', 'Revisa los filtros de búsqueda.'],
   'Candidature introuvable ou déjà retirée.': ['Application missing or already withdrawn.', 'Candidatura no encontrada o ya retirada.'],
