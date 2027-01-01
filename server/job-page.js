@@ -1,3 +1,5 @@
+import { isPublicJob } from './job-expiry.js';
+
 // Published jobs only. All content is escaped and no employer-private fields are exposed.
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
@@ -5,8 +7,8 @@ const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 const wage = value => new Intl.NumberFormat('fr-CA', { style:'currency', currency:'CAD' }).format(value);
 const kinds = { 'Temps plein':'FULL_TIME', 'Temps partiel':'PART_TIME', 'Contrat':'CONTRACTOR', 'Stage':'INTERN', 'Temporaire':'TEMPORARY' };
 
-export function renderJobPage(job, origin = '') {
-  if (!job || job.status !== 'published') throw new Error('Job must be published');
+export function renderJobPage(job, origin = '', today) {
+  if (!isPublicJob(job, today)) throw new Error('Job must be published and open');
   const route = '/offres/' + encodeURIComponent(job.id);
   const title = safe(job.title), company = safe(job.company);
   const canonical = /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(origin)
@@ -40,6 +42,8 @@ export function renderJobPage(job, origin = '') {
     '<meta itemprop="addressCountry" content="CA"></span></p>' +
     '<p>' + safe(job.type) + ' · ' + safe(job.mode) + ' · ' + safe(job.category) + '</p>' +
     '<meta itemprop="datePosted" content="' + safe(job.publishedAt || job.createdAt) + '">' +
+    (job.validThrough ? '<p>Date limite de candidature <time itemprop="validThrough" datetime="' +
+      job.validThrough + '">' + job.validThrough + '</time> (heure de Montréal)</p>' : '') +
     (kinds[job.type] ? '<meta itemprop="employmentType" content="' + kinds[job.type] + '">' : '') +
     payData + pay + '<h2>Description du poste</h2>' +
     '<p class="description" itemprop="description">' + safe(job.description) + '</p>' +
