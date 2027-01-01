@@ -100,6 +100,20 @@ for (const width of [320, 360, 1280]) test(`FR/EN/ES, relevance, consent and pri
     assert.ok(await page.locator('.dashboard-item .btn-small').isDisabled());
     await fits('dashboard ' + locale);
   }
+  await page.locator('.dashboard-toolbar .tab-bar button').last().click();
+  const summary = page.locator('.application-metrics summary');
+  await summary.press('Enter');
+  for (const [locale, label, unavailable] of [
+    ['fr', 'Candidatures par offre', 'Indisponible'],
+    ['en', 'Applications by job', 'Unavailable'],
+    ['es', 'Candidaturas por oferta', 'No disponible'],
+  ]) {
+    await language.selectOption(locale);
+    await page.getByText(label, { exact: true }).waitFor();
+    await page.locator('.application-metrics dd').first().waitFor();
+    assert.deepEqual(await page.locator('.application-metrics dd').allTextContents(), ['0', '0', '0', unavailable]);
+    await fits('application metrics ' + locale);
+  }
   const { users, jobs, applications } = await store.read();
   assert.equal(users.length, 1);
   assert.equal(users[0].approved, false);

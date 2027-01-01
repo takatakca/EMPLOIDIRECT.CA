@@ -527,3 +527,15 @@ Garde-fous : aucun merge, review, approbation, achat/paiement, email, partage/do
 - Décisions : ne pas pousser/merger `main` et ne pas fusionner #47/#48/#49 sans revue de la file Coolify et décision explicite du propriétaire. Pas de changement de code, branche de production, paramètres d'accès, secrets, DNS, base, données réelles ou verrou commercial.
 - Drive : état catalogue confirmé `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`; la synchronisation n'est pas réalisable dans cette session.
 - Signature : Taktak / ChatGPT — relève EMPLOIDIRECT.
+
+## 1er janvier 2027 — #50, statistiques de candidatures par offre
+
+- **En cours** sur `codex/emploi-50-application-metrics-57244799` depuis `df915bfd16f85a2199645d471dfb1e83b4df8e8d`. [Réservation signée](https://github.com/takatakca/takatak-v1/issues/675#issuecomment-8292612083). Lot indépendant de #52.
+- **Vérifié dans le code** — La réponse employeur limite les candidatures aux offres du compte et contient l’historique des transitions. Réutiliser ces données sans ajouter de collecte. Les vues et les échanges externes ne sont pas mesurables.
+- **À faire** — Présenter le volume conservé, le nombre au statut initial, la taille de l’échantillon et le délai médian. **Bloqué** pour l’ouverture commerciale par #9. — Codex 57244799
+
+### Relève à Taktak, 1er janvier 2027
+
+- **Poussés sur la branche** — `41d4c36` et `e29efbc`. Dans l’onglet Candidatures, ouvrir le résumé par offre. Le statut courant et le premier changement enregistré sont distincts. Après un retour à « Reçue », le premier délai reste mesurable.
+- **À vérifier par Taktak** — Les cinq cas de `tests/application-metrics.test.js` et le parcours clavier FR, EN et ES de `tests/ui.mjs`. Vérifier aussi que les candidatures retirées disparaissent du calcul au rechargement. Aucun essai exécuté pendant ce lot.
+- **Limites** — Le délai mesure un changement de statut, sans preuve de contact avec une personne. Aucun compteur de vues, aucun nouveau stockage. Ni fusion ni mise en ligne. HOLD #9 maintenu. [Suivi signé](https://github.com/takatakca/takatak-v1/issues/675#issuecomment-8292635879). — Codex 57244799
