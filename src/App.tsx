@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ApplicationMetrics } from './ApplicationMetrics';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Building2, Check, CheckCircle2, ChevronDown, Clock3, FileText, Filter, Globe2, HeartHandshake, Laptop, LockKeyhole, LogOut, Mail, MapPin, Menu, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react';
 import { api } from './api';
 import type { Account, Application, ApplicationStatus, EmployerWorkspace, FormJob, Job } from './types';
@@ -539,6 +540,8 @@ function EmployerDashboard({ account, language, onLogout, toast }: {
             <button className="btn btn-small" aria-label={action + ' – ' + job.title} disabled={busy || (!published && (!account.approved || job.reviewStatus !== 'approved'))} onClick={() => void toggle(job)} type="button">{action}</button>
           </div>;
         })}</div>)}
+      {tab === 'applications' && jobs.length > 0 &&
+        <ApplicationMetrics jobs={jobs} applications={applications} language={language} />}
       {tab === 'applications' && (applications.length === 0
         ? <Empty title={c.noApplications} text={c.applicationHint} />
         : <div className="dashboard-list">{applications.map(a => <article className="application-row" key={a.id}>

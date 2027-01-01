@@ -7,6 +7,37 @@
 .preview-banner{background:#fff3d4;color:#6a4c17;min-height:40px;padding:10px 22px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;font-weight:800;text-align:center}.preview-banner a{display:inline-flex;align-items:center;gap:3px;color:#8b5c0d}.preview-portal{padding-top:110px;padding-bottom:145px;max-width:750px;min-height:70vh;display:flex;flex-direction:column;align-items:flex-start;gap:18px}.preview-portal>svg{color:#cc962d}.preview-portal h1{font:800 clamp(28px,4vw,45px) system-ui;margin:0;letter-spacing:-1px}.preview-portal p{color:#697b8e;font-size:14px;line-height:1.9;margin:0 0 9px;max-width:610px}@media(max-width:570px){.preview-banner{flex-wrap:wrap;font-size:10px}.preview-portal{padding-top:70px;padding-bottom:100px}}
 
 
+.application-metrics {
+  margin-bottom: 18px;
+  border: 1px solid #dce4ec;
+  border-radius: 12px;
+  background: #fff;
+  color: #1c3048;
+  overflow-wrap: anywhere;
+}
+.application-metrics summary {
+  padding: 16px 20px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+}
+.application-metrics summary:hover { color: #1763a8 }
+.application-metrics p { margin: 0 20px 16px; font-size: 13px; line-height: 1.6; color: #455972 }
+.application-metrics section { padding: 18px 20px; border-top: 1px solid #e1e7ed }
+.application-metrics h3 { font-size: 15px; margin: 0 0 14px }
+.application-metrics h3 span { color: #455972; font-weight: 400; font-size: 13px }
+.application-metrics dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.application-metrics dl div { display: flex; flex-direction: column; justify-content: space-between; gap: 6px }
+.application-metrics dt { color: #455972; font-size: 13px; line-height: 1.4 }
+.application-metrics dd { margin: 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums }
+@media(max-width: 840px) { .application-metrics dl { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media(max-width: 400px) { .application-metrics dl { grid-template-columns: minmax(0, 1fr) } }
+
 /* Search refinements: responsive, accessible, no tracking */
 .salary-filter-input{display:block;width:100%;border:1px solid #e1e7ed;border-radius:7px;min-height:43px;margin-top:10px;padding:9px 12px;font-size:13px;color:#263c53;background:#fff}
 .salary-filter-input:disabled{background:#f4f6f9;color:#7c8795}
